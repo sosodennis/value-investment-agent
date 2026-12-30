@@ -109,10 +109,20 @@ def _fixture(
     misaligned_history: bool = False,
     base_source_policy=None,
     option_price_concept=None,
+    share_claims_source_text=None,
 ):
+    share_claims_source_text = share_claims_source_text or (
+        "No convertible instruments were outstanding as of December 31, 2025. "
+        "No equity awards were outstanding as of December 31, 2025. "
+        "No other share claims were outstanding as of December 31, 2025. "
+        "No shares of any other class of capital stock were outstanding as of "
+        "December 31, 2025. No subscription rights were outstanding as of "
+        "December 31, 2025. No warrants were outstanding as of December 31, 2025."
+    )
     source_bytes = (
         b'{"source":"synthetic original filing fixture",'
-        b'"plan":"Synthetic 1999 Stock Incentive Plan"}'
+        b'"plan":"Synthetic 1999 Stock Incentive Plan",'
+        b'"share_claims":"' + share_claims_source_text.encode() + b'"}'
         if empty_awards
         else b'{"source":"synthetic original filing fixture"}'
     )
@@ -130,6 +140,25 @@ def _fixture(
         dict.fromkeys((*required, *(f.normalized_field for f in _facts())))
     )
     base = _sec_ingestion_request()
+    submission_bytes = canonical_bytes(
+        {
+            "cik": int(base.identity.issuer_id),
+            "filings": {
+                "recent": {
+                    "accessionNumber": [base.filing.accession_number],
+                    "filingDate": ["2026-02-01"],
+                    "acceptanceDateTime": ["2026-02-01T12:00:00.000Z"],
+                    "form": ["10-K"],
+                    "primaryDocument": ["synthetic.htm"],
+                    "isXBRL": [1],
+                    "isInlineXBRL": [1],
+                    "reportDate": ["2025-12-31"],
+                },
+                "files": [],
+            },
+        }
+    )
+    submission_hash = hashlib.sha256(submission_bytes).hexdigest()
     ingestion = base.model_copy(
         update={
             "identity": base.identity.model_copy(
@@ -165,14 +194,53 @@ def _fixture(
     sources = tuple(
         source.model_copy(
             update={
+                "source_id": "sec-filing" if empty_awards else source.source_id,
+                "uri": (
+                    "https://www.sec.gov/Archives/edgar/data/"
+                    f"{int(ingestion.identity.issuer_id)}/"
+                    f"{base.filing.accession_number.replace('-', '')}/synthetic.htm"
+                    if empty_awards
+                    else source.uri
+                ),
                 "accession_number": base.filing.accession_number,
+                "form": "10-K",
+                "filing_date": date(2026, 2, 1) if empty_awards else source.filing_date,
+                "filed_at": (
+                    datetime(2026, 2, 1, tzinfo=UTC)
+                    if empty_awards
+                    else source.filed_at
+                ),
+                "available_at": (
+                    datetime(2026, 2, 1, tzinfo=UTC)
+                    if empty_awards
+                    else source.available_at
+                ),
+                "captured_at": VALUATION_TIME if empty_awards else source.captured_at,
                 "content_hash": source_hash,
+                "media_type": "text/html" if empty_awards else source.media_type,
             }
         )
         for source in snapshot.source_records
     )
+    if empty_awards:
+        submission_source = snapshot.source_records[0].model_copy(
+            update={
+                "source_id": "sec-submissions",
+                "uri": "https://data.sec.gov/submissions/CIK0000789019.json",
+                "role": SourceRole.ACQUISITION,
+                "content_hash": submission_hash,
+                "media_type": "application/json",
+                "available_at": datetime(2026, 2, 1, tzinfo=UTC),
+                "captured_at": VALUATION_TIME,
+                "accession_number": None,
+                "form": None,
+            }
+        )
+        sources = (*sources, submission_source)
     payload = snapshot.model_dump(exclude={"manifest_digest"})
     payload["source_records"] = sources
+    if empty_awards:
+        payload["captured_at"] = VALUATION_TIME
     if empty_awards:
         integrity = _original(2025).sec_integrity_evidence
         payload["sec_integrity_evidence"] = integrity.model_copy(
@@ -254,7 +322,19 @@ def _fixture(
         facts.publish(fact)
     artifacts = ArtifactStore(tmp_path / "artifacts")
     coverage_refs = ()
+    submission_scope_ref = None
     if empty_awards:
+        submission_record = artifacts.put_bytes_with_receipt(
+            "synthetic-sec-submissions",
+            submission_bytes,
+            media_type="application/json",
+        ).artifact
+        submission_scope_ref = ArtifactRefV1(
+            artifact_id=submission_record.artifact_id,
+            content_hash=submission_record.content_hash,
+            media_type=submission_record.media_type,
+            role="empty-award-submission-scope-v1",
+        )
         dilution, coverage_refs = publish_empty_award_review(
             dilution, snapshot, source_bytes, artifacts
         )
@@ -286,6 +366,7 @@ def _fixture(
             *(
                 (
                     *coverage_refs,
+                    *((submission_scope_ref,) if submission_scope_ref else ()),
                     *quote_refs,
                     ArtifactRefV1(
                         artifact_id=f"equity-dilution:{dilution.digest}",
@@ -361,6 +442,13 @@ def _fixture(
         active=active,
         state=state,
         source_bytes=source_bytes,
+        submission_scope_ref=submission_scope_ref,
+        submission_scope_uri=(
+            "https://data.sec.gov/submissions/CIK0000789019.json"
+            if empty_awards
+            else None
+        ),
+        submission_scope_captured_at=VALUATION_TIME if empty_awards else None,
     )
 
 
@@ -594,6 +682,7 @@ def _reviewed_candidate(fixture, *, quote_providers=None):
                     "conditional-reinvestment-assumptions-v1",
                     "reviewed-empty-equity-award-coverage-v1",
                     "empty-award-original-v1",
+                    "empty-award-submission-scope-v1",
                 }
             ),
         ),
@@ -1530,6 +1619,7 @@ def test_preparation_and_calculation_reuse_postgres_artifacts_after_restart_and_
                     QUOTE_TERMS_ROLE,
                     "reviewed-empty-equity-award-coverage-v1",
                     "empty-award-original-v1",
+                    "empty-award-submission-scope-v1",
                 }
                 else review_artifacts
             ).read(reference.artifact_id)

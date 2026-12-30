@@ -24,6 +24,7 @@ from .artifact_evidence import EvidenceArtifactReader, read_retained_artifact
 from .command_artifacts import EvidenceArtifactStore
 from .contracts import (
     CanonicalFactV1,
+    PeriodType,
     QualityStatus,
     SecHistoryIntegrityEvidenceV1,
     SecIntegrityEvidenceV1,
@@ -37,7 +38,11 @@ from .contracts import (
     TraceV1,
 )
 from .data_releases import ArtifactRefV1, DataReleaseTrustRootsV1
-from .equity_dilution import DilutionError, EquityAwardInventoryV1
+from .equity_dilution import (
+    AWARD_FACT_FIELDS,
+    DilutionError,
+    EquityAwardInventoryV1,
+)
 from .facts import canonical_fact_digest
 from .sec_legacy_document import (
     LegacyVisibleDocumentV1,
@@ -85,6 +90,179 @@ _SECTIONS = frozenset(
         "subsequent_events",
         "exhibit_inventory",
     }
+)
+SHARE_CLAIM_CATEGORIES = tuple(
+    sorted(
+        {
+            "common_shares_outstanding",
+            "convertible_instruments",
+            "equity_awards",
+            "other_share_claims",
+            "other_share_classes",
+            "rights",
+            "warrants",
+        }
+    )
+)
+ShareClaimCategory = Literal[
+    "common_shares_outstanding",
+    "convertible_instruments",
+    "equity_awards",
+    "other_share_claims",
+    "other_share_classes",
+    "rights",
+    "warrants",
+]
+_SHARE_CLAIM_ABSENCE_PATTERNS = {
+    "convertible_instruments": re.compile(
+        r"\bno\s+convertible\s+instruments\s+(?:were\s+)?outstanding\b",
+        re.IGNORECASE,
+    ),
+    "equity_awards": re.compile(
+        r"\bno\s+(?:outstanding\s+)?equity\s+awards\s+"
+        r"(?:were\s+)?outstanding\b",
+        re.IGNORECASE,
+    ),
+    "other_share_claims": re.compile(
+        r"\bno\s+other\s+share\s+claims\s+(?:were\s+)?outstanding\b",
+        re.IGNORECASE,
+    ),
+    "other_share_classes": re.compile(
+        r"\bno\s+shares\s+of\s+any\s+other\s+class\s+of\s+capital\s+stock\s+"
+        r"(?:were\s+)?outstanding\b",
+        re.IGNORECASE,
+    ),
+    "rights": re.compile(
+        r"\bno\s+subscription\s+rights\s+(?:were\s+)?outstanding\b",
+        re.IGNORECASE,
+    ),
+    "warrants": re.compile(
+        r"\bno\s+warrants\s+(?:were\s+)?outstanding\b", re.IGNORECASE
+    ),
+}
+_BALANCE_SHEET_SINGLE_COMMON_CLASS_RULE = (
+    "issuer-wide-balance-sheet-single-common-class-v1"
+)
+_BALANCE_SHEET_HEADER = re.compile(
+    r"\b(?P<condensed>condensed\s+)?balance\s+sheets?\b", re.IGNORECASE
+)
+_BALANCE_SHEET_EQUITY_SECTION = re.compile(
+    r"\bshareholders['’]\s+equity\b(?P<section>.*?)"
+    r"\btotal\s+shareholders['’]\s+equity\b",
+    re.IGNORECASE,
+)
+_BALANCE_SHEET_COMMON_STOCK_ROW = re.compile(
+    r"\bcommon\s+stock\b[^.]{0,320}"
+    r"\b(?:shares?\s+issued|issued\s+shares?|shares?\s+outstanding)\b",
+    re.IGNORECASE,
+)
+_BALANCE_SHEET_OTHER_CLASS = re.compile(
+    r"\bpreferred\s+(?:stock|shares?)\b|"
+    r"\bclass\s+[a-z0-9]+\s+(?:common|preferred)\s+stock\b|"
+    r"\bseries\s+[a-z0-9]+\s+preferred\s+stock\b",
+    re.IGNORECASE,
+)
+_COMPARATIVE_WARRANT_ABSENCE = re.compile(
+    r"as\s+of\s+([a-z]+\s+\d{1,2},\s+\d{4}),\s+and\s+"
+    r"([a-z]+\s+\d{1,2},\s+\d{4}),\s+"
+    r"the\s+company\s+had\s+no\s+outstanding\s+warrants\s+or\s+options\.",
+    re.IGNORECASE,
+)
+_COMPARATIVE_EQUITY_AWARD_TABLE = re.compile(
+    r"\bemployee\s+stock\s+options?\s+outstanding\s+as\s+of\s+"
+    r"(?P<month>[a-z]+)\s+(?P<day>\d{1,2})\s*:\s*"
+    r"(?P<first_year>\d{4})\s+(?P<second_year>\d{4})\s*"
+    r"options?\s+outstanding\s+"
+    r"(?P<first_value>—|–|-|0(?:\.0+)?)\s+"
+    r"(?P<second_value>—|–|-|0(?:\.0+)?|[0-9,]+)",
+    re.IGNORECASE,
+)
+_COMPARATIVE_EQUITY_AWARD_ROLLFORWARD_ROW = re.compile(
+    r"\b(?:options?\s+)?(?:outstanding|exercisable)\s+at\s+"
+    r"(?P<month>[a-z]+)\s+(?P<day>\d{1,2}),\s*(?P<year>\d{4})\s+"
+    r"(?P<value>—|–|-|0(?:\.0+)?|[0-9,]+)",
+    re.IGNORECASE,
+)
+_POTENTIALLY_DILUTIVE_SECURITY_ABSENCE = re.compile(
+    r"\bthere\s+were\s+no\s+stock\s+options\s+or\s+other\s+potentially\s+"
+    r"dilutive\s+securities\s+outstanding\b",
+    re.IGNORECASE,
+)
+_POTENTIALLY_DILUTIVE_SECURITY_CATEGORIES = frozenset(
+    {
+        "convertible_instruments",
+        "equity_awards",
+        "other_share_claims",
+        "rights",
+        "warrants",
+    }
+)
+_SHARE_CLAIM_FACT_FIELDS = {
+    "common_shares_outstanding": frozenset({"common_shares_outstanding"}),
+    "convertible_instruments": frozenset({"convertible_instruments"}),
+    "equity_awards": frozenset(AWARD_FACT_FIELDS),
+    "other_share_claims": frozenset({"dilutive_instruments", "other_share_claims"}),
+    "other_share_classes": frozenset(
+        {
+            "other_share_classes",
+            "preferred_claims",
+            "preferred_shares_outstanding",
+        }
+    ),
+    "rights": frozenset({"subscription_rights", "rights_to_acquire_shares"}),
+    "warrants": frozenset({"warrants_outstanding"}),
+}
+_UNSUPPORTED_PRESENT_SHARE_CLAIMS = frozenset(
+    {
+        "convertible_instruments",
+        "other_share_claims",
+        "other_share_classes",
+        "rights",
+        "warrants",
+    }
+)
+_SHARE_CLAIM_POSITIVE_PATTERNS = {
+    "convertible_instruments": re.compile(
+        r"\b(?:convertible|exchangeable)\s+(?:notes?|debt|debentures?|securities)\b"
+        r"[^.;]{0,160}\b(?:outstanding|issued|exercisable|convertible)\b",
+        re.IGNORECASE,
+    ),
+    "equity_awards": re.compile(
+        r"\b(?:equity\s+awards?|stock\s+options?|restricted\s+stock(?:\s+units?)?|"
+        r"performance\s+stock(?:\s+units?|\s+awards?)?)\b"
+        r"[^.;]{0,160}\b(?:outstanding|unvested|exercisable|vested)\b",
+        re.IGNORECASE,
+    ),
+    "other_share_claims": re.compile(
+        r"\b(?:dilutive\s+securities|potentially\s+dilutive\s+shares|"
+        r"contingently\s+issuable\s+shares)\b",
+        re.IGNORECASE,
+    ),
+    "other_share_classes": re.compile(
+        r"\b(?:preferred\s+(?:shares?|stock)|class\s+[a-z0-9]+\s+"
+        r"(?:common|preferred)\s+stock)\b[^.;]{0,160}\b(?:outstanding|issued)\b",
+        re.IGNORECASE,
+    ),
+    "rights": re.compile(
+        r"\b(?:subscription\s+rights?|rights?\s+to\s+acquire\s+(?:common\s+)?shares?|"
+        r"share\s+purchase\s+rights?)\b",
+        re.IGNORECASE,
+    ),
+    "warrants": re.compile(
+        r"\bwarrants?\b[^.;]{0,160}\b(?:outstanding|issued|exercisable)\b",
+        re.IGNORECASE,
+    ),
+}
+_NARROW_HOLDER_SCOPE = re.compile(
+    r"\b(?:executive\s+officers?|directors?|employees?|participants?|"
+    r"named\s+executives?|management|plan\s+participants?)\b",
+    re.IGNORECASE,
+)
+_ZERO_PREFERRED_SHARE_ROW = re.compile(
+    r"\bpreferred stock, no par value, [0-9,]+ shares authorized: "
+    # Inline tags can split the word "none" in the visible disclosure.
+    r"no\s*ne outstanding\s+—\s+—(?=\s|$)",
+    re.IGNORECASE,
 )
 
 
@@ -285,6 +463,852 @@ class CoverageDisclosureV1(StrictModel):
         return self
 
 
+class ShareClaimFactRefV1(StrictModel):
+    fact_id: str = Field(min_length=1)
+    fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class ShareClaimCategoryCoverageV1(StrictModel):
+    category: ShareClaimCategory
+    disposition: Literal["enumerated", "explicit_absence", "unresolved"]
+    rule_id: str | None = None
+    disclosures: tuple[CoverageDisclosureV1, ...] = ()
+    fact_refs: tuple[ShareClaimFactRefV1, ...] = ()
+    instrument_refs: tuple[ArtifactRefV1, ...] = ()
+
+    @model_validator(mode="after")
+    def category_has_evidence_for_its_disposition(
+        self,
+    ) -> ShareClaimCategoryCoverageV1:
+        if self.disposition == "explicit_absence":
+            expected_rule_id = f"issuer-wide-no-{self.category}-at-measurement-date-v1"
+            accepted_rule_ids = {expected_rule_id}
+            if self.category == "other_share_classes":
+                accepted_rule_ids.add(_BALANCE_SHEET_SINGLE_COMMON_CLASS_RULE)
+            if (
+                self.rule_id not in accepted_rule_ids
+                or not self.disclosures
+                or self.fact_refs
+                or self.instrument_refs
+            ):
+                raise ValueError(
+                    "explicit absence requires its category rule and an absence witness passage"
+                )
+        elif self.disposition == "enumerated":
+            if self.rule_id is not None or not (self.fact_refs or self.instrument_refs):
+                raise ValueError(
+                    "enumerated categories require fact or instrument evidence"
+                )
+        elif self.rule_id is not None:
+            raise ValueError("unresolved categories cannot claim an absence rule")
+        if self.fact_refs != tuple(
+            sorted(self.fact_refs, key=lambda item: item.fact_id)
+        ):
+            raise ValueError("share-claim fact references must be unique and ordered")
+        if len({item.fact_id for item in self.fact_refs}) != len(self.fact_refs):
+            raise ValueError("share-claim fact references must be unique and ordered")
+        if self.instrument_refs != tuple(
+            sorted(self.instrument_refs, key=lambda item: item.artifact_id)
+        ) or len({item.artifact_id for item in self.instrument_refs}) != len(
+            self.instrument_refs
+        ):
+            raise ValueError(
+                "share-claim instrument references must be unique and ordered"
+            )
+        return self
+
+
+class AwardSubmissionScopeSourceV1(StrictModel):
+    source: ArtifactRefV1
+    source_id: Literal["sec-submissions", "sec-submissions-history"]
+    uri: str = Field(min_length=1)
+    captured_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def source_is_retained_submission_metadata(self) -> AwardSubmissionScopeSourceV1:
+        if (
+            self.source.role != "empty-award-submission-scope-v1"
+            or self.source.media_type != "application/json"
+            or not self.uri.startswith("https://data.sec.gov/submissions/")
+        ):
+            raise ValueError("award source selection requires retained SEC submissions")
+        return self
+
+
+class IssuerWideShareClaimsCoverageV1(StrictModel):
+    """Bind every share-claim category to one issuer, security and share instant."""
+
+    protocol: Literal["issuer-wide-share-claims-coverage-v1"] = (
+        "issuer-wide-share-claims-coverage-v1"
+    )
+    issuer_id: str = Field(pattern=r"^[0-9]{10}$")
+    security_id: str = Field(min_length=1)
+    currency: str = Field(pattern=r"^[A-Z]{3}$")
+    coverage_scope: Literal["issuer-wide-all-holders"] = "issuer-wide-all-holders"
+    measurement_date: date
+    valuation_timestamp: AwareDatetime
+    snapshot_manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    common_shares_fact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_refs: tuple[ArtifactRefV1, ...] = Field(min_length=1)
+    submission_scope_sources: tuple[AwardSubmissionScopeSourceV1, ...] = Field(
+        min_length=1
+    )
+    categories: tuple[ShareClaimCategoryCoverageV1, ...]
+
+    @model_validator(mode="after")
+    def coverage_has_exact_source_and_category_scope(
+        self,
+    ) -> IssuerWideShareClaimsCoverageV1:
+        if self.measurement_date > self.valuation_timestamp.date():
+            raise ValueError("share-claims measurement date follows valuation cutoff")
+        if self.source_refs != tuple(
+            sorted(self.source_refs, key=lambda item: item.artifact_id)
+        ) or len({item.artifact_id for item in self.source_refs}) != len(
+            self.source_refs
+        ):
+            raise ValueError(
+                "share-claims source references must be unique and ordered"
+            )
+        if len({item.content_hash for item in self.source_refs}) != len(
+            self.source_refs
+        ):
+            raise ValueError("share-claims source content must be unique")
+        if self.submission_scope_sources != tuple(
+            sorted(
+                self.submission_scope_sources,
+                key=lambda item: (
+                    item.source_id,
+                    item.uri,
+                    item.source.content_hash,
+                ),
+            )
+        ):
+            raise ValueError("share-claims submission sources must be uniquely ordered")
+        if len(
+            {
+                (item.source_id, item.uri, item.source.content_hash)
+                for item in self.submission_scope_sources
+            }
+        ) != len(self.submission_scope_sources):
+            raise ValueError("share-claims submission sources must be uniquely ordered")
+        categories = tuple(item.category for item in self.categories)
+        if categories != SHARE_CLAIM_CATEGORIES:
+            raise ValueError(
+                "issuer-wide coverage requires every share-claims category exactly once"
+            )
+        share_count = self.categories[0]
+        if (
+            share_count.category != "common_shares_outstanding"
+            or share_count.disposition != "enumerated"
+            or not any(
+                item.fact_digest == self.common_shares_fact_digest
+                for item in share_count.fact_refs
+            )
+        ):
+            raise ValueError(
+                "issuer-wide coverage must bind the exact common-share observation"
+            )
+        declared_sources = {item.artifact_id: item for item in self.source_refs}
+        if any(
+            declared_sources.get(disclosure.source.artifact_id) != disclosure.source
+            for category in self.categories
+            for disclosure in category.disclosures
+        ):
+            raise ValueError("share-claims disclosures must cite declared originals")
+        return self
+
+    @property
+    def coverage_status(self) -> Literal["complete", "partial"]:
+        return (
+            "complete"
+            if all(item.disposition != "unresolved" for item in self.categories)
+            else "partial"
+        )
+
+    @property
+    def unsupported_present_categories(self) -> tuple[str, ...]:
+        return tuple(
+            item.category
+            for item in self.categories
+            if item.disposition == "enumerated"
+            and item.category in _UNSUPPORTED_PRESENT_SHARE_CLAIMS
+        )
+
+
+def _measurement_date_tokens(value: date) -> tuple[str, ...]:
+    month = value.strftime("%B")
+    abbreviated_month = value.strftime("%b")
+    return (
+        value.isoformat(),
+        f"{month} {value.day}, {value.year}",
+        f"{month} {value.day:02d}, {value.year}",
+        f"{abbreviated_month} {value.day}, {value.year}",
+    )
+
+
+def _absence_passage_matches(
+    category: str, text: str, *, measurement_date: date
+) -> bool:
+    if category == "other_share_classes" and _balance_sheet_has_only_common_class(
+        text, measurement_date=measurement_date
+    ):
+        return True
+    if category == "convertible_instruments" and _no_debt_and_preferred_absence(
+        text, measurement_date=measurement_date
+    ):
+        return True
+    pattern = _SHARE_CLAIM_ABSENCE_PATTERNS.get(category)
+    if pattern is None:
+        return False
+    date_patterns = tuple(
+        re.compile(rf"\b(?:as\s+of|on|at)\s+{re.escape(token)}\b", re.IGNORECASE)
+        for token in _measurement_date_tokens(measurement_date)
+    )
+    period_end_patterns = tuple(
+        re.compile(
+            rf"\b(?:during|for)\b.{{0,48}}\b(?:months?|quarters?)\s+ended\s+{re.escape(token)}\b",
+            re.IGNORECASE,
+        )
+        for token in _measurement_date_tokens(measurement_date)
+    )
+    sentences = re.split(r"(?<=[.!?])\s+|;\s+", text)
+    for sentence in sentences:
+        if _NARROW_HOLDER_SCOPE.search(sentence):
+            continue
+        if pattern.search(sentence) and any(
+            date_pattern.search(sentence) for date_pattern in date_patterns
+        ):
+            return True
+        if (
+            category in _POTENTIALLY_DILUTIVE_SECURITY_CATEGORIES
+            and _POTENTIALLY_DILUTIVE_SECURITY_ABSENCE.search(sentence)
+            and any(
+                date_pattern.search(sentence) for date_pattern in period_end_patterns
+            )
+        ):
+            return True
+        if category == "warrants":
+            comparative = _COMPARATIVE_WARRANT_ABSENCE.fullmatch(sentence.strip())
+            if comparative and any(
+                " ".join(source_date.split()).casefold() == token.casefold()
+                for source_date in comparative.groups()
+                for token in _measurement_date_tokens(measurement_date)
+            ):
+                return True
+    return False
+
+
+def _no_debt_and_preferred_absence(text: str, *, measurement_date: date) -> bool:
+    date_tokens = tuple(
+        re.compile(rf"\b{re.escape(token)}\b", re.IGNORECASE)
+        for token in _measurement_date_tokens(measurement_date)
+    )
+    dated_debt_absence = re.compile(
+        r"\b(?:the\s+)?company\s+had\s+no\s+debt\s+outstanding\b|"
+        r"\bthere\s+was\s+no\s+debt\s+outstanding\b",
+        re.IGNORECASE,
+    )
+    preferred_absence = re.compile(
+        r"\bno\s+preferred\s+shares?\s+outstanding\b",
+        re.IGNORECASE,
+    )
+    period_end = re.compile(
+        r"\b(?:during|for)\b.{0,48}\b(?:months?|quarters?)\s+ended\b",
+        re.IGNORECASE,
+    )
+    debt_witness = False
+    preferred_witness = False
+    for sentence in re.split(r"(?<=[.!?])\s+|;\s+", text):
+        if _NARROW_HOLDER_SCOPE.search(sentence):
+            continue
+        if (
+            dated_debt_absence.search(sentence)
+            and not period_end.search(sentence)
+            and any(token.search(sentence) for token in date_tokens)
+        ):
+            debt_witness = True
+        if preferred_absence.search(sentence) and any(
+            token.search(sentence) for token in date_tokens
+        ):
+            preferred_witness = True
+    return debt_witness and preferred_witness
+
+
+def _balance_sheet_has_only_common_class(text: str, *, measurement_date: date) -> bool:
+    month_day = f"{measurement_date.strftime('%B')} {measurement_date.day}"
+    if _BALANCE_SHEET_HEADER.search(text) is None:
+        return False
+
+    for header in _BALANCE_SHEET_HEADER.finditer(text):
+        if header.group("condensed") is not None:
+            continue
+        equity = _BALANCE_SHEET_EQUITY_SECTION.search(text, header.end())
+        if equity is None:
+            continue
+        header_and_equity = text[header.start() : equity.start()]
+        if month_day.casefold() not in header_and_equity.casefold():
+            continue
+        if str(measurement_date.year) not in header_and_equity:
+            continue
+        section = equity.group("section")
+        if _BALANCE_SHEET_OTHER_CLASS.search(section):
+            continue
+        if not _BALANCE_SHEET_COMMON_STOCK_ROW.search(section):
+            continue
+        return True
+    return False
+
+
+def _has_conflicting_claim_disclosure(
+    category: str,
+    text: str,
+    *,
+    measurement_date: date,
+) -> bool:
+    positive_pattern = _SHARE_CLAIM_POSITIVE_PATTERNS.get(category)
+    if positive_pattern is None:
+        return False
+    if category == "other_share_classes":
+        text = _ZERO_PREFERRED_SHARE_ROW.sub(" ", text)
+    for sentence in re.split(r"(?<=[.!?])\s+|;\s+", text):
+        if not positive_pattern.search(sentence):
+            continue
+        if category == "equity_awards" and _comparative_option_table_has_zero(
+            sentence, measurement_date=measurement_date
+        ):
+            continue
+        if category == "other_share_classes" and _dated_preferred_absence(
+            sentence, measurement_date=measurement_date
+        ):
+            continue
+        if (
+            category == "equity_awards"
+            and re.search(r"\beffect\s+of\s+dilution\b", sentence, re.IGNORECASE)
+            and re.search(
+                r"\bweighted\s+average\s+shares?\s+outstanding\b",
+                sentence,
+                re.IGNORECASE,
+            )
+        ):
+            continue
+        referenced_years = {
+            int(year) for year in re.findall(r"\b(?:19|20)\d{2}\b", sentence)
+        }
+        if referenced_years and measurement_date.year not in referenced_years:
+            continue
+        if not _absence_passage_matches(
+            category, sentence, measurement_date=measurement_date
+        ):
+            return True
+    return False
+
+
+def _comparative_option_table_has_zero(
+    sentence: str, *, measurement_date: date
+) -> bool:
+    normalized_sentence = sentence.replace("\u200b", " ").replace("\ufeff", " ")
+    match = _COMPARATIVE_EQUITY_AWARD_TABLE.search(normalized_sentence)
+    if match is None:
+        return _comparative_option_rollforward_has_zero(
+            normalized_sentence, measurement_date=measurement_date
+        )
+    if not _comparative_table_date_matches(match, measurement_date=measurement_date):
+        return False
+    year_values = (
+        (int(match.group("first_year")), match.group("first_value")),
+        (int(match.group("second_year")), match.group("second_value")),
+    )
+    current_values = tuple(
+        value for year, value in year_values if year == measurement_date.year
+    )
+    if len(current_values) != 1:
+        return False
+    return _award_count_is_zero(current_values[0])
+
+
+def _comparative_option_rollforward_has_zero(
+    sentence: str, *, measurement_date: date
+) -> bool:
+    rows = tuple(
+        match
+        for match in _COMPARATIVE_EQUITY_AWARD_ROLLFORWARD_ROW.finditer(sentence)
+        if int(match.group("year")) == measurement_date.year
+        and _comparative_table_date_matches(match, measurement_date=measurement_date)
+    )
+    return bool(rows) and all(
+        _award_count_is_zero(match.group("value")) for match in rows
+    )
+
+
+def _comparative_table_date_matches(
+    match: re.Match[str], *, measurement_date: date
+) -> bool:
+    return (
+        match.group("month").casefold() == measurement_date.strftime("%B").casefold()
+        and int(match.group("day")) == measurement_date.day
+    )
+
+
+def _award_count_is_zero(value: str) -> bool:
+    return value in {"—", "–", "-"} or re.fullmatch(r"0(?:\.0+)?", value) is not None
+
+
+def _dated_preferred_absence(sentence: str, *, measurement_date: date) -> bool:
+    absence = re.compile(
+        r"\bno\s+preferred\s+shares?\s+outstanding\b",
+        re.IGNORECASE,
+    )
+    match = absence.search(sentence)
+    if match is None:
+        return False
+    remainder = sentence[: match.start()] + sentence[match.end() :]
+    if _SHARE_CLAIM_POSITIVE_PATTERNS["other_share_classes"].search(remainder):
+        return False
+    return any(
+        re.search(
+            rf"\b(?:as\s+of|on|at)\s+{re.escape(token)}\b",
+            sentence,
+            re.IGNORECASE,
+        )
+        for token in _measurement_date_tokens(measurement_date)
+    )
+
+
+def _require_no_hidden_share_claim_disclosures(raw: bytes) -> None:
+    try:
+        document = html.fromstring(raw)
+    except (etree.ParserError, ValueError, TypeError, UnicodeError) as error:
+        raise DilutionError(
+            "DILUTION_SHARE_CLAIMS_SOURCE_INVALID",
+            "a retained original cannot be inspected for hidden share claims",
+        ) from error
+    claim_term = re.compile(
+        r"\b(?:common shares?|preferred shares?|equity awards?|stock options?|"
+        r"convertible instruments?|convertible debt|warrants?|subscription rights?|"
+        r"share claims?)\b",
+        re.IGNORECASE,
+    )
+    for node in document.iter():
+        if not isinstance(node.tag, str):
+            continue
+        tag = node.tag.rsplit("}", 1)[-1].rsplit(":", 1)[-1].lower()
+        style = re.sub(r"\s+", "", node.get("style", "")).casefold()
+        hidden = (
+            tag in {"hidden", "script", "style"}
+            or "hidden" in node.attrib
+            or "display:none" in style
+            or "visibility:hidden" in style
+            or node.get("aria-hidden", "").casefold() == "true"
+        )
+        if hidden and claim_term.search(" ".join(node.itertext())):
+            raise DilutionError(
+                "DILUTION_SHARE_CLAIMS_HIDDEN_DISCLOSURE_UNSUPPORTED",
+                "share-claims absence cannot ignore hidden source disclosures",
+            )
+
+
+def _verify_share_claim_submission_scope(
+    coverage: IssuerWideShareClaimsCoverageV1,
+    *,
+    snapshot: SourceSnapshotV1,
+    artifacts: EvidenceArtifactReader,
+) -> None:
+    from .sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
+
+    records = _submission_scope_records(snapshot)
+    if any(
+        record.available_at > coverage.valuation_timestamp
+        or record.captured_at > coverage.valuation_timestamp
+        for record in records
+    ):
+        raise DilutionError(
+            "DILUTION_SHARE_CLAIMS_SUBMISSIONS_AFTER_CUTOFF",
+            "SEC submission indexes must have been available and captured by the valuation cutoff",
+        )
+    expected_scope = {
+        (item.source_id, item.content_hash, item.uri, item.captured_at)
+        for item in records
+    }
+    actual_scope = {
+        (
+            item.source_id,
+            item.source.content_hash,
+            item.uri,
+            item.captured_at,
+        )
+        for item in coverage.submission_scope_sources
+    }
+    if actual_scope != expected_scope:
+        raise DilutionError(
+            "DILUTION_SHARE_CLAIMS_SUBMISSIONS_SCOPE_MISMATCH",
+            "share-claims coverage must retain every SEC submission index and history shard",
+        )
+
+    raw_by_hash = {
+        source.source.content_hash: read_retained_artifact(artifacts, source.source)
+        for source in coverage.submission_scope_sources
+    }
+    if any(
+        sha256(raw_by_hash[source.source.content_hash]).hexdigest()
+        != source.source.content_hash
+        for source in coverage.submission_scope_sources
+    ):
+        raise DilutionError(
+            "DILUTION_SHARE_CLAIMS_SUBMISSIONS_HASH_MISMATCH",
+            "SEC submission bytes differ from their retained source identities",
+        )
+
+    submissions_source = next(
+        (
+            item
+            for item in coverage.submission_scope_sources
+            if item.source_id == "sec-submissions"
+        ),
+        None,
+    )
+    if submissions_source is None:
+        raise DilutionError(
+            "DILUTION_SHARE_CLAIMS_SUBMISSIONS_SCOPE_MISSING",
+            "share-claims coverage requires the issuer's current SEC submission index",
+        )
+    submissions = SecSubmissionsV1.model_validate_json(
+        raw_by_hash[submissions_source.source.content_hash]
+    )
+    if (str(submissions.cik).lstrip("0") or "0") != (
+        coverage.issuer_id.lstrip("0") or "0"
+    ):
+        raise DilutionError(
+            "DILUTION_SHARE_CLAIMS_SUBMISSIONS_ISSUER_MISMATCH",
+            "SEC submission indexes belong to a different issuer",
+        )
+
+    history_sources = tuple(
+        item
+        for item in coverage.submission_scope_sources
+        if item.source_id == "sec-submissions-history"
+    )
+    history_by_name = {
+        urlsplit(item.uri).path.rsplit("/", 1)[-1]: item for item in history_sources
+    }
+    history_references = submissions.filings.files or ()
+    expected_history_names = tuple(sorted(item.name for item in history_references))
+    if tuple(sorted(history_by_name)) != expected_history_names:
+        raise DilutionError(
+            "DILUTION_SHARE_CLAIMS_HISTORY_SHARDS_INCOMPLETE",
+            "share-claims coverage must retain every SEC submission history shard",
+        )
+
+    source_rows: list[SecRecentFilingsV1] = [submissions.filings.recent]
+    for history_reference in history_references:
+        source = history_by_name[history_reference.name]
+        rows = SecRecentFilingsV1.model_validate_json(
+            raw_by_hash[source.source.content_hash]
+        )
+        rows.require_aligned_columns()
+        try:
+            filing_dates = tuple(date.fromisoformat(item) for item in rows.filingDate)
+        except ValueError as error:
+            raise DilutionError(
+                "DILUTION_SHARE_CLAIMS_HISTORY_INVALID",
+                "SEC history filing dates are invalid",
+            ) from error
+        if (
+            len(rows.accessionNumber) != history_reference.filingCount
+            or len(set(rows.accessionNumber)) != history_reference.filingCount
+            or not filing_dates
+            or min(filing_dates) != history_reference.filingFrom
+            or max(filing_dates) != history_reference.filingTo
+        ):
+            raise DilutionError(
+                "DILUTION_SHARE_CLAIMS_HISTORY_INVALID",
+                "retained SEC history rows differ from the official shard index",
+            )
+        source_rows.append(rows)
+
+    expected_accessions: set[str] = set()
+    for rows in source_rows:
+        rows.require_aligned_columns()
+        for index, filed_on_text in enumerate(rows.filingDate):
+            try:
+                filed_on = date.fromisoformat(filed_on_text)
+            except ValueError as error:
+                raise DilutionError(
+                    "DILUTION_SHARE_CLAIMS_SUBMISSIONS_INVALID",
+                    "SEC submission filing dates are invalid",
+                ) from error
+            if (
+                not coverage.measurement_date
+                <= filed_on
+                <= coverage.valuation_timestamp.date()
+            ):
+                continue
+            if filed_on == coverage.valuation_timestamp.date():
+                accepted_at_text = rows.acceptanceDateTime[index]
+                if accepted_at_text is not None:
+                    try:
+                        accepted_at = datetime.fromisoformat(
+                            accepted_at_text.replace("Z", "+00:00")
+                        )
+                    except ValueError as error:
+                        raise DilutionError(
+                            "DILUTION_SHARE_CLAIMS_SUBMISSIONS_INVALID",
+                            "SEC submission acceptance timestamps are invalid",
+                        ) from error
+                    if accepted_at.tzinfo is None or accepted_at.utcoffset() is None:
+                        raise DilutionError(
+                            "DILUTION_SHARE_CLAIMS_SUBMISSIONS_INVALID",
+                            "SEC submission acceptance timestamps require a timezone",
+                        )
+                    if accepted_at > coverage.valuation_timestamp:
+                        continue
+            expected_accessions.add(rows.accessionNumber[index])
+
+    retained_accessions = {
+        record.accession_number
+        for record in snapshot.source_records
+        if record.role is SourceRole.FILING
+        and record.available_at <= coverage.valuation_timestamp
+        and record.accession_number is not None
+    }
+    if not expected_accessions <= retained_accessions:
+        raise DilutionError(
+            "DILUTION_SHARE_CLAIMS_FILINGS_INCOMPLETE",
+            "retained snapshot omits an SEC filing published between the share date and valuation cutoff",
+        )
+
+
+def verify_issuer_wide_share_claims_coverage(
+    coverage: IssuerWideShareClaimsCoverageV1,
+    *,
+    snapshot: SourceSnapshotV1,
+    artifacts: EvidenceArtifactReader,
+    released_facts: tuple[CanonicalFactV1, ...],
+) -> None:
+    """Replay category witnesses against retained originals and exact share facts."""
+    if (
+        coverage.snapshot_manifest_digest != snapshot.manifest_digest
+        or coverage.issuer_id != snapshot.identity.issuer_id
+        or coverage.security_id != snapshot.identity.security_id
+        or coverage.currency != snapshot.identity.currency
+        or coverage.valuation_timestamp != snapshot.valuation_timestamp
+        or coverage.measurement_date > snapshot.valuation_timestamp.date()
+        or coverage.coverage_scope != "issuer-wide-all-holders"
+    ):
+        raise DilutionError(
+            "DILUTION_SHARE_CLAIMS_SCOPE_MISMATCH",
+            "share-claims coverage must bind the selected snapshot, identity, cutoff and all-holder scope",
+        )
+
+    _verify_share_claim_submission_scope(
+        coverage,
+        snapshot=snapshot,
+        artifacts=artifacts,
+    )
+
+    filing_records = tuple(
+        record
+        for record in snapshot.source_records
+        if record.role is SourceRole.FILING
+        and record.available_at <= snapshot.valuation_timestamp
+    )
+    expected_hashes = {record.content_hash for record in filing_records}
+    declared_refs = {item.content_hash: item for item in coverage.source_refs}
+    if set(declared_refs) != expected_hashes:
+        raise DilutionError(
+            "DILUTION_SHARE_CLAIMS_SOURCE_SCOPE_MISMATCH",
+            "share-claims coverage must retain every filing original available in the snapshot",
+        )
+    records_by_hash = {record.content_hash: record for record in filing_records}
+    text_by_hash: dict[str, str] = {}
+    for source_hash, reference in declared_refs.items():
+        record = records_by_hash[source_hash]
+        archive_segments = urlsplit(record.uri).path.strip("/").split("/")
+        accession_path = (
+            str(int(coverage.issuer_id)),
+            record.accession_number.replace("-", "")
+            if record.accession_number is not None
+            else "",
+        )
+        if (
+            reference.role
+            not in {
+                "issuer-wide-share-claims-source-v1",
+                "empty-award-original-v1",
+            }
+            or reference.media_type not in {"text/html", "text/plain"}
+            or record.media_type != reference.media_type
+            or record.accession_number is None
+            or record.source_id not in {"sec-filing", "sec-equity-award-coverage-v3"}
+            or not record.uri.startswith("https://www.sec.gov/Archives/edgar/data/")
+            or not any(
+                tuple(archive_segments[index : index + 2]) == accession_path
+                for index in range(max(0, len(archive_segments) - 1))
+            )
+        ):
+            raise DilutionError(
+                "DILUTION_SHARE_CLAIMS_SOURCE_SCOPE_MISMATCH",
+                "share-claims coverage sources must be retained SEC filing originals",
+            )
+        raw = read_retained_artifact(artifacts, reference)
+        if sha256(raw).hexdigest() != source_hash:
+            raise DilutionError(
+                "DILUTION_SHARE_CLAIMS_SOURCE_HASH_MISMATCH",
+                "retained share-claims original differs from its source identity",
+            )
+        _require_no_hidden_share_claim_disclosures(raw)
+        text_by_hash[source_hash] = visible_disclosure_text(raw)
+
+    common_category = coverage.categories[0]
+    common_fact_refs = {
+        item.fact_id: item.fact_digest for item in common_category.fact_refs
+    }
+    common_facts = tuple(
+        fact
+        for fact in released_facts
+        if fact.fact_id in common_fact_refs
+        and fact.normalized_field == "common_shares_outstanding"
+    )
+    if len(common_facts) != 1:
+        raise DilutionError(
+            "DILUTION_SHARE_CLAIMS_COMMON_SHARE_FACT_MISSING",
+            "coverage must bind exactly one released common-share observation",
+        )
+    share_fact = common_facts[0]
+    if (
+        canonical_fact_digest(share_fact) != common_fact_refs.get(share_fact.fact_id)
+        or canonical_fact_digest(share_fact) != coverage.common_shares_fact_digest
+        or share_fact.quality is not QualityStatus.VERIFIED
+        or share_fact.issuer_id != coverage.issuer_id
+        or share_fact.security_id not in {None, coverage.security_id}
+        or share_fact.unit != "xbrli:shares"
+        or share_fact.instant != coverage.measurement_date
+        or share_fact.period_end != coverage.measurement_date
+        or share_fact.period_start is not None
+        or share_fact.context.period_type is not PeriodType.INSTANT
+        or share_fact.context.instant != coverage.measurement_date
+        or share_fact.context.entity_scope.lstrip("0") != coverage.issuer_id.lstrip("0")
+        or share_fact.context.consolidation_scope != "consolidated"
+        or share_fact.context.dimensions
+        or share_fact.source.content_hash not in expected_hashes
+        or share_fact.available_at > coverage.valuation_timestamp
+    ):
+        raise DilutionError(
+            "DILUTION_SHARE_CLAIMS_COMMON_SHARE_FACT_MISMATCH",
+            "coverage must bind the verified common-share fact at its exact measurement instant",
+        )
+
+    facts_by_field: dict[str, list[CanonicalFactV1]] = {}
+    for fact in released_facts:
+        if (
+            fact.instant == coverage.measurement_date
+            and fact.available_at <= coverage.valuation_timestamp
+        ):
+            facts_by_field.setdefault(fact.normalized_field, []).append(fact)
+    for category in coverage.categories:
+        for disclosure in category.disclosures:
+            declared_reference = declared_refs.get(disclosure.source.content_hash)
+            if declared_reference != disclosure.source:
+                raise DilutionError(
+                    "DILUTION_SHARE_CLAIMS_SOURCE_SCOPE_MISMATCH",
+                    "share-claims passage cites an original outside the complete filing scope",
+                )
+            text = text_by_hash[disclosure.source.content_hash]
+            passage = text[disclosure.start : disclosure.end]
+            if (
+                disclosure.end > len(text)
+                or sha256(passage.encode()).hexdigest() != disclosure.passage_sha256
+            ):
+                raise DilutionError(
+                    "DILUTION_SHARE_CLAIMS_PASSAGE_MISMATCH",
+                    "share-claims witness differs from its retained original passage",
+                )
+            if (
+                category.disposition == "explicit_absence"
+                and not _absence_passage_matches(
+                    category.category,
+                    passage,
+                    measurement_date=coverage.measurement_date,
+                )
+            ):
+                raise DilutionError(
+                    "DILUTION_SHARE_CLAIMS_ABSENCE_WITNESS_INVALID",
+                    f"explicit absence witness for {category.category} is not present at the selected instant",
+                )
+        if category.disposition == "explicit_absence":
+            if any(
+                _has_conflicting_claim_disclosure(
+                    category.category,
+                    source_text,
+                    measurement_date=coverage.measurement_date,
+                )
+                for source_text in text_by_hash.values()
+            ):
+                raise DilutionError(
+                    "DILUTION_SHARE_CLAIMS_SOURCE_CONFLICT",
+                    f"retained originals contain a present-claim disclosure for {category.category}",
+                )
+        if category.disposition == "explicit_absence":
+            fields = _SHARE_CLAIM_FACT_FIELDS.get(category.category, frozenset())
+            if any(
+                fact.value != 0
+                for field in fields
+                for fact in facts_by_field.get(field, ())
+            ):
+                raise DilutionError(
+                    "DILUTION_SHARE_CLAIMS_ABSENCE_CONFLICT",
+                    f"released facts contradict the {category.category} absence witness",
+                )
+        elif category.disposition == "enumerated":
+            if category.instrument_refs:
+                raise DilutionError(
+                    "DILUTION_SHARE_CLAIMS_INSTRUMENT_UNSUPPORTED",
+                    f"enumerated {category.category} instrument artifacts have no calculation owner",
+                )
+            fields = _SHARE_CLAIM_FACT_FIELDS.get(category.category, frozenset())
+            if not fields:
+                raise DilutionError(
+                    "DILUTION_SHARE_CLAIMS_CATEGORY_UNSUPPORTED",
+                    f"enumerated {category.category} facts have no registered owner fields",
+                )
+            for fact_ref in category.fact_refs:
+                candidates = tuple(
+                    fact for fact in released_facts if fact.fact_id == fact_ref.fact_id
+                )
+                if len(candidates) != 1:
+                    raise DilutionError(
+                        "DILUTION_SHARE_CLAIMS_INVENTORY_FACT_MISSING",
+                        f"enumerated {category.category} fact is absent or duplicated in the release",
+                    )
+                fact = candidates[0]
+                if (
+                    canonical_fact_digest(fact) != fact_ref.fact_digest
+                    or fact.normalized_field not in fields
+                    or fact.quality is not QualityStatus.VERIFIED
+                    or fact.issuer_id != coverage.issuer_id
+                    or fact.security_id not in {None, coverage.security_id}
+                    or fact.instant != coverage.measurement_date
+                    or fact.period_end != coverage.measurement_date
+                    or fact.period_start is not None
+                    or fact.context.period_type is not PeriodType.INSTANT
+                    or fact.context.instant != coverage.measurement_date
+                    or fact.source.content_hash not in expected_hashes
+                    or fact.available_at > coverage.valuation_timestamp
+                ):
+                    raise DilutionError(
+                        "DILUTION_SHARE_CLAIMS_INVENTORY_FACT_MISMATCH",
+                        f"enumerated {category.category} fact differs from its issuer, security, period or source binding",
+                    )
+            if category.category == "common_shares_outstanding" and (
+                len(category.fact_refs) != 1
+                or category.fact_refs[0].fact_digest
+                != coverage.common_shares_fact_digest
+            ):
+                raise DilutionError(
+                    "DILUTION_SHARE_CLAIMS_COMMON_SHARE_FACT_MISSING",
+                    "coverage must bind exactly one common-share fact",
+                )
+
+
 class ReviewedAwardPlanV1(StrictModel):
     plan_id: str = Field(min_length=1, max_length=256)
     disposition: Literal["no_outstanding_modeled_awards"]
@@ -368,23 +1392,6 @@ class AutomaticAwardCoverageSourceV1(StrictModel):
             raise ValueError(
                 "legacy document locators require a complete SEC text submission"
             )
-        return self
-
-
-class AwardSubmissionScopeSourceV1(StrictModel):
-    source: ArtifactRefV1
-    source_id: Literal["sec-submissions", "sec-submissions-history"]
-    uri: str = Field(min_length=1)
-    captured_at: AwareDatetime
-
-    @model_validator(mode="after")
-    def source_is_retained_submission_metadata(self) -> AwardSubmissionScopeSourceV1:
-        if (
-            self.source.role != "empty-award-submission-scope-v1"
-            or self.source.media_type != "application/json"
-            or not self.uri.startswith("https://data.sec.gov/submissions/")
-        ):
-            raise ValueError("award source selection requires retained SEC submissions")
         return self
 
 
@@ -1887,7 +2894,13 @@ def _verify_automatic_empty_award_coverage(
     artifacts: EvidenceArtifactReader,
     released_facts: tuple[CanonicalFactV1, ...],
 ) -> None:
-    if coverage.policy_digest != automatic_empty_award_coverage_policy_digest():
+    if coverage.policy_digest not in (
+        automatic_empty_award_coverage_policy_digest(),
+        # #500 changed SEC identity acquisition in the same source module.
+        # Both predecessor policies used the same award selectors and evidence rules.
+        "4bc3d002010458fb83eb451252e56b80406f7147e43376bea51451f0d66f8d30",
+        "047d5f56ad5bdb74430e37006f53f313aa173aabbacd97753959bd8d6e2a6db3",
+    ):
         raise DilutionError(
             "DILUTION_COVERAGE_POLICY_MISMATCH",
             "automatic empty-award coverage policy differs from the installed evaluator",

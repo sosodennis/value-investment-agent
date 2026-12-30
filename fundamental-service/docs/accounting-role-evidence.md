@@ -25,7 +25,7 @@ structural source membership alone cannot approve a mapping.
 
 ## Logical cash statement evidence
 
-Annual profile v4 uses automatic policy `source-bound-us-gaap-v53` and permits
+Annual profile v4 uses automatic policy `source-bound-us-gaap-v54` and permits
 `source-primary-cash-relations-v2` evidence. The primary and cash owners prove
 physical members with a complete ordered presentation-leaf partition. Every
 member retains its own header witnesses, annual amount column, rows, and exact
@@ -920,6 +920,49 @@ does not prove annual lease expense, other capital-claim completeness or a
 complete valuation. The machine approval and signed replay must bind the new
 executable policy digest; earlier certificates do not approve v32.
 
+### Registered CVR finance-lease absence
+
+Automatic policy `source-bound-us-gaap-v54` adds an original-bound absence
+selector for the current and noncurrent finance-lease roles on two retained
+CVR 10-Ks. Both originals pass the current original-issuer checks, and the
+selector binds their complete parser fact digests and complete
+`LesseeOperatingLeasesTextBlock` digests. It refuses if either identity changes,
+the lease note changes, a finance-lease liability observation is present, or an
+unregistered original is supplied.
+
+The FY2024 note records the former headquarters agreement as a month-to-month
+lease from July 1 through December 31, 2023, states the short-term lease
+practical expedient, and says leases of 12 months or less are expensed without
+balance-sheet reporting. The same note states that the new headquarters
+agreement is an operating lease with a March 1, 2025 commencement date. The FY2025 note
+classifies the commenced headquarters agreement as an operating lease and
+separately records the former headquarters month-to-month lease under the
+short-term exemption. The complete registered notes contain no finance-lease
+liability observation. For FY2023 only, an exact date-token witness binds the
+month-to-month statement in the FY2024 annual-duration passage to
+`2023-12-31`. The short-term policy passage remains bound to the same exact
+lease-note fact. The selector records these original disclosure passages as
+`confirmed_absent` evidence and emits zero for both current and noncurrent
+finance-lease roles at `2023-12-31`, `2024-12-31`, and `2025-12-31`.
+
+| Original | Period end | Raw SHA-256 | Parser-input SHA-256 | Complete fact digest | Lease-note fact digest |
+| --- | --- | --- | --- | --- | --- |
+| CIK `0000019871`, accession `0000950170-25-046656` | `2023-12-31` comparative and `2024-12-31` report date | `9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503` | `02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226` | `abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405` | `791f20850b8de655f23d24bebbddfef9c6b74beda7c0b89b57b49c564e8cc729` |
+| CIK `0000019871`, accession `0000019871-26-000004` | `2025-12-31` | `570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1` | `59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d` | `650d99b99429f2960bc955310c533228e71e90f4afc190f8ab6aafe08a9a43a1` | `c73dbdb0986707ff726dc29ad89ef38c65c6bc237fe3434899982ac2b03f9801` |
+
+The public automatic-mapping proposal and evaluator approve all six
+role/period decisions and rebuild zero-valued canonical candidates from these
+exact lease-note passages. Comparative absence passages require complete date
+tokens inside an annual duration source context that contains the target
+instant. The evaluator rechecks those tokens and source-period bounds when
+rebuilding canonical facts. Tests cover both finance-lease roles, exact
+comparative-date binding, date and context mismatch refusal, changed-report
+refusal, and refusal when a finance-lease observation is present. This
+registration establishes only CVR finance-lease absence for FY2023 through
+FY2025. Operating lease liabilities, interest-bearing debt, preferred claims,
+noncontrolling interests, working-capital admission, release trust and every
+valuation output retain their separate owner gates.
+
 ### Whole-set duplicate consistency before precision selection
 
 Automatic policy `source-bound-us-gaap-v33` requires numeric duplicates in the
@@ -1362,3 +1405,152 @@ and new dependencies, after reproducing the 500 retained decisions and four
 historical statement envelopes. Old signing policies decode only within the
 qualified manifest/revision/profile context; new publication still requires the
 installed annual profile.
+
+### CVR Q3 non-operating asset perimeter bounds
+
+The FY2024/FY2025 registered short-term-investment rule above applies only to
+its two exact annual originals. It does not authorize a Q3 amount or a Q3
+absence conclusion. The Q3 owner in `q3_asset_perimeter_mapping.py` instead
+binds accession `0000019871-26-000025`, the retained primary bytes, parser input,
+complete parser-fact digest, and public statement-row evidence. Its ledger
+records every top-level consolidated asset row from the same 2026-09-30
+balance-sheet context, including source fact digests, precision, parent totals,
+segment aliases, overlaps, and owner disposition.
+
+The owner reconciles the reported current-asset subtotal and total assets using
+Decimal amounts. Equivalent contract-asset observations retain both source
+digests when their reported precision differs. Held-for-sale consolidated and
+segment observations remain aliases of one balance-sheet row. The segment
+`OtherAssets` residual reconciles to already reported balance-sheet rows and
+does not become a second asset.
+
+Cash, FCFF operating working-capital rows, PPE, and lease right-of-use assets
+have dispositions that exclude their carrying amounts from this pool. An
+unclassified row retains a range from zero to the reported carrying amount,
+with any potential cash-tax, lease, or working-capital overlap recorded on
+the row. The Q3 rows reconcile to USD 0–1,741,353 of unclassified carrying
+amount. Held-for-sale carrying value can differ from net sale proceeds. The
+range describes the filing's carrying amounts and has no valuation or release
+authority.
+
+The downstream capital fact set retains the persisted carrying-amount bounds
+beside the missing scalar role. It remains partial, with
+`complete_capital_claims=false` and `formal_release_authority=false`. Carrying
+amount bounds do not establish economic-value bounds. Every unresolved asset
+row must retain its source fact, amount, period, unit, parent/subtotal/alias
+relations, overlap state, and owner disposition. A bridge may use an unresolved
+row only after its attributable economic value has a source-supported finite
+bound and every overlap has a disjoint or explicitly bounded treatment. The
+owner then propagates the bound through the actual equity and per-share bridge.
+A complete point result requires the maximum equity and per-share impacts to
+fit a frozen, model-specific tolerance and to clear its qualitative triggers.
+The policy cannot use a universal percentage. A bounded uncertainty may remain
+an explicitly labeled range or partial result. An unbounded, overlapping, or
+above-tolerance row withholds the dependent complete result and remains unknown.
+This asset policy does not relax same-measurement-date cutoff-bound common
+shares or complete issuer-wide award, convertible, warrant, and rights
+inventory/absence evidence.
+
+Issuer-wide share-claims admission binds the exact SEC submissions index and
+all history shards to the snapshot with their availability and capture times no
+later than the frozen cutoff. It requires every filing indexed from the share
+measurement date through the valuation cutoff to be present in the release.
+Passage checks replay retained source bytes, require the measurement
+date in the same statement, reject narrow-holder statements as all-holder
+evidence, and compare present-claim text and canonical facts against absence
+dispositions. Complete coverage does not imply calculation support. Present
+convertibles, other share classes, warrants, rights, and other claims remain
+unsupported until an owning bridge calculation path admits their economic and
+dilution treatment. The existing independent empty-award coverage verification
+continues to apply.
+
+For `convertible_instruments`, source text may establish the zero-debt and
+zero-convertible-preferred portions only when the retained issuer disclosure
+states both that no debt is outstanding at the measurement date and that no
+preferred shares are outstanding at that date. Both dated witnesses are
+required. A duration-period or undated debt statement, silence in a debt note,
+or a preferred-share statement without the no-debt witness does not qualify.
+This combination does not clear the independent warrants, rights,
+other-share-class, or other-share-claims categories. The public share-claims
+verifier still checks every retained filing and source conflict before
+admitting the disposition.
+
+An exact dated statement that no preferred shares are outstanding is not a
+positive preferred-class conflict when the same complete filing already
+supports the `other_share_classes` absence disposition. The absence statement
+does not independently prove that no other class exists. A same-sentence
+positive preferred-share count, conflicting fact, or other present-class
+disclosure still refuses the class absence.
+
+### CVR Q3 finance-lease absence
+
+The lease owner admits Q3 current and long-term finance-lease absences only
+from the exact 2026-09-30 CVR 10-Q. The registration binds accession
+`0000019871-26-000025`, raw SHA-256
+`fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce`, parser
+input SHA-256
+`f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e`, full
+fact digest
+`ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b`, and Note
+7 fact digest
+`c99f2af18eff79a546bb8a9f489a4b39320f7bf16fd320a92a58df30f48501cb`.
+
+The note classifies the current headquarters agreement as an operating lease,
+discloses the operating-liability maturity schedule as of September 30, 2026,
+and describes the former headquarters month-to-month lease as terminated on
+April 30, 2025. The registered dated passage anchors the two finance-lease
+absence rules to the Q3 balance-sheet instant. The selector refuses the absence
+when the parser report contains any recognized finance-lease liability tag or
+when its source, note digest, period, or dated passage differs. The decision
+then flows through the quarterly lease owner and contributes USD 0 only through
+its source-backed `confirmed_absent` accounting rules.
+
+### CVR Q3 wholly-owned NCI absence
+
+The quarterly NCI owner registers the exact Q3 original
+`0000019871-26-000025`, raw SHA-256
+`fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce`, parser
+input SHA-256
+`f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e`, and full
+parser fact digest
+`ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b`. Note 1
+fact digest `46f44fefc2d64db4fb84207c1885a79673a25bde373da33a54359219b56ac3b2`
+names the parent and its wholly owned H & L Tool subsidiary.
+
+At September 30, 2026 the source records parent equity USD 16,536,798, total
+liabilities USD 6,929,621, total assets USD 23,466,419, and liabilities plus
+stockholders' equity USD 23,466,419. The owner pins those facts and requires
+liabilities plus parent equity to reconcile exactly to assets and the reported
+liabilities-and-equity total. It also refuses the NCI absence if an inclusive,
+permanent, redeemable, temporary, or minority-interest claim appears in that
+instant. The registered Note 1 passage binds the `confirmed_absent` rule.
+
+This owner registration applies to this CVR filing. Other issuers and other
+filings require their own consolidation perimeter and complete balance-sheet
+evidence. The admitted zero becomes an eligible accounting candidate in the
+partial Q3 capital fact set. It does not authorize capital release.
+
+### Evidence lineage and verification frequency
+
+The #500 acceptance invariant requires each stage to preserve enough evidence
+to follow an admitted role from the exact filing and accession through
+raw-content SHA-256, parser build, taxonomy/profile, report identity, fact
+concept/context/period/unit/dimensions, and then the role policy/version, sign,
+rationale, disposition, and valuation use. Typed source-bound decisions and
+retained artifact references should carry that lineage. A trust boundary should
+verify parser identity and report digest once before reuse. An owner should
+validate only the source facts it consumes. Qualification and release must
+replay the retained source and full report at their own boundary.
+
+A local owner microbenchmark reported at commit
+6673bea7e495dc1b12e87307027bc55752af88ef used the 20-fact asset-owner test
+fixture, eight warmups, and seven rounds of 40 calls. Its three paths produced
+equal outputs. Median cost was 1.063 ms with a cached digest and mapping,
+1.243 ms when recalculating the report digest, and 1.762 ms when revalidating
+report JSON before digest and mapping. The extra costs were 0.180 ms and
+0.699 ms per call for those paths. Digest-only repeated-fact synthetic runs
+reported 0.173, 0.842, 8.549, and 85.293 ms for 20, 100, 1,000, and 10,000
+facts. Those results do not include SEC I/O or Arelle parsing. They do not
+represent real large filings, a production performance SLO, or a generalized
+benchmark. Use a retained real large filing and the production parser profile
+before setting a performance gate.

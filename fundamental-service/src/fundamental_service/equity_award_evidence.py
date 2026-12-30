@@ -13,7 +13,12 @@ from .replay import ArtifactRecordV1
 from .contracts import CanonicalFactV1, QualityStatus, SourceRole, SourceSnapshotV1
 from .conditional_capital_contracts import ConditionalCapitalPolicyV1
 from .data_releases import ArtifactRefV1, DataReleaseManifestV1, DataReleaseTrustRootsV1
-from .equity_coverage import read_empty_award_coverage, verify_empty_award_coverage
+from .equity_coverage import (
+    IssuerWideShareClaimsCoverageV1,
+    read_empty_award_coverage,
+    verify_empty_award_coverage,
+    verify_issuer_wide_share_claims_coverage,
+)
 from .equity_dilution import (
     AWARD_FACT_FIELDS,
     CommonShareQuoteV1,
@@ -44,8 +49,15 @@ EQUITY_DILUTION_ARTIFACT_ROLE: Literal["equity-dilution-evidence-v1"] = (
 EQUITY_DILUTION_ARTIFACT_ROLE_V2: Literal["equity-dilution-evidence-v2"] = (
     "equity-dilution-evidence-v2"
 )
+EQUITY_DILUTION_ARTIFACT_ROLE_V3: Literal["equity-dilution-evidence-v3"] = (
+    "equity-dilution-evidence-v3"
+)
 EQUITY_DILUTION_ARTIFACT_ROLES = frozenset(
-    {EQUITY_DILUTION_ARTIFACT_ROLE, EQUITY_DILUTION_ARTIFACT_ROLE_V2}
+    {
+        EQUITY_DILUTION_ARTIFACT_ROLE,
+        EQUITY_DILUTION_ARTIFACT_ROLE_V2,
+        EQUITY_DILUTION_ARTIFACT_ROLE_V3,
+    }
 )
 
 
@@ -90,7 +102,29 @@ class EquityDilutionEvidenceV2(_EquityDilutionEvidence):
         return self
 
 
-EquityDilutionEvidence = EquityDilutionEvidenceV1 | EquityDilutionEvidenceV2
+class EquityDilutionEvidenceV3(_EquityDilutionEvidence):
+    protocol: Literal["equity-dilution-evidence-v3"] = EQUITY_DILUTION_ARTIFACT_ROLE_V3
+    issuer_wide_share_claims_coverage: IssuerWideShareClaimsCoverageV1
+
+    @model_validator(mode="after")
+    def coverage_matches_dilution_inventory(self) -> EquityDilutionEvidenceV3:
+        coverage = self.issuer_wide_share_claims_coverage
+        if (
+            coverage.snapshot_manifest_digest != self.snapshot_manifest_digest
+            or coverage.issuer_id != self.inventory.issuer_id
+            or coverage.security_id != self.inventory.security_id
+            or coverage.currency != self.inventory.currency
+            or coverage.measurement_date != self.inventory.period_end
+        ):
+            raise ValueError(
+                "issuer-wide share-claims coverage must match the dilution snapshot and measurement date"
+            )
+        return self
+
+
+EquityDilutionEvidence = (
+    EquityDilutionEvidenceV1 | EquityDilutionEvidenceV2 | EquityDilutionEvidenceV3
+)
 
 
 class DilutionArtifactReader(Protocol):
@@ -259,6 +293,8 @@ def load_release_dilution_evidence(
             EquityDilutionEvidenceV1.model_validate_json(raw)
             if reference.role == EQUITY_DILUTION_ARTIFACT_ROLE
             else EquityDilutionEvidenceV2.model_validate_json(raw)
+            if reference.role == EQUITY_DILUTION_ARTIFACT_ROLE_V2
+            else EquityDilutionEvidenceV3.model_validate_json(raw)
         )
         if canonical_bytes(evidence) != raw:
             raise DilutionError(
@@ -278,7 +314,51 @@ def load_release_dilution_evidence(
     verify_dilution_fact_bindings(
         evidence, snapshot=snapshot, released_facts=released_facts
     )
-    if not evidence.inventory.instruments:
+    if isinstance(evidence, EquityDilutionEvidenceV3):
+        coverage = evidence.issuer_wide_share_claims_coverage
+        if any(
+            reference not in manifest.artifact_refs
+            for reference in (
+                *coverage.source_refs,
+                *(item.source for item in coverage.submission_scope_sources),
+            )
+        ):
+            raise DilutionError(
+                "DILUTION_SHARE_CLAIMS_SOURCE_NOT_RELEASED",
+                "share-claims source originals must be pinned by the signed release",
+            )
+        verify_issuer_wide_share_claims_coverage(
+            coverage,
+            snapshot=snapshot,
+            artifacts=artifacts,
+            released_facts=tuple(released_facts),
+        )
+        award_category = next(
+            item for item in coverage.categories if item.category == "equity_awards"
+        )
+        if evidence.inventory.instruments:
+            expected_award_refs = {
+                (fact.fact_id, canonical_fact_digest(fact)) for fact in evidence.facts
+            }
+            declared_award_refs = {
+                (item.fact_id, item.fact_digest) for item in award_category.fact_refs
+            }
+            if (
+                award_category.disposition != "enumerated"
+                or expected_award_refs != declared_award_refs
+            ):
+                raise DilutionError(
+                    "DILUTION_SHARE_CLAIMS_AWARD_INVENTORY_MISMATCH",
+                    "issuer-wide coverage must enumerate the exact released award inventory",
+                )
+        elif award_category.disposition == "enumerated":
+            raise DilutionError(
+                "DILUTION_SHARE_CLAIMS_AWARD_INVENTORY_MISMATCH",
+                "issuer-wide coverage enumerates awards absent from the dilution inventory",
+            )
+    if not evidence.inventory.instruments and not isinstance(
+        evidence, EquityDilutionEvidenceV3
+    ):
         ref = evidence.empty_award_coverage_ref
         if ref is None or ref not in manifest.artifact_refs:
             raise DilutionError(

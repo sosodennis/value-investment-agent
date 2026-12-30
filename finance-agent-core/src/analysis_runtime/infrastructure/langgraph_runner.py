@@ -311,6 +311,9 @@ class LangGraphRunner(GraphRunner):
                 "messages": [HumanMessage(content=message)],
                 "user_query": message,
                 "valuation_request": input_data.get("valuation_request"),
+                "enterprise_research_request": input_data.get(
+                    "enterprise_research_request"
+                ),
                 "company_profile": None,
                 "artifact_references": None,
                 "workflow_activity_statuses": None,

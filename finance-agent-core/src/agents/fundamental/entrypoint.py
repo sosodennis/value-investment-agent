@@ -8,6 +8,7 @@ from src.agents.fundamental.interface.forward_evidence_routes import (
     build_forward_evidence_router,
 )
 from src.agents.fundamental.interface.request_contracts import (
+    FundamentalEnterpriseResearchIntentV1,
     FundamentalValuationIntentV1,
 )
 from src.agents.fundamental.workflow.graph import build_fundamental_workflow
@@ -62,6 +63,7 @@ fundamental_annual_statement_router = (
 
 
 __all__ = [
+    "FundamentalEnterpriseResearchIntentV1",
     "FundamentalValuationIntentV1",
     "FundamentalAnalysisContext",
     "FundamentalAnalysisInput",

@@ -4,9 +4,10 @@ import { SWRConfig } from 'swr';
 import { FundamentalAnalysisOutput, FundamentalReport } from './fundamental-analysis-output';
 import { parseFundamentalServiceArtifact } from '@/types/agents/fundamental-service-facts';
 import { projectFundamentalReport } from './fundamental-report-model';
-import { baseDigest, calculation, capitalBridge, companyFactsRoleEvidence, conditionalQuantileBasis, factsOnlyReport, preparation, preparationOutcome, reference, rootDigest, sourceHash, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
+import { baseDigest, calculation, capitalBridge, companyFactsRoleEvidence, conditionalQuantileBasis, factsOnlyReport, preparation, preparationOutcome, reference, rootDigest, sourceHash, timestamp, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
 import { editableReport } from './valuation-revision.test-fixtures';
 import type { components } from '@/types/generated/api-contract';
+import type { FundamentalReportModel } from './fundamental-report-model';
 
 function model(artifact: unknown) {
     return projectFundamentalReport({ artifact: parseFundamentalServiceArtifact(artifact), reference, threadId: 'thread-1', ticker: 'EXAMPLE' });
@@ -14,6 +15,84 @@ function model(artifact: unknown) {
 
 describe('Fundamental report', () => {
     afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+    it('shows each conditional EV scenario with its cutoff and source bindings', () => {
+        const report: FundamentalReportModel = {
+            kind: 'conditional-enterprise-value',
+            identity: { threadId: 'thread-1', runId: 'run-1', artifactId: 'artifact-1', artifactUrl: null, preparationDigest: null },
+            company: 'Example Corp', ticker: 'EXAMPLE', issuerId: 'issuer-1', shareClass: 'Class A', currency: 'USD',
+            quality: 'provisional', issueCodes: [], facts: [], modelId: 'fcff_dcf', modelVersion: 'fcff_dcf-v2',
+            identityBindingSnapshotId: 'ticker-snapshot-1', identityBindingSnapshotDigest: rootDigest,
+            snapshotId: 'snapshot-1', snapshotDigest: rootDigest, releaseDigest: sourceHash,
+            valuationTimestamp: timestamp, outputDigest: baseDigest, limitations: ['per_share_value'],
+            capitalScenario: {
+                protocol: 'conditional-share-scenario-v1', status: 'refused_complete_valuation',
+                assumption_source: 'explicit_caller_input', input_digest: rootDigest,
+                assumptions: {
+                    enterprise_scenario_id: 'baseline', capital_fact_set_digest: sourceHash,
+                    measurement_date: '2025-12-31', net_equity_adjustment: '-23.45',
+                    incremental_share_counts: ['0', '100'], rationale: 'Explicit dilution stress; claims remain unresolved.',
+                },
+                enterprise_value: '28112580.741481415310260997355688699473835607075143',
+                scenario_equity_value: '28112557.291481415310260997355688699473835607075143', common_shares: '100',
+                accession_number: '0000000001-25-000001', source_sha256: sourceHash,
+                source_uri: 'https://www.sec.gov/example', common_share_candidate_id: 'common-1',
+                common_share_candidate_digest: baseDigest, basic_per_share: '281125.5729',
+                unresolved_roles: ['issuer_wide_share_claims_inventory'],
+                sensitivity: [
+                    { incremental_shares: '0', scenario_shares: '100', per_share: '1' },
+                    { incremental_shares: '100', scenario_shares: '200', per_share: '0.5' },
+                ],
+            },
+            scenarioValues: [{
+                scenarioId: 'baseline', status: 'provisional_conditional_enterprise_value',
+                enterpriseValue: { raw: '28112580.741481415310260997355688699473835607075143', coordinate: 28112580.74 }, issueCodes: [],
+                rationale: 'Dated scenario assumptions retained for review.', evidenceDigests: [sourceHash],
+                marketPolicy: {
+                    version: 'market-v1', capitalWeightBasis: 'approved_policy',
+                    inputs: [{ field: 'terminal_growth', value: '0.02' }],
+                    evidence: [{
+                        field: 'terminal_growth', method: 'approved_policy', sourceRefs: ['market-policy-source'],
+                        sourceIds: ['policy-source-1'], sourceUris: ['https://policy.example/market'],
+                        sourceVersions: ['market-v1'], termsReferences: ['terms-v1'],
+                        asOf: timestamp, availableAt: timestamp, capturedAt: timestamp,
+                        expression: null, description: 'Approved terminal growth policy evidence.',
+                    }],
+                },
+                nodes: [{ id: 'enterprise_value', value: { raw: '123.45', coordinate: 123.45 }, unit: 'currency', formula: 'sum discounted cash flows', inputs: ['discounted_fcff_1'], sourceRefs: ['revenue-1'] }],
+            }],
+        };
+        const { rerender } = render(<FundamentalReport report={report} />);
+
+        expect(screen.getByText('USD 28,112,580.74').getAttribute('title')).toBe(report.scenarioValues[0]?.enterpriseValue?.raw);
+        const shareScenario = screen.getByRole('region', { name: 'Conditional share scenario' });
+        expect(shareScenario.textContent).toContain('Complete valuation refused');
+        expect(within(shareScenario).getByText('USD 28,112,557.29').getAttribute('title')).toBe(report.capitalScenario?.scenario_equity_value);
+        expect(shareScenario.textContent).toContain('100 source-reported common shares');
+        expect(shareScenario.textContent).toContain('Basic-share scenario · USD 281,125.57 / share');
+        expect(shareScenario.textContent).toContain('issuer_wide_share_claims_inventory');
+        expect(shareScenario.textContent).toContain('USD 0.50 / share');
+        screen.getByText(/Operating source · snapshot-1 · ticker identity snapshot · ticker-snapshot-1/);
+        expect(screen.queryByText('History')).toBeNull();
+        fireEvent.click(screen.getByText('Sources & method', { selector: 'summary' }));
+        screen.getByText('Operating source snapshot digest');
+        screen.getByText('Ticker identity snapshot digest');
+        screen.getByText('Output digest');
+        screen.getByText('terminal growth · approved_policy');
+        screen.getByText(/policy\.example\/market/);
+        screen.getByText(/sum discounted cash flows/);
+
+        rerender(<FundamentalReport report={{
+            ...report,
+            capitalScenario: undefined,
+            capitalScenarioAbstention: {
+                assumptions: report.capitalScenario!.assumptions,
+                issue_code: 'CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE',
+            },
+        }} />);
+        expect(screen.getByText('USD 28,112,580.74')).toBeTruthy();
+        expect(screen.getByText('Equity and per-share scenario unavailable')).toBeTruthy();
+        expect(screen.queryByRole('region', { name: 'Conditional share scenario' })).toBeNull();
+    });
     it.each([true, false])('distinguishes retained and manual terminal-growth sources with application confirmed=%s', (confirmed) => {
         const source = editableReport();
         const automatic = source.automatic_preparation;
@@ -149,6 +228,63 @@ describe('Fundamental report', () => {
         screen.getByText('Conditional on the retained base hypotheses');
         screen.getByText(/Capital and reinvestment hypotheses remain fixed/);
         screen.getByText(`Joint scenarios digest ${conditionalQuantileBasis.joint_scenarios_digest}`);
+    });
+    it('shows numeric share scenarios with source provenance and an incomplete-dilution label', () => {
+        const source = uncertaintyReport({
+            quantiles: {},
+            sensitivity: {
+                'assumptions.capital_bridge.diluted_shares': ['25.1234567890123456789', '24.876543210987654321'],
+            },
+        });
+        source.automatic_preparation = preparation({
+            quality_status: 'provisional',
+            share_claims_scenario_policy: {
+                protocol: 'share-claim-scenario-policy-v1',
+                policy_id: 'basic-share-only-unit-increment-v1',
+                policy_version: 'issuer-share-claims-scenario-v1',
+                interpretation: 'conditional_scenario_not_inventory_or_bound',
+                basic_share_count: '100',
+                assumed_incremental_award_shares: '0',
+                assumed_other_share_class_shares: '0',
+                other_share_class_source_digests: [sourceHash],
+                scenario_share_count: '100',
+                award_evidence_digest: null,
+                incremental_share_sensitivity: ['0', '1'],
+                common_share_fact: {
+                    source_kind: 'filing',
+                    source_id: '0000000001-26-000001',
+                    source_uri: 'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/example.htm',
+                    content_hash: sourceHash,
+                    fact_id: 'common-shares-2026-09-30',
+                    accession_number: '0000000001-26-000001',
+                    concept: 'us-gaap:CommonStockSharesOutstanding',
+                    normalized_field: 'common_shares_outstanding',
+                    candidate_status: 'selected',
+                    issuer_id: 'issuer-1',
+                    security_id: 'EXAMPLE',
+                    period_type: 'instant',
+                    instant: '2026-09-30',
+                    period_end: '2026-09-30',
+                    unit: 'xbrli:shares',
+                    currency: 'USD',
+                    value: '100',
+                    available_at: timestamp,
+                    captured_at: timestamp,
+                    source_version: 'parser-v1',
+                },
+                policy_digest: rootDigest,
+            },
+        });
+        render(<FundamentalReport report={model(source)} />);
+        screen.getByText('Conditional basic-share scenario');
+        screen.getByText(/Unresolved claims are assumed to add zero shares in the base scenario/);
+        screen.getByText(/not a complete diluted-share inventory, an upper bound, or a verified per-share result/);
+        screen.getByText(/0000000001-26-000001/);
+        screen.getByText('Sensitivity results per share');
+        expect(screen.getAllByText(/assumptions.capital_bridge.diluted_shares/).length).toBeGreaterThan(0);
+        screen.getByText(/25\.12/);
+        screen.getByText(/24\.88/);
+        expect(screen.queryByText('Verified per-share value')).toBeNull();
     });
     it('announces the readable financial value with each source action', () => {
         render(<FundamentalReport report={model(uncertaintyReport())} onSelectEvidence={() => undefined} />);

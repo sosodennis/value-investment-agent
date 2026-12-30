@@ -444,6 +444,7 @@ def test_readiness_reports_configured_identity_resolution(tmp_path: Path):
         adapter=object(),
         metadata=object(),
         content_store=object(),
+        artifacts=ArtifactStore(tmp_path / "identity-artifacts"),
         authorized_organizations=frozenset(),
     )
     client = TestClient(
@@ -2194,6 +2195,8 @@ def test_valuation_evidence_read_uses_profile_roles_and_abstains_on_missing_fact
     assert bridge["supporting_status"] == "missing"
     assert "equity_award_inventory" in bridge["supporting_roles"]
     assert "equity_award_inventory" not in bridge["required_roles"]
+    assert "issuer_wide_share_claims_inventory" in bridge["supporting_roles"]
+    assert "issuer_wide_share_claims_inventory" in bridge["supporting_missing_evidence"]
     assert bridge["valuation_eligibility"] == "not_evaluated"
     assert "cash_and_equivalents" in bridge["missing_evidence"]
     assert {row["role"] for row in bridge["roles"]} == (

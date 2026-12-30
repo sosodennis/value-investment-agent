@@ -11,7 +11,8 @@ export type FundamentalServiceArtifact =
     | Contracts['FundamentalValuationReportV1']
     | Contracts['FundamentalFactsOnlyReportV1']
     | Contracts['FundamentalPreparationOutcomeV1']
-    | Contracts['FundamentalDegradedReportV1'];
+    | Contracts['FundamentalDegradedReportV1']
+    | Contracts['FundamentalConditionalEnterpriseValueReportV1'];
 
 export function isRevisedFundamentalPreparation(preparation: FundamentalAutomaticPreparation): boolean {
     const provenance = preparation.input?.provenance;
@@ -319,6 +320,9 @@ const parseFundamentalCapitalBridgeEvidenceFields = object<Contracts['Fundamenta
     valuation_timestamp: timestamp,
 });
 
+const shareClaimsRole = 'issuer_wide_share_claims_inventory';
+const shareClaimsMissing = 'ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING';
+
 const parseFundamentalCapitalBridgeEvidence: Parser<Contracts['FundamentalCapitalBridgeEvidenceV1']> = (value, context) => {
     const raw = record(value, context);
     const legacy = raw.calculation_readiness === undefined && raw.calculation_limitations === undefined;
@@ -373,16 +377,25 @@ const parseFundamentalCapitalBridgeEvidence: Parser<Contracts['FundamentalCapita
                 throw new TypeError(`${context} verified calculation readiness requires complete eligible evidence.`);
             }
         } else if (evidence.calculation_readiness === 'provisional') {
-            const allowed = new Set(['HISTORY_THRESHOLD_UNVALIDATED', 'HISTORY_WINDOW_PARTIALLY_UNAVAILABLE']);
+            const allowed = new Set(['HISTORY_THRESHOLD_UNVALIDATED', 'HISTORY_WINDOW_PARTIALLY_UNAVAILABLE', shareClaimsMissing]);
+            const missingShareClaims = evidence.supporting_missing_evidence.length === 1
+                && evidence.supporting_missing_evidence[0] === shareClaimsRole
+                && supporting.has(shareClaimsRole)
+                && evidence.roles.some((role) => role.role === shareClaimsRole && role.status === 'missing')
+                && evidence.roles.every((role) => role.role === shareClaimsRole || !supporting.has(role.role)
+                    || role.status === 'present' || role.status === 'not_applicable')
+                && evidence.supporting_issue_codes.includes(shareClaimsMissing)
+                && evidence.supporting_issue_codes.every((issue) => issue === shareClaimsMissing || issue === 'AWARD_ROLE_NOT_APPLICABLE');
             if (evidence.valuation_eligibility !== 'not_eligible' || report.status !== 'abstain'
                 || report.selected_model !== null || report.missing_fields.length > 0
                 || report.forbidden_conditions.length > 0
                 || report.issue_codes.length !== 1 || report.issue_codes[0] !== 'INSUFFICIENT_QUALITY'
-                || evidence.status !== 'complete' || evidence.supporting_status !== 'complete'
+                || evidence.status !== 'complete' || (evidence.supporting_status !== 'complete' && !missingShareClaims)
+                || evidence.calculation_limitations.includes(shareClaimsMissing) !== missingShareClaims
                 || evidence.calculation_limitations.length === 0
                 || evidence.calculation_limitations.some((issue) => !allowed.has(issue))
                 || !evidence.calculation_limitations.includes('HISTORY_THRESHOLD_UNVALIDATED')) {
-                throw new TypeError(`${context} provisional calculation readiness requires complete roles and only declared history limitations.`);
+                throw new TypeError(`${context} provisional calculation readiness requires source roles to match the declared limitations.`);
             }
         } else if (evidence.calculation_readiness === 'refused') {
             if (evidence.calculation_limitations.length === 0) throw new TypeError(`${context} refused calculation readiness requires a reason.`);
@@ -398,6 +411,7 @@ const parseFundamentalValuationPreparationResultFields = object<Contracts['Funda
     assumptions_evidence: array(parseFundamentalAssumptionEvidence),
     capital_bridge_evidence: optional(nullable(parseFundamentalCapitalBridgeEvidence)),
     conditional_capital: optional(union(dictionary(json), nullValue)),
+    share_claims_scenario_policy: optional(union(dictionary(json), nullValue)),
     conditional_operating: optional(union(dictionary(json), nullValue)),
     conditional_quote: optional(union(dictionary(json), nullValue)),
     base_preparation_digest: optional(union(digest, nullValue)),
@@ -861,8 +875,208 @@ const parseFundamentalDegradedReport = object<Contracts['FundamentalDegradedRepo
     valuation_status: literal("service_unavailable"),
 });
 
+const parseFundamentalConditionalEnterpriseValueReport = object<Contracts['FundamentalConditionalEnterpriseValueReportV1']>({
+    contract_version: literal('fundamental.v1'),
+    data_release_manifest_digest: optional(union(digest, nullValue)),
+    identity: parseFundamentalIdentity,
+    identity_binding_snapshot_id: text,
+    identity_binding_snapshot_manifest_digest: digest,
+    issue_codes: array(text),
+    mapping_version: text,
+    model_id: literal('fcff_dcf', 'transition_fcff_dcf'),
+    model_version: text,
+    output_digest: digest,
+    policy_id: text,
+    policy_version: text,
+    projection_type: literal('conditional_enterprise_value'),
+    quality_status: literal('provisional', 'abstain'),
+    service_result: dictionary(json),
+    snapshot_id: text,
+    snapshot_manifest_digest: digest,
+    source_facts: array(parseFundamentalCanonicalFact),
+    valuation_timestamp: timestamp,
+});
+
+const parseConditionalShareAssumptions = object<{
+    enterprise_scenario_id: string;
+    capital_fact_set_digest: string;
+    measurement_date: string;
+    net_equity_adjustment: string;
+    incremental_share_counts: string[];
+    rationale: string;
+}>({
+    enterprise_scenario_id: nonEmpty,
+    capital_fact_set_digest: digest,
+    measurement_date: date,
+    net_equity_adjustment: decimal,
+    incremental_share_counts: array(decimal),
+    rationale: nonEmpty,
+});
+
+export const parseConditionalShareScenarioAbstention = object<{
+    assumptions: ReturnType<typeof parseConditionalShareAssumptions>;
+    issue_code: 'CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE';
+}>({
+    assumptions: parseConditionalShareAssumptions,
+    issue_code: literal('CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE'),
+});
+
+export const parseConditionalShareScenario = object<{
+    protocol: 'conditional-share-scenario-v1';
+    status: 'refused_complete_valuation';
+    assumption_source: 'explicit_caller_input';
+    assumptions: ReturnType<typeof parseConditionalShareAssumptions>;
+    input_digest: string;
+    accession_number: string;
+    source_sha256: string;
+    source_uri: string;
+    common_share_candidate_id: string;
+    common_share_candidate_digest: string;
+    common_shares: string;
+    enterprise_value: string;
+    scenario_equity_value: string;
+    basic_per_share?: string;
+    sensitivity: { incremental_shares: string; scenario_shares: string; per_share: string }[];
+    unresolved_roles: string[];
+}>({
+    protocol: literal('conditional-share-scenario-v1'),
+    status: literal('refused_complete_valuation'),
+    assumption_source: literal('explicit_caller_input'),
+    assumptions: parseConditionalShareAssumptions,
+    input_digest: digest,
+    accession_number: nonEmpty,
+    source_sha256: digest,
+    source_uri: nonEmpty,
+    common_share_candidate_id: nonEmpty,
+    common_share_candidate_digest: digest,
+    common_shares: decimal,
+    enterprise_value: decimal,
+    scenario_equity_value: decimal,
+    basic_per_share: optional(decimal),
+    sensitivity: array(object({ incremental_shares: decimal, scenario_shares: decimal, per_share: decimal })),
+    unresolved_roles: array(nonEmpty),
+});
+
+function isConditionalEnterpriseNodeId(nodeId: string): boolean {
+    if (['after_tax_debt', 'base_revenue', 'cost_of_equity', 'discounted_terminal_value', 'enterprise_value', 'terminal_value', 'wacc'].includes(nodeId)) return true;
+    const match = /^(discounted_fcff|fcff|included_fcff|revenue)_([1-9][0-9]*)$/.exec(nodeId);
+    return match !== null;
+}
+
+const conditionalEnterpriseRequiredUnestablishedClaims = [
+    'market_policy_authority',
+    'mapping_or_release_authentication',
+    'model_suitability',
+    'capital_claim_completeness',
+    'complete_award_inventory',
+    'quote_entitlement',
+    'common_equity_value',
+    'per_share_value',
+    'validated_history_threshold',
+];
+
+function assertConditionalEnterpriseValueScope(artifact: Contracts['FundamentalConditionalEnterpriseValueReportV1'], context: string) {
+    const serviceResult = record(artifact.service_result, `${context}.service_result`);
+    assertSame(`${context}.output_digest`, artifact.output_digest, serviceResult.output_digest);
+    const report = record(artifact.service_result.report, `${context}.service_result.report`);
+    const hasShareScenarioScope = report.scope === 'conditional_enterprise_value_with_share_scenario';
+    if ((report.scope !== 'conditional_enterprise_value_only' && !hasShareScenarioScope)
+        || report.protocol !== 'conditional-enterprise-research-report-v1') {
+        throw new TypeError(`${context}.service_result.report has an invalid conditional research scope.`);
+    }
+    const unestablishedClaims = array(text)(report.unestablished_claims, `${context}.report.unestablished_claims`);
+    if (new Set(unestablishedClaims).size !== unestablishedClaims.length || conditionalEnterpriseRequiredUnestablishedClaims.some((claim) => !unestablishedClaims.includes(claim))) {
+        throw new TypeError(`${context}.report must retain all unestablished claims.`);
+    }
+    assertSame(`${context}.identity`, artifact.identity, parseFundamentalIdentity(report.identity, `${context}.report.identity`));
+    assertSame(`${context}.identity_binding_snapshot_id`, artifact.identity_binding_snapshot_id, report.identity_binding_snapshot_id);
+    assertSame(`${context}.identity_binding_snapshot_manifest_digest`, artifact.identity_binding_snapshot_manifest_digest, report.identity_binding_snapshot_manifest_digest);
+    assertSame(`${context}.valuation_timestamp`, Date.parse(artifact.valuation_timestamp), Date.parse(timestamp(report.valuation_timestamp, `${context}.report.valuation_timestamp`)));
+    const operating = record(report.operating_forecast, `${context}.report.operating_forecast`);
+    assertSame(`${context}.snapshot_id`, artifact.snapshot_id, operating.snapshot_id);
+    assertSame(`${context}.snapshot_manifest_digest`, artifact.snapshot_manifest_digest, report.snapshot_manifest_digest);
+    assertSame(`${context}.data_release_manifest_digest`, artifact.data_release_manifest_digest ?? null, operating.data_release_manifest_digest ?? null);
+    assertSame(`${context}.model_id`, artifact.model_id, operating.model_id);
+    assertSame(`${context}.model_version`, artifact.model_version, operating.model_version);
+    assertSame(`${context}.policy_id`, artifact.policy_id, operating.policy_id);
+    assertSame(`${context}.policy_version`, artifact.policy_version, operating.policy_version);
+    assertSame(`${context}.mapping_version`, artifact.mapping_version, operating.mapping_version);
+    const reportFacts = report.source_facts;
+    if (!Array.isArray(reportFacts)) throw new TypeError(`${context}.report.source_facts must be an array.`);
+    assertSame(`${context}.source_facts`, artifact.source_facts, reportFacts);
+    const factIds = artifact.source_facts.map((fact) => fact.fact_id);
+    if (new Set(factIds).size !== factIds.length) throw new TypeError(`${context}.source_facts contains duplicate fact_id.`);
+    for (const fact of artifact.source_facts) {
+        assertSame(`${context}.source_facts.issuer_id`, fact.issuer_id, artifact.identity.issuer_id);
+        if (fact.security_id != null) assertSame(`${context}.source_facts.security_id`, fact.security_id, artifact.identity.security_id);
+        if (Date.parse(fact.available_at) > Date.parse(artifact.valuation_timestamp)) throw new TypeError(`${context}.source_facts contains evidence after the valuation cutoff.`);
+    }
+    const selectedFactIds = array(text)(operating.selected_fact_ids, `${context}.selected_fact_ids`);
+    if (selectedFactIds.some((factId) => !factIds.includes(factId))) throw new TypeError(`${context}.forecast references a fact outside retained source_facts.`);
+    const rows = report.results;
+    if (!Array.isArray(rows) || rows.length === 0) throw new TypeError(`${context}.service_result.report.results must be a non-empty array.`);
+    const scenarioIds = new Set<string>();
+    const computedScenarioIds = new Set<string>();
+    for (const row of rows) {
+        const scenario = record(row, `${context}.service_result.report.results[]`);
+        const scenarioInput = record(scenario.scenario, `${context}.scenario.scenario`);
+        const scenarioId = text(scenarioInput.scenario_id, `${context}.scenario.scenario_id`);
+        if (scenarioIds.has(scenarioId)) throw new TypeError(`${context}.scenario IDs must be unique.`);
+        scenarioIds.add(scenarioId);
+        if (!Array.isArray(scenario.nodes)) throw new TypeError(`${context}.scenario.nodes must be an array.`);
+        const nodeIds = new Set<string>();
+        for (const node of scenario.nodes) {
+            const calculationNode = record(node, `${context}.scenario.nodes[]`);
+            const nodeId = text(calculationNode.node_id, `${context}.scenario.node_id`);
+            if (!isConditionalEnterpriseNodeId(nodeId) || nodeIds.has(nodeId)) throw new TypeError(`${context} contains an unsupported or duplicate calculation node.`);
+            nodeIds.add(nodeId);
+        }
+        const enterpriseNodes = scenario.nodes.filter((node) => record(node, `${context}.scenario.nodes[]`).node_id === 'enterprise_value');
+        if (scenario.status === 'provisional_conditional_enterprise_value') {
+            const value = text(scenario.enterprise_value, `${context}.scenario.enterprise_value`);
+            if (enterpriseNodes.length !== 1 || record(enterpriseNodes[0], `${context}.enterprise_value_node`).value !== value || selectedFactIds.length === 0) throw new TypeError(`${context}.enterprise_value must match its source-bound calculation node.`);
+            computedScenarioIds.add(scenarioId);
+        } else if (scenario.status === 'abstained') {
+            if (scenario.enterprise_value != null || scenario.nodes.length > 0) throw new TypeError(`${context}.abstained scenario cannot carry values.`);
+        } else {
+            throw new TypeError(`${context}.scenario status is unsupported.`);
+        }
+    }
+    if (report.capital_scenario != null) {
+        const capital = parseConditionalShareScenario(report.capital_scenario, `${context}.capital_scenario`);
+        if (hasShareScenarioScope && capital.basic_per_share === undefined) {
+            throw new TypeError(`${context}.capital_scenario must include the basic-share value.`);
+        }
+        const enterprise = rows.find((row) => {
+            const scenario = record(record(row, context).scenario, context);
+            return scenario.scenario_id === capital.assumptions.enterprise_scenario_id;
+        });
+        if (enterprise === undefined || record(enterprise, context).enterprise_value !== capital.enterprise_value
+            || capital.sensitivity.length < 2
+            || !capital.unresolved_roles.includes('issuer_wide_share_claims_inventory')) {
+            throw new TypeError(`${context} has an unbound conditional share scenario.`);
+        }
+        assertSame(`${context}.capital_scenario.incremental_shares`, capital.sensitivity.map((row) => row.incremental_shares),
+            capital.assumptions.incremental_share_counts);
+    } else if (hasShareScenarioScope) {
+        throw new TypeError(`${context}.service_result.report omitted its capital scenario.`);
+    }
+    if (report.capital_scenario_abstention != null) {
+        const abstention = parseConditionalShareScenarioAbstention(report.capital_scenario_abstention, `${context}.capital_scenario_abstention`);
+        if (report.capital_scenario != null || !computedScenarioIds.has(abstention.assumptions.enterprise_scenario_id)) {
+            throw new TypeError(`${context} has an unbound capital scenario abstention.`);
+        }
+    }
+    assertSame(`${context}.quality_status`, artifact.quality_status, computedScenarioIds.size > 0 ? 'provisional' : 'abstain');
+}
+
 function assertSame(label: string, actual: unknown, expected: unknown) {
-    if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new TypeError(`${label} identity mismatch.`);
+    const sortObjectKeys = (_key: string, value: unknown) => isRecord(value) && !Array.isArray(value)
+        ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, value[key]]))
+        : value;
+    if (JSON.stringify(actual, sortObjectKeys) !== JSON.stringify(expected, sortObjectKeys)) {
+        throw new TypeError(`${label} identity mismatch.`);
+    }
 }
 function assertFactBinding(artifact: Extract<FundamentalServiceArtifact, { projection_type: 'valuation' | 'facts_only' }>, context: string) {
     const facts = artifact.facts;
@@ -898,10 +1112,23 @@ export function parseFundamentalServiceArtifact(value: unknown, context = 'funda
     const input = record(value, context);
     switch (input.projection_type) {
         case 'degraded': return parseFundamentalDegradedReport(value, context);
+        case 'conditional_enterprise_value': {
+            const report = parseFundamentalConditionalEnterpriseValueReport(value, context);
+            assertConditionalEnterpriseValueScope(report, context);
+            return report;
+        }
         case 'preparation_outcome': {
             const outcome = parseFundamentalPreparationOutcome(value, context);
             const preparation = parseFundamentalAutomaticPreparation(outcome.automatic_preparation, `${context}.automatic_preparation`);
-            assertSame(`${context}.valuation_status`, outcome.valuation_status, preparation.status);
+            const bridge = preparation.capital_bridge_evidence;
+            const publicationRestricted = outcome.valuation_status === 'abstained'
+                && outcome.quality_status === 'abstain'
+                && preparation.status === 'prepared'
+                && bridge?.calculation_readiness === 'provisional'
+                && bridge.calculation_limitations.includes(shareClaimsMissing)
+                && outcome.issue_codes.includes(shareClaimsMissing)
+                && outcome.missing_evidence.includes(shareClaimsRole);
+            if (!publicationRestricted) assertSame(`${context}.valuation_status`, outcome.valuation_status, preparation.status);
             return outcome;
         }
         case 'facts_only': {
@@ -927,6 +1154,6 @@ export function parseFundamentalServiceArtifact(value: unknown, context = 'funda
             if (valuation.automatic_preparation != null) parseFundamentalAutomaticPreparation(valuation.automatic_preparation, `${context}.automatic_preparation`);
             return valuation;
         }
-        default: throw new TypeError(`${context}.projection_type must be valuation | facts_only | preparation_outcome | degraded.`);
+        default: throw new TypeError(`${context}.projection_type must be valuation | conditional_enterprise_value | facts_only | preparation_outcome | degraded.`);
     }
 }

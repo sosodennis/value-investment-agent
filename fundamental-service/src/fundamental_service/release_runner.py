@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import sys
 from pathlib import Path
 from typing import Literal, Protocol, overload
@@ -24,6 +25,7 @@ from .artifact_evidence import (
 from .parser_action_evidence import require_current_parser_action_refs
 from .contracts import (
     CanonicalFactV1,
+    IdentityResolutionRequestV1,
     SecIntegrityEvidenceV1,
     SecHistoryIntegrityEvidenceV1,
     SourceSnapshotV1,
@@ -88,6 +90,11 @@ from .quote_providers import QuoteSourceProviderPort
 from .macro_series import MacroSeriesProviderPort
 from .market_reference import MarketReferenceProviderPort
 from .industry_capital import requires_industry_capital_plan
+from .issuer_identity import IdentityResolutionError
+from .sec_identity_resolution import (
+    matches_original_issuer,
+    resolve_sec_issuer_identity,
+)
 from .market_reference_evidence import (
     read_release_market_reference_plan,
     load_release_market_reference_selection,
@@ -386,6 +393,8 @@ class DataReleaseCanaryRunner:
                 manifest, manifest.conditional_reinvestment_policies[0].recipe.model_id
             )
         self._verify_artifacts(manifest, request)
+        if isinstance(manifest, IssuerOperatingReleaseManifestV1):
+            self._verify_identity_resolution(manifest)
         statement = read_statement_release(manifest, artifacts=self._artifacts)
         if statement is not None:
             if any(
@@ -633,6 +642,92 @@ class DataReleaseCanaryRunner:
             market_policy_checks=tuple(sorted(set(market_policy_checks))),
             checked_operating_forecast_digests=checked_forecasts,
         )
+
+    def _verify_identity_resolution(
+        self, manifest: IssuerOperatingReleaseManifestV1
+    ) -> None:
+        resolution = manifest.identity_resolution
+        if resolution is None:
+            raise DataReleaseError(
+                "DATA_RELEASE_IDENTITY_RESOLUTION_MISSING",
+                "issuer operating release requires retained SEC identity resolution",
+            )
+
+        contents: dict[str, object] = {}
+        source_cutoffs = []
+        for snapshot_ref in manifest.snapshot_refs:
+            try:
+                source_cutoffs.append(
+                    self._snapshots.get(snapshot_ref.snapshot_id).valuation_timestamp
+                )
+            except Exception as error:
+                raise DataReleaseError(
+                    "DATA_RELEASE_SNAPSHOT_UNAVAILABLE",
+                    "issuer identity validation requires exact source snapshots",
+                ) from error
+        release_cutoff = min(source_cutoffs)
+        for evidence in resolution.source_evidence:
+            ref = next(
+                ref
+                for ref in manifest.artifact_refs
+                if ref.artifact_id == evidence.artifact_id
+            )
+            try:
+                raw = read_retained_artifact(self._artifacts, ref)
+                payload = json.loads(raw)
+            except Exception as error:
+                raise DataReleaseError(
+                    "DATA_RELEASE_IDENTITY_SOURCE_INVALID",
+                    "issuer identity source evidence is unavailable or invalid",
+                ) from error
+            if (
+                len(raw) != evidence.byte_count
+                or hashlib.sha256(raw).hexdigest() != evidence.content_hash
+                or ref.content_hash != evidence.content_hash
+                or ref.media_type != evidence.media_type
+            ):
+                raise DataReleaseError(
+                    "DATA_RELEASE_IDENTITY_SOURCE_MISMATCH",
+                    "issuer identity source bytes differ from the signed resolution",
+                )
+            contents[evidence.source_id] = payload
+
+        cik = resolution.identity.issuer_id
+        expected_uris = {
+            "sec-company-tickers": "https://www.sec.gov/files/company_tickers.json",
+            "sec-submissions": (f"https://data.sec.gov/submissions/CIK{cik}.json"),
+            "sec-companyfacts": (
+                f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
+            ),
+        }
+        if any(
+            evidence.source_uri != expected_uris[evidence.source_id]
+            or evidence.available_at > release_cutoff
+            or evidence.captured_at > release_cutoff
+            for evidence in resolution.source_evidence
+        ):
+            raise DataReleaseError(
+                "DATA_RELEASE_IDENTITY_RESOLUTION_MISMATCH",
+                "issuer identity sources do not match release scope and cutoff",
+            )
+
+        try:
+            actual_identity = resolve_sec_issuer_identity(
+                IdentityResolutionRequestV1(ticker=resolution.ticker),
+                ticker_directory=contents["sec-company-tickers"],
+                submissions=contents["sec-submissions"],
+                companyfacts=contents["sec-companyfacts"],
+            )
+        except (IdentityResolutionError, KeyError, TypeError, ValueError) as error:
+            raise DataReleaseError(
+                "DATA_RELEASE_IDENTITY_RESOLUTION_INVALID",
+                "retained SEC identity sources do not resolve the signed identity",
+            ) from error
+        if actual_identity != resolution.identity:
+            raise DataReleaseError(
+                "DATA_RELEASE_IDENTITY_RESOLUTION_MISMATCH",
+                "SEC identity resolution differs from issuer release sources",
+            )
 
     def _verify_automatic_mappings(
         self,
@@ -1276,6 +1371,13 @@ class DataReleaseCanaryRunner:
         *,
         taxonomy_checks: TaxonomyArchiveChecks,
     ) -> None:
+        if manifest.identity_resolution is None or not matches_original_issuer(
+            manifest.identity_resolution.identity, snapshot.identity
+        ):
+            raise DataReleaseError(
+                "DATA_RELEASE_IDENTITY_RESOLUTION_MISMATCH",
+                "issuer source does not match the pinned SEC identity resolution",
+            )
         try:
             integrities = tuple(
                 SecIntegrityEvidenceV1.model_validate_json(

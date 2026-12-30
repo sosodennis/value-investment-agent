@@ -1,0 +1,63 @@
+{
+  "protocol": "issue500-retained-working-capital-required-role-audit-v1",
+  "working_directory": "/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint",
+  "command": "docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint,dst=/repo,readonly --mount type=bind,src=/tmp/requalify_wc_required_roles.py,dst=/requalify_wc_required_roles.py,readonly --workdir /repo --env PYTHONPATH=/repo/fundamental-service/src --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest /requalify_wc_required_roles.py",
+  "exit_code": 0,
+  "output_sha256": "7eebf7dced416300ffabf0a839bb9333312ec7f0086ed0471fc8248a39088415",
+  "current_mapping_policy_digest": "570733d6fe722255e3642677efdbc07d2d08b1767fbbe9be933bc96aec8d92b1",
+  "required_role_order": [
+    "current_assets",
+    "current_liabilities",
+    "cash_and_equivalents",
+    "current_finance_lease_liabilities",
+    "current_interest_bearing_debt",
+    "current_operating_lease_liabilities",
+    "short_term_investments"
+  ],
+  "sources": [
+    {
+      "accession": "0000950170-25-046656",
+      "period_end": "2024-12-31",
+      "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+      "parser_input_sha256": "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+      "parser_replay_digest": "77fa71e6aadb558e58af71f8cacb29280c7c549cb836ea4050ba1db9df3ee83e",
+      "roles": {
+        "current_assets": "approved",
+        "current_liabilities": "approved",
+        "cash_and_equivalents": "approved",
+        "current_finance_lease_liabilities": "unsupported-proposal",
+        "current_interest_bearing_debt": "unsupported-proposal",
+        "current_operating_lease_liabilities": "abstain:MAPPING_NO_ELIGIBLE_OBSERVATIONS",
+        "short_term_investments": "unsupported-proposal"
+      }
+    },
+    {
+      "accession": "0000019871-26-000004",
+      "period_end": "2025-12-31",
+      "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+      "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+      "parser_replay_digest": "af54a9f53f4ae4634d7535e80db807b9f919e06ea5e09b5de8f90fe5bf784730",
+      "roles": {
+        "current_assets": "approved",
+        "current_liabilities": "approved",
+        "cash_and_equivalents": "approved",
+        "current_finance_lease_liabilities": "unsupported-proposal",
+        "current_interest_bearing_debt": "unsupported-proposal",
+        "current_operating_lease_liabilities": "approved",
+        "short_term_investments": "unsupported-proposal"
+      }
+    }
+  ],
+  "first_required_role": {
+    "role": "current_finance_lease_liabilities",
+    "status": "unsupported-proposal",
+    "disposition": "NO_GO"
+  },
+  "raw_fact_check": {
+    "fy2024": "No unsegmented current finance lease liability fact was found. The retained report has operating lease liability observations, including generic operating lease liability, but no current finance lease role evidence.",
+    "fy2025": "No current finance lease liability fact was found. The retained report has operating lease liability current 103420 USD, which does not establish a finance lease liability."
+  },
+  "first_unproved_judgment": "Whether the retained issuer has a complete current finance lease absence witness or a supported finance lease producer remains unproved.",
+  "next_owner_action": "The automatic mapping and lease liability owners must recover a source-bound current finance lease fact or a complete all-holder absence witness before working-capital binding can proceed.",
+  "stop_condition": "Stop before working-capital policy binding, issuer release, calculation, workspace acceptance, or Decimal oracle."
+}

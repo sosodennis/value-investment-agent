@@ -27,6 +27,8 @@ def _agent_graph(
 def _run_input(query: str) -> dict[str, object]:
     return {
         "user_query": query,
+        "valuation_request": None,
+        "enterprise_research_request": None,
         "messages": [],
         "company_profile": None,
         "artifact_references": None,
@@ -35,6 +37,48 @@ def _run_input(query: str) -> dict[str, object]:
         "workflow_activity_updates": None,
         "error_logs": None,
     }
+
+
+def test_root_graph_forwards_conditional_enterprise_intent_to_fundamental() -> None:
+    fundamental_inputs: list[Mapping[str, object]] = []
+
+    def capture_fundamental(state: AgentState) -> Mapping[str, object]:
+        fundamental_inputs.append(dict(state))
+        return {}
+
+    graphs = RootAgentGraphs(
+        intent=_agent_graph(
+            "private_intent_node",
+            lambda _state: {
+                "company_profile": CompanyProfile(ticker="AAPL", name="Apple Inc.")
+            },
+        ),
+        fundamental=_agent_graph("private_fundamental_node", capture_fundamental),
+        news=_agent_graph("private_news_node", lambda _state: {}),
+        technical=_agent_graph("private_technical_node", lambda _state: {}),
+        debate=_agent_graph("private_debate_node", lambda _state: {}),
+    )
+    request = {
+        "contract_version": "fundamental.v1",
+        "snapshot_id": "snapshot-1",
+        "model_id": "fcff_dcf",
+        "model_version": "fcff_dcf-v2",
+        "policy_id": "policy-1",
+        "policy_version": "policy-v1",
+        "mapping_version": "mapping-v1",
+        "scenarios": [{"scenario_id": "baseline"}],
+    }
+
+    graph = build_root_graph(graphs).compile()
+    graph.invoke(
+        {
+            **_run_input("Research conditional enterprise value for Apple"),
+            "enterprise_research_request": request,
+        }
+    )
+
+    assert len(fundamental_inputs) == 1
+    assert fundamental_inputs[0]["enterprise_research_request"] == request
 
 
 def test_root_graph_imports_no_agent_internals_or_root_nodes() -> None:

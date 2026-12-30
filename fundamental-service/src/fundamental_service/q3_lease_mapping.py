@@ -15,6 +15,7 @@ from .facts import CanonicalMappingV1
 from .lease_liability_mapping import (
     LeaseLiabilitySelection,
     select_lease_liability_from_report,
+    select_registered_finance_lease_absence_from_report,
 )
 from .serialization import sha256_digest
 from .xbrl_statement_structure import XbrlFactOccurrenceV1
@@ -117,6 +118,9 @@ class QuarterlyOperatingLeaseMappingDecisionV1(ReleaseModel):
         QuarterlyLeaseWorkingCapitalOverlapEvidenceV1 | None
     ) = None
     mappings: tuple[CanonicalMappingV1, ...] = ()
+    finance_lease_absence_mappings: tuple[CanonicalMappingV1, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def decision_is_coherent(self) -> "QuarterlyOperatingLeaseMappingDecisionV1":
@@ -148,6 +152,27 @@ class QuarterlyOperatingLeaseMappingDecisionV1(ReleaseModel):
                 for item in self.mappings
             ):
                 raise ValueError("approved lease mappings require accounting rules")
+            if self.finance_lease_absence_mappings and (
+                tuple(
+                    item.normalized_field
+                    for item in self.finance_lease_absence_mappings
+                )
+                != (
+                    "current_finance_lease_liabilities",
+                    "long_term_finance_lease_liabilities",
+                )
+                or any(
+                    item.status != "approved" or item.accounting_rules is None
+                    for item in self.finance_lease_absence_mappings
+                )
+                or any(
+                    not set(item.evidence_refs) <= set(self.evidence_refs)
+                    for item in self.finance_lease_absence_mappings
+                )
+            ):
+                raise ValueError(
+                    "finance-lease absence requires both source-bound role mappings"
+                )
             if len(self.eligible_observation_digests) < 3 or not self.evidence_refs:
                 raise ValueError("approved lease decision requires source observations")
             overlap = self.working_capital_overlap_evidence
@@ -162,6 +187,7 @@ class QuarterlyOperatingLeaseMappingDecisionV1(ReleaseModel):
                 )
         elif (
             self.mappings
+            or self.finance_lease_absence_mappings
             or self.working_capital_overlap_evidence is not None
             or any(
                 value is not None
@@ -504,6 +530,59 @@ def map_q3_operating_leases(
         )
         for role, selection in zip(Q3_LEASE_FIELDS, selections, strict=True)
     )
+    finance_roles = (
+        "current_finance_lease_liabilities",
+        "long_term_finance_lease_liabilities",
+    )
+    finance_selections = tuple(
+        select_registered_finance_lease_absence_from_report(
+            cik=Q3_LEASE_CIK,
+            accession_number=Q3_LEASE_ACCESSION,
+            raw_content_hash=raw_content_hash,
+            parser_input_hash=parser_input_hash,
+            report_period_end=Q3_LEASE_PERIOD_END,
+            report=report,
+            normalized_field=role,
+        )
+        for role in finance_roles
+    )
+    if any(item.rules is None for item in finance_selections):
+        reason_codes = tuple(
+            sorted(
+                {reason for item in finance_selections for reason in item.reason_codes}
+            )
+        )
+        return abstain(reason_codes[0])
+    finance_note_digests = tuple(
+        sorted(
+            {
+                sha256_digest(fact)
+                for selection in finance_selections
+                for fact in selection.selected
+            }
+        )
+    )
+    complete_evidence_refs = tuple(
+        sorted(set(complete_evidence_refs) | set(finance_note_digests))
+    )
+    finance_mappings = tuple(
+        CanonicalMappingV1(
+            contract_version="fundamental.v1",
+            decision_id="quarterly-finance-lease-absence-"
+            + sha256_digest((request_digest, role, finance_note_digests)),
+            source_concept=f"computed:{role}",
+            normalized_field=role,
+            mapping_version="registered-cvr-finance-lease-absence-v1",
+            anchor_concept="us-gaap:LesseeOperatingLeasesTextBlock",
+            confidence="high",
+            evidence_refs=complete_evidence_refs,
+            reviewer=f"automatic:{evaluator_id}",
+            status="approved",
+            security_scope="issuer",
+            accounting_rules=selection.rules,
+        )
+        for role, selection in zip(finance_roles, finance_selections, strict=True)
+    )
     return QuarterlyOperatingLeaseMappingDecisionV1(
         request_digest=request_digest,
         source_revision=source_revision,
@@ -519,4 +598,5 @@ def map_q3_operating_leases(
         artifact_ids=tuple(sorted(set(artifact_ids))),
         working_capital_overlap_evidence=overlap_evidence,
         mappings=mappings,
+        finance_lease_absence_mappings=finance_mappings,
     )

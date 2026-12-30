@@ -1,0 +1,39 @@
+{
+  "protocol": "jones-soda-share-claims-source-preflight-v1",
+  "issuer_id": "0001083522",
+  "accession": "0001493152-26-025082",
+  "period_end": "2025-12-31",
+  "captured_at": "2026-12-29T19:33:50.511308+00:00",
+  "sources": [
+    {
+      "key": "source",
+      "uri": "https://www.sec.gov/Archives/edgar/data/0001083522/000149315226025082/form10-ka.htm",
+      "status": 200,
+      "media_type": "text/html",
+      "raw_bytes": 955849,
+      "raw_sha256": "d4795428121e06ca696178f8ed603240e1eed486d73b520cc4bd7ca7d34edf06",
+      "compressed_sha256": "7f4653dc5796519bbd4e1bee39aaf103088c0070953ff3f382dd5c84e01b44aa",
+      "retained_file": "form10-ka.htm.gz"
+    },
+    {
+      "key": "index",
+      "uri": "https://www.sec.gov/Archives/edgar/data/1083522/000149315226025082/0001493152-26-025082-index.json",
+      "status": 200,
+      "media_type": "application/json",
+      "raw_bytes": 5743,
+      "raw_sha256": "9b20cf4df416afd74ef0c4e8109bbf27734329d89cedb3305c1c6ca852a6c90d",
+      "compressed_sha256": "9b4d5ad8397bc9ae0ae8d1eaf31dcad9f59b03fcd43cb0cedf88650cab08bdbc",
+      "retained_file": "0001493152-26-025082-index.json.gz"
+    },
+    {
+      "key": "submissions",
+      "uri": "https://data.sec.gov/submissions/CIK0001083522.json",
+      "status": 200,
+      "media_type": "application/json",
+      "raw_bytes": 163058,
+      "raw_sha256": "7338f720c3f2965d86e89397e9045581a3552181902f67d21080bbfcda1c5d3f",
+      "compressed_sha256": "80835ae5b0c1b0f5297a38428c7185fd4bf974a296eefa551c6fdc1a3d73e06c",
+      "retained_file": "CIK0001083522.json.gz"
+    }
+  ]
+}

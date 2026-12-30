@@ -14,7 +14,7 @@ from datetime import UTC, date, datetime, timedelta
 from functools import partial
 from importlib.metadata import version
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol
 
 from pydantic import (
     BaseModel,
@@ -54,6 +54,7 @@ from .contracts import (
     IdentityResolutionRequestV1,
     IdentityResolutionV1,
     IdentitySourceEvidenceV1,
+    identity_source_artifact_id,
     IssueV1,
     QualityStatus,
     SecFilingSelectorV1,
@@ -101,8 +102,8 @@ from .issuer_identity import (
     IdentityResolutionError,
     original_history_identity_key,
     resolve_issuer_cik,
-    resolve_issuer_identity,
 )
+from .sec_identity_resolution import resolve_sec_issuer_identity
 from .mapping_input_storage import read_mapping_batch_input
 from .metadata import (
     PostgresArtifactStore,
@@ -139,6 +140,10 @@ from .quarterly_mapping import (
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
     QuarterlyHeldForSaleAssetMappingDecisionV1,
     QuarterlyHeldForSaleAssetMappingPreparationRequestV1,
+    QuarterlyAssetPerimeterDecisionV1,
+    QuarterlyAssetPerimeterMappingPreparationRequestV1,
+    QuarterlyNoncontrollingInterestMappingDecisionV1,
+    QuarterlyNoncontrollingInterestMappingPreparationRequestV1,
     QuarterlyPreferredStockMappingDecisionV1,
     QuarterlyPreferredStockMappingPreparationRequestV1,
     prepare_quarterly_capital_fact_set,
@@ -146,7 +151,9 @@ from .quarterly_mapping import (
     prepare_quarterly_cash,
     prepare_quarterly_current_debt,
     prepare_quarterly_held_for_sale_assets,
+    prepare_quarterly_asset_perimeter,
     prepare_quarterly_operating_leases,
+    prepare_quarterly_noncontrolling_interest,
     prepare_quarterly_preferred_stock,
 )
 from .sec_capture import (
@@ -348,6 +355,18 @@ class _PreparedFiling:
     sources: tuple[CapturedSource, ...]
 
 
+class IdentityResolutionArtifactWriter(Protocol):
+    def put_bytes_with_receipt(
+        self,
+        artifact_id: str,
+        payload: bytes,
+        dependency_hashes: tuple[str, ...] = (),
+        *,
+        media_type: str = "application/octet-stream",
+        retention: Literal["evidence", "operational_cache"] = "evidence",
+    ) -> object: ...
+
+
 class SecIdentityResolutionUseCase:
     """Resolve issuer identity from captured SEC evidence owned by the service."""
 
@@ -357,11 +376,13 @@ class SecIdentityResolutionUseCase:
         adapter: SecSourceCapturePort,
         metadata: PostgresMetadataStore,
         content_store: ContentAddressedStore,
+        artifacts: IdentityResolutionArtifactWriter,
         authorized_organizations: frozenset[str],
     ) -> None:
         self.adapter = adapter
         self.metadata = metadata
         self.content_store = content_store
+        self.artifacts = artifacts
         self.authorized_organizations = authorized_organizations
 
     def _audit(
@@ -411,8 +432,16 @@ class SecIdentityResolutionUseCase:
                 "SOURCE_HASH_MISMATCH",
                 "SEC issuer source bytes do not match the content address",
             )
+        artifact_id = identity_source_artifact_id(source.source_id, stored_hash)
+        self.artifacts.put_bytes_with_receipt(
+            artifact_id,
+            source.content,
+            media_type="application/json",
+            retention="evidence",
+        )
         return IdentitySourceEvidenceV1.model_validate(
             {
+                "artifact_id": artifact_id,
                 "source_id": source.source_id,
                 "source_uri": source.uri,
                 "content_hash": stored_hash,
@@ -472,7 +501,7 @@ class SecIdentityResolutionUseCase:
             facts_evidence = self._store_source(facts_source)
             companyfacts = json.loads(facts_source.content)
 
-            identity = resolve_issuer_identity(
+            identity = resolve_sec_issuer_identity(
                 request,
                 ticker_directory=ticker_directory,
                 submissions=submissions,
@@ -775,14 +804,17 @@ class SecAcquisitionUseCase:
                 retryable=False,
             )
         guard_execution_deadline(deadline_at)
+        decision_ids = {ref.artifact_id for ref in request.mapping_decision_refs}
+        if request.asset_perimeter_decision_ref is not None:
+            decision_ids.add(request.asset_perimeter_decision_ref.artifact_id)
         artifact_ids = tuple(
             sorted(
-                {
+                decision_ids
+                | {
                     ref.receipt_ref.artifact_id
                     for ref in request.current.source_receipt_refs
                 }
                 | {ref.artifact_id for ref in request.current.parser_action_refs}
-                | {ref.artifact_id for ref in request.mapping_decision_refs}
             )
         )
         with retained_artifact_operation(
@@ -930,6 +962,67 @@ class SecAcquisitionUseCase:
         )
         return decision
 
+    def prepare_quarterly_noncontrolling_interest_mapping(
+        self,
+        request: QuarterlyNoncontrollingInterestMappingPreparationRequestV1,
+        *,
+        caller_principal: str,
+        organization_id: str,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> QuarterlyNoncontrollingInterestMappingDecisionV1:
+        """Emit a source-bound Q3 NCI absence decision without release authority."""
+        if organization_id not in self.authorized_organizations:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_NOT_AUTHORIZED",
+                "organization is not authorized for quarterly NCI mapping",
+                status_code=403,
+                retryable=False,
+            )
+        if self.capture_store is None:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_PERSISTENCE_UNAVAILABLE",
+                "quarterly NCI mapping requires the retained artifact store",
+                status_code=503,
+                retryable=False,
+            )
+        guard_execution_deadline(deadline_at)
+        artifact_ids = tuple(
+            sorted(
+                {
+                    ref.receipt_ref.artifact_id
+                    for ref in request.current.source_receipt_refs
+                }
+                | {ref.artifact_id for ref in request.current.parser_action_refs}
+            )
+        )
+        with retained_artifact_operation(
+            self.capture_store, artifact_ids
+        ) as evidence_artifacts:
+            decision = prepare_quarterly_noncontrolling_interest(
+                request,
+                artifacts=evidence_artifacts,
+            )
+        guard_execution_deadline(deadline_at)
+        self.capture_store.put_with_receipt(
+            decision.artifact_id,
+            decision,
+            dependency_hashes=tuple(sorted(set(decision.evidence_refs))),
+        )
+        self.metadata.publish_source_audit(
+            acquisition_key=sha256_digest(request),
+            caller_principal=caller_principal,
+            organization_id=organization_id,
+            correlation_id=correlation_id,
+            source_hashes=tuple(sorted(set(decision.evidence_refs))),
+            outcome=(
+                "quarterly-noncontrolling-interest-mapping-approved"
+                if decision.status == "approved"
+                else "quarterly-noncontrolling-interest-mapping-abstain"
+            ),
+        )
+        return decision
+
     def prepare_quarterly_operating_lease_mapping(
         self,
         request: QuarterlyOperatingLeaseMappingPreparationRequestV1,
@@ -1048,6 +1141,67 @@ class SecAcquisitionUseCase:
                 "quarterly-held-for-sale-mapping-approved"
                 if decision.status == "approved"
                 else "quarterly-held-for-sale-mapping-abstain"
+            ),
+        )
+        return decision
+
+    def prepare_quarterly_asset_perimeter_mapping(
+        self,
+        request: QuarterlyAssetPerimeterMappingPreparationRequestV1,
+        *,
+        caller_principal: str,
+        organization_id: str,
+        correlation_id: str,
+        deadline_at: datetime,
+    ) -> QuarterlyAssetPerimeterDecisionV1:
+        """Emit one source-bound, range-preserving Q3 asset perimeter decision."""
+        if organization_id not in self.authorized_organizations:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_NOT_AUTHORIZED",
+                "organization is not authorized for asset-perimeter preparation",
+                status_code=403,
+                retryable=False,
+            )
+        if self.capture_store is None:
+            raise ServiceError(
+                "QUARTERLY_MAPPING_PERSISTENCE_UNAVAILABLE",
+                "asset-perimeter mapping requires the retained artifact store",
+                status_code=503,
+                retryable=False,
+            )
+        guard_execution_deadline(deadline_at)
+        artifact_ids = tuple(
+            sorted(
+                {
+                    ref.receipt_ref.artifact_id
+                    for ref in request.current.source_receipt_refs
+                }
+                | {ref.artifact_id for ref in request.current.parser_action_refs}
+            )
+        )
+        with retained_artifact_operation(
+            self.capture_store, artifact_ids
+        ) as evidence_artifacts:
+            decision = prepare_quarterly_asset_perimeter(
+                request,
+                artifacts=evidence_artifacts,
+            )
+        guard_execution_deadline(deadline_at)
+        self.capture_store.put_with_receipt(
+            decision.artifact_id,
+            decision,
+            dependency_hashes=tuple(sorted(set(decision.evidence_refs))),
+        )
+        self.metadata.publish_source_audit(
+            acquisition_key=sha256_digest(request),
+            caller_principal=caller_principal,
+            organization_id=organization_id,
+            correlation_id=correlation_id,
+            source_hashes=tuple(sorted(set(decision.evidence_refs))),
+            outcome=(
+                "quarterly-asset-perimeter-approved"
+                if decision.status == "approved"
+                else "quarterly-asset-perimeter-abstain"
             ),
         )
         return decision
@@ -4368,6 +4522,7 @@ def build_runtime_sec_identity_resolution(
     *,
     metadata: PostgresMetadataStore,
     content_store: ContentAddressedStore,
+    artifacts: PostgresArtifactStore,
     user_agent: str | None,
     authorized_organizations: frozenset[str],
 ) -> SecIdentityResolutionUseCase | None:
@@ -4382,5 +4537,6 @@ def build_runtime_sec_identity_resolution(
         adapter=adapter,
         metadata=metadata,
         content_store=content_store,
+        artifacts=artifacts,
         authorized_organizations=authorized_organizations,
     )

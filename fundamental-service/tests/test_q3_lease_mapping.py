@@ -2,6 +2,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
+from types import SimpleNamespace
 
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
@@ -21,6 +22,7 @@ from fundamental_service.xbrl_statement_structure import (
     XbrlStatementStructureV1,
 )
 import fundamental_service.q3_lease_mapping as lease_mapping
+import fundamental_service.lease_liability_mapping as lease_liability_policy
 from fundamental_service.q3_lease_mapping import map_q3_operating_leases
 
 CIK = "0000019871"
@@ -111,6 +113,23 @@ def _report(
             else ()
         ),
     )
+    lease_note = _fact(
+        "us-gaap:LesseeOperatingLeasesTextBlock",
+        "<div>Note 7. The Company classified <span>the agreement</span> as "
+        "an operating lease under ASC 842 Leases. <p>As of September 30, "
+        "2026, the expected annual minimum lease payments of the Company’s "
+        "operating lease liability were as follows:</p></div>",
+        context_id="lease-note",
+    ).model_copy(
+        update={
+            "unit": None,
+            "instant": None,
+            "is_numeric": False,
+            "period_start": date(2026, 1, 1),
+            "period_end": PERIOD_END,
+        }
+    )
+    facts = (*facts, lease_note)
     occurrences = tuple(
         XbrlFactOccurrenceV1(
             fact_digest=sha256_digest(fact),
@@ -219,6 +238,34 @@ def source_report(monkeypatch) -> ArelleParseReportV1:
         "Q3_LEASE_VALIDATION_PROFILE_DIGEST",
         report.validation_profile_digest,
     )
+    note = next(
+        fact
+        for fact in report.facts
+        if fact.concept == "us-gaap:LesseeOperatingLeasesTextBlock"
+    )
+    note_quote = (
+        "As of September 30, 2026, the expected annual minimum lease payments "
+        "of the Company’s operating lease liability were as follows:"
+    )
+    monkeypatch.setattr(
+        lease_liability_policy,
+        "_FINANCE_LEASE_ABSENCE_ORIGINALS",
+        {
+            (CIK, lease_mapping.Q3_LEASE_ACCESSION): SimpleNamespace(
+                raw_content_hash=lease_mapping.Q3_LEASE_RAW_CONTENT_HASH,
+                parser_input_hash=lease_mapping.Q3_LEASE_PARSER_INPUT_HASH,
+                fact_digest=fact_semantic_digest(report),
+                lease_note_digest=sha256_digest(note),
+                report_period_end=PERIOD_END,
+                exact_quotes=(
+                    "The Company classified the agreement as an operating lease under ASC 842 Leases.",
+                    note_quote,
+                ),
+                date_quote=note_quote,
+                comparative_periods=(),
+            )
+        },
+    )
     return report
 
 
@@ -235,6 +282,27 @@ def _map(report: ArelleParseReportV1):
         cutoff_at=CUTOFF,
         artifact_ids=("sec-parser-action-report-v1:" + "e" * 64,),
     )
+
+
+def test_q3_lease_owner_admits_finance_lease_absence_from_dated_note(
+    source_report: ArelleParseReportV1, monkeypatch
+):
+    decision = _map(source_report)
+
+    assert decision.status == "approved", decision.reason_codes
+    assert tuple(
+        mapping.normalized_field for mapping in decision.finance_lease_absence_mappings
+    ) == ("current_finance_lease_liabilities", "long_term_finance_lease_liabilities")
+    assert all(
+        mapping.accounting_rules.periods[0].disposition == "confirmed_absent"
+        for mapping in decision.finance_lease_absence_mappings
+    )
+    passages = tuple(
+        passage
+        for mapping in decision.finance_lease_absence_mappings
+        for passage in mapping.accounting_rules.periods[0].absence_passages
+    )
+    assert sum(passage.period_witness is not None for passage in passages) == 2
 
 
 def test_q3_operating_lease_owner_binds_current_noncurrent_and_total(
@@ -324,9 +392,15 @@ def test_quarterly_fact_set_rebuilds_both_approved_lease_roles(
     assert lease_facts["long_term_operating_lease_liabilities"].value == Decimal(
         "262787"
     )
+    assert lease_facts["current_finance_lease_liabilities"].value == Decimal(0)
+    assert lease_facts["long_term_finance_lease_liabilities"].value == Decimal(0)
     assert all(fact.accounting_evidence is not None for fact in lease_facts.values())
     assert "current_operating_lease_liabilities" not in fact_set.missing_evidence
     assert "long_term_operating_lease_liabilities" not in fact_set.missing_evidence
+    assert "current_finance_lease_liabilities" in fact_set.eligible_roles
+    assert "current_finance_lease_liabilities" not in fact_set.missing_evidence
+    assert "long_term_finance_lease_liabilities" in fact_set.eligible_roles
+    assert "long_term_finance_lease_liabilities" not in fact_set.missing_evidence
     assert fact_set.formal_release_authority is False
 
 
@@ -390,8 +464,27 @@ def test_q3_operating_lease_owner_accepts_direct_current_tag_with_matching_total
     monkeypatch, source_report: ArelleParseReportV1
 ):
     report = _report(direct_current=True)
+    registered = lease_liability_policy._FINANCE_LEASE_ABSENCE_ORIGINALS[
+        (CIK, lease_mapping.Q3_LEASE_ACCESSION)
+    ]
     monkeypatch.setattr(
         lease_mapping, "Q3_LEASE_PARSER_FACT_DIGEST", fact_semantic_digest(report)
+    )
+    monkeypatch.setattr(
+        lease_liability_policy,
+        "_FINANCE_LEASE_ABSENCE_ORIGINALS",
+        {
+            (CIK, lease_mapping.Q3_LEASE_ACCESSION): SimpleNamespace(
+                raw_content_hash=registered.raw_content_hash,
+                parser_input_hash=registered.parser_input_hash,
+                fact_digest=fact_semantic_digest(report),
+                lease_note_digest=registered.lease_note_digest,
+                report_period_end=registered.report_period_end,
+                exact_quotes=registered.exact_quotes,
+                date_quote=registered.date_quote,
+                comparative_periods=registered.comparative_periods,
+            )
+        },
     )
 
     decision = _map(report)

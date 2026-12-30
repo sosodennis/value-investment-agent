@@ -1,0 +1,17 @@
+{
+  "protocol": "issue500-nnup-source-preflight-attempts-v1",
+  "failures": [
+    {
+      "command": "SEC original retrieval for accession 0001079973-26-001085 using primary nnup_10q.htm",
+      "exit_code": 1,
+      "cause": "SEC returned HTTP 404 because the filing's primary document is nnup_10q-063026.htm.",
+      "disposition": "The SEC index was retrieved and the exact primary document was fetched. Its SHA-256 matched the independently supplied digest."
+    },
+    {
+      "command": "Initial verify-preflight.py run",
+      "exit_code": 1,
+      "cause": "The first verifier draft expected an unpadded CIK and attempted dict-style access to zipped filing rows.",
+      "disposition": "The verifier now validates the SEC zero-padded CIK and uses aligned tuples. The complete rerun exited 0."
+    }
+  ]
+}

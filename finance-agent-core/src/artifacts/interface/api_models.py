@@ -55,9 +55,9 @@ _ARTIFACT_API_RESPONSE_ADAPTER = TypeAdapter(ArtifactApiResponse)
 
 
 def validate_artifact_api_response(
-    value: object, *, context: str = "artifact response"
+    value: str, *, context: str = "artifact response"
 ) -> BaseModel:
     try:
-        return _ARTIFACT_API_RESPONSE_ADAPTER.validate_python(value)
+        return _ARTIFACT_API_RESPONSE_ADAPTER.validate_json(value)
     except ValidationError as exc:
         raise TypeError(f"{context} validation failed: {exc}") from exc

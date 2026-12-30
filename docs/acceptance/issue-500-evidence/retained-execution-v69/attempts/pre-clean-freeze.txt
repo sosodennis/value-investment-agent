@@ -1,0 +1,8 @@
+First V69 freeze attempt
+
+Command
+PYTHONPATH=fundamental-service/src fundamental-service/.venv/bin/python -B docs/acceptance/issue-500-evidence/retained-execution-v69/tools/freeze-v69.py
+
+Exit code 1
+
+The V69 workspace had been initialized by copying the complete V68 receipt, including V68 frozen output files at V69 root. `freeze-v69.py` correctly refused to overwrite `executing-sources-frozen.json`. The V69 workspace was rebuilt from the unchanged V68 tools and inputs, with V68 evidence moved into `predecessors/v68`. No prior V68 evidence or unrelated retained bundle was modified.

@@ -1,0 +1,52 @@
+{
+  "protocol": "issue500-retained-working-capital-requalification-correction-v2",
+  "predecessor": "working-capital-requalification-attempt-v1.json",
+  "correction": "v1 constructed evidence refs from integrity fields and incorrectly treated the filing ZIP as the taxonomy archive. The retained mapping-input evidence refs contain the exact taxonomy archive and parser action closure.",
+  "working_directory": "/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint",
+  "command": "docker run --rm --network none --mount type=volume,src=value-investment-agent-denniswong-500-cvr-v41_fundamental-service-data,dst=/retained,readonly --mount type=bind,src=/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint,dst=/repo,readonly --workdir /repo --env PYTHONPATH=/repo/fundamental-service/src --entrypoint python value-investment-agent-denniswong-500-cvr-v41-fundamental-service:latest /repo/docs/acceptance/issue-500-evidence/retained-execution-v46/tools/replay-scripts/requalify-retained-working-capital.py",
+  "exit_code": 0,
+  "output_sha256": "def7ba798c95780baa109b6fe8e86d408c535a35d8f0244eab3f7007f27c3af0",
+  "status": "PASS_REQUALIFIED",
+  "current_mapping_policy_digest": "570733d6fe722255e3642677efdbc07d2d08b1767fbbe9be933bc96aec8d92b1",
+  "mapping_input_digests": [
+    "4726bfe2ed35f1b12c7c8a3a7ad4847cd69093b58b47c752a8b782655e273e01",
+    "760139535a1af73180b11c660f7fb73a85dd8cc34f0d1fef979e921cc05d1c90"
+  ],
+  "taxonomy_archive": {
+    "artifact_id": "automatic-source-taxonomy-ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82",
+    "content_hash": "291911c92cc5860a87c196428e5b1d26b931f721f70710ca20822e94e2773051",
+    "media_type": "application/zip",
+    "role": "sec-taxonomy-cache-archive-v1",
+    "taxonomy_tree_digest": "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82",
+    "member_count": 3231,
+    "byte_size": 31288863
+  },
+  "sources": [
+    {
+      "accession": "0000950170-25-046656",
+      "period_end": "2024-12-31",
+      "raw_sha256": "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503",
+      "parser_input_sha256": "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226",
+      "parser_replay_digest": "77fa71e6aadb558e58af71f8cacb29280c7c549cb836ea4050ba1db9df3ee83e"
+    },
+    {
+      "accession": "0000019871-26-000004",
+      "period_end": "2025-12-31",
+      "raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+      "parser_input_sha256": "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d",
+      "parser_replay_digest": "af54a9f53f4ae4634d7535e80db807b9f919e06ea5e09b5de8f90fe5bf784730"
+    }
+  ],
+  "approved_binding_count": 12,
+  "blocked_binding_count": 0,
+  "roles": [
+    "operating_current_receivables",
+    "inventory",
+    "contract_assets",
+    "operating_current_payables",
+    "accrued_operating_liabilities",
+    "deferred_revenue"
+  ],
+  "first_unproved_judgment": "Whether these current-policy mapping decisions can be admitted into a trusted issuer release remains unproved.",
+  "stop_condition": "Stop before release membership, calculation, workspace acceptance, or Decimal oracle until canonical fact membership and all remaining #500 gates pass."
+}

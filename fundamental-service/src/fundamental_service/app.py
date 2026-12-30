@@ -42,9 +42,14 @@ from .application import (
     UncertaintyRequestV1,
 )
 from .application.service import normalize_uncertainty_payload
+from .issuer_operating_release import IssuerOperatingReleaseService
 from .original_preparation import OriginalPreparation
 from .retained_annual_mapping import retained_annual_mapping_policy
 from .companyfacts_observations import CompanyFactsRoleEvidenceRequestV1
+from .enterprise_research_api import (
+    EnterpriseResearchServiceRequestV1,
+    EnterpriseResearchServiceResultV1,
+)
 from .parser_action_contracts import ParserBuildIdentityV1
 from .statement_contracts import (
     AnnualStatementsReadRequestV1,
@@ -180,6 +185,10 @@ from .quarterly_mapping import (
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
     QuarterlyHeldForSaleAssetMappingDecisionV1,
     QuarterlyHeldForSaleAssetMappingPreparationRequestV1,
+    QuarterlyAssetPerimeterDecisionV1,
+    QuarterlyAssetPerimeterMappingPreparationRequestV1,
+    QuarterlyNoncontrollingInterestMappingDecisionV1,
+    QuarterlyNoncontrollingInterestMappingPreparationRequestV1,
     QuarterlyPreferredStockMappingDecisionV1,
     QuarterlyPreferredStockMappingPreparationRequestV1,
 )
@@ -274,6 +283,7 @@ def create_app(
     reference_providers: tuple[MarketReferenceProviderPort, ...] | None = None,
     source_use_policy: SourceUsePolicyV1 | None = None,
     data_release_trust_roots: DataReleaseTrustRootsV1 | None = None,
+    issuer_operating_release_service: IssuerOperatingReleaseService | None = None,
     statement_originals: OriginalPreparation | None = None,
     annual_reads: Callable[[], AnnualReadDependencies] | None = None,
     fiscal_reads: FiscalStatementsReaderPort | None = None,
@@ -299,6 +309,18 @@ def create_app(
                 models=(*executable_model_specs(), *expansion_model_specs()),
                 policies=(*initial_policy_records(), *expansion_policy_records()),
             )
+    if (
+        issuer_operating_release_service is None
+        and artifact_store is not None
+        and data_release_trust_roots is not None
+    ):
+        issuer_operating_release_service = IssuerOperatingReleaseService(
+            releases=artifact_store,
+            evidence=artifact_store,
+            trust_roots=data_release_trust_roots,
+            facts=fact_repository,
+            mappings=metadata_store,
+        )
     metrics = OperationalMetrics()
     limiter = RateLimiter(runtime_config.rate_limit_per_minute)
     diagnostic_sink = ValuationDiagnosticSink()
@@ -330,6 +352,7 @@ def create_app(
         if source_use_policy is None
         else source_use_policy,
         data_release_trust_roots=data_release_trust_roots,
+        issuer_operating_release_service=issuer_operating_release_service,
     )
 
     @asynccontextmanager
@@ -592,6 +615,7 @@ def create_app(
                     "/v1/data/quarterly-common-share-mappings",
                     "/v1/data/quarterly-preferred-stock-mappings",
                     "/v1/data/quarterly-operating-lease-mappings",
+                    "/v1/data/quarterly-asset-perimeter-mappings",
                     "/v1/identity/resolve",
                 }
                 if request.url.path in sec_acquisition_paths and not (
@@ -1080,6 +1104,37 @@ def create_app(
     async def read_valuation_evidence(request: Request) -> JSONResponse:
         value = decode_input(request, ValuationEvidenceReadRequestV1)
         return success_response(request, application.read_valuation_evidence(value))
+
+    @app.post(
+        "/v1/valuation/enterprise-research",
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            EnterpriseResearchServiceResultV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": (
+                                "#/components/schemas/"
+                                "FundamentalEnterpriseResearchRequestEnvelopeV1"
+                            )
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def research_enterprise_value_route(request: Request) -> JSONResponse:
+        value = decode_input(request, EnterpriseResearchServiceRequestV1)
+        result = await run_valuation_operation(
+            request,
+            application.research_enterprise_value,
+            value,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
 
     @app.post(
         "/v1/valuation/prepare",
@@ -1672,6 +1727,56 @@ def create_app(
         return success_response(request, result)
 
     @app.post(
+        "/v1/data/quarterly-noncontrolling-interest-mappings",
+        summary="Prepare a retained CVR Q3 noncontrolling-interest decision",
+        description=(
+            "Validates the pinned CVR Q3 parser package and the registered "
+            "wholly-owned consolidation witness. An approved zero role remains "
+            "source-bound accounting evidence and does not admit capital release."
+        ),
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            QuarterlyNoncontrollingInterestMappingDecisionV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/"
+                            "QuarterlyNoncontrollingInterestMappingPreparationRequestV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_quarterly_noncontrolling_interest_mapping(
+        request: Request,
+    ) -> JSONResponse:
+        use_case = app.state.sec_acquisition
+        if not isinstance(use_case, SecAcquisitionUseCase):
+            raise ServiceError(
+                "SOURCE_ACQUISITION_UNAVAILABLE",
+                "quarterly NCI mapping is not configured for this service deployment",
+                status_code=503,
+                retryable=True,
+            )
+        value = decode_input(
+            request, QuarterlyNoncontrollingInterestMappingPreparationRequestV1
+        )
+        context = request.state.context
+        result = await run_in_threadpool(
+            use_case.prepare_quarterly_noncontrolling_interest_mapping,
+            value,
+            caller_principal=context.principal.subject_id,
+            organization_id=context.principal.organization_id,
+            correlation_id=context.correlation_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
         "/v1/data/quarterly-operating-lease-mappings",
         summary="Prepare retained CVR Q3 operating-lease role decisions",
         description=(
@@ -1765,6 +1870,57 @@ def create_app(
         context = request.state.context
         result = await run_in_threadpool(
             use_case.prepare_quarterly_held_for_sale_asset_mapping,
+            value,
+            caller_principal=context.principal.subject_id,
+            organization_id=context.principal.organization_id,
+            correlation_id=context.correlation_id,
+            deadline_at=request.state.deadline,
+        )
+        return success_response(request, result)
+
+    @app.post(
+        "/v1/data/quarterly-asset-perimeter-mappings",
+        summary="Prepare a retained CVR Q3 asset-perimeter decision",
+        description=(
+            "Revalidates the pinned CVR Q3 parser package, reconciles every "
+            "consolidated balance-sheet asset row, and retains source-bound "
+            "non-operating asset bounds. An approved decision does not produce a "
+            "scalar non-operating-assets fact or authorize capital release."
+        ),
+        response_model=TypedFundamentalResponseEnvelopeV1[
+            QuarterlyAssetPerimeterDecisionV1
+        ],
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/"
+                            "QuarterlyAssetPerimeterMappingPreparationRequestV1"
+                        }
+                    }
+                },
+            }
+        },
+    )
+    async def prepare_quarterly_asset_perimeter_mapping(
+        request: Request,
+    ) -> JSONResponse:
+        use_case = app.state.sec_acquisition
+        if not isinstance(use_case, SecAcquisitionUseCase):
+            raise ServiceError(
+                "SOURCE_ACQUISITION_UNAVAILABLE",
+                "quarterly asset-perimeter mapping is not configured for this deployment",
+                status_code=503,
+                retryable=True,
+            )
+        value = decode_input(
+            request, QuarterlyAssetPerimeterMappingPreparationRequestV1
+        )
+        context = request.state.context
+        result = await run_in_threadpool(
+            use_case.prepare_quarterly_asset_perimeter_mapping,
             value,
             caller_principal=context.principal.subject_id,
             organization_id=context.principal.organization_id,
@@ -1996,6 +2152,10 @@ def create_app(
                 TypedFundamentalRequestEnvelopeV1[ValuationEvidenceReadRequestV1],
             ),
             (
+                "FundamentalEnterpriseResearchRequestEnvelopeV1",
+                TypedFundamentalRequestEnvelopeV1[EnterpriseResearchServiceRequestV1],
+            ),
+            (
                 "FundamentalValuationPreparationRequestEnvelopeV1",
                 TypedFundamentalRequestEnvelopeV1[CompanyFactsRoleEvidenceRequestV1],
             ),
@@ -2216,9 +2376,11 @@ def create_runtime_app() -> FastAPI:
                     "FUNDAMENTAL_FISCAL_SEC_* requires FUNDAMENTAL_SERVICE_TOKEN, "
                     "FUNDAMENTAL_SEC_USER_AGENT and shared EDGAR, XULE and DQC pins"
                 )
+        artifacts = PostgresArtifactStore(metadata_store, content_store)
         identity_resolution = build_runtime_sec_identity_resolution(
             metadata=metadata_store,
             content_store=content_store,
+            artifacts=artifacts,
             user_agent=user_agent,
             authorized_organizations=config.ingestion_authorized_organizations,
         )
@@ -2250,7 +2412,6 @@ def create_runtime_app() -> FastAPI:
                 PostgresArtifactStore(metadata_store, content_store, read_only=True),
             ),
         )
-        artifacts = PostgresArtifactStore(metadata_store, content_store)
         statement_originals = (
             sec_acquisition.original_preparation()
             if sec_acquisition is not None

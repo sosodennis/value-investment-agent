@@ -5,6 +5,11 @@ an opt-in source diagnostic for blocked valuations. It does not deliver canonica
 fact admission, a valuation-eligible positive case, or completion of #669 or
 #500. Both issues remain open. PR #668 retains `Refs #500`.
 
+The runs below are historical diagnostic evidence. Their `Calculation skipped`
+and no-value observations describe behavior at the time of those runs. They do
+not define the current product contract. See [#500](https://github.com/sosodennis/value-investment-agent/issues/500)
+for the current numeric scenario requirements.
+
 Implementation commit: `6782edc35ebb333620bf4b3f3d5467f7addae013`.
 The [runtime manifest](issue-669-runtime.json) records exact source, image,
 container, Compose, port, request and saved-report identities. Later acceptance

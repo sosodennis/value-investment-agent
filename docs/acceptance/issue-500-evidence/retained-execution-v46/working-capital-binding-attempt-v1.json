@@ -1,0 +1,16 @@
+{
+  "protocol": "issue500-retained-working-capital-binding-attempt-v1",
+  "issuer_cik": "0000019871",
+  "model": "fcff_dcf-v2",
+  "valuation_cutoff": "2026-12-16T13:02:47Z",
+  "retained_source_accession": "0000019871-26-000004",
+  "retained_source_raw_sha256": "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1",
+  "retained_canonical_fact_shape_candidates": 0,
+  "binding_status": "BLOCKED",
+  "first_required_role": "operating_current_receivables",
+  "candidate_fact_count": 0,
+  "missing_count": 21,
+  "policy_bound": false,
+  "authority_limit": "no trusted release, formal FCFF, calculation, equity bridge, diluted shares, per-share value or workspace result",
+  "stop_condition": "stop until exact CanonicalFactV1 rows with source, snapshot and mapping membership are available"
+}

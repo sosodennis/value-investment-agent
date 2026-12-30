@@ -1,0 +1,190 @@
+{
+  "artifact_closure": {
+    "bytes": 15129675,
+    "count": 16,
+    "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-current-head-c33b5b902/artifact-closure.json",
+    "sha256": "3a5482ab2458b0615396382a3517e32495c64c1ccc7891a245943acc8cd46e88"
+  },
+  "audit_rows_match": true,
+  "authority_limit": "no trusted capital release, formal calculation, full EV-to-equity, diluted-share or per-share authority",
+  "cash": {
+    "artifact_id": "quarterly-cash-mapping-decision-v1:5c63b118cc44bb8c533bb77121061a2bff0f92c6925e8d498136234706d4d4bb",
+    "instant": "2026-09-30",
+    "status": "approved",
+    "unit": "iso4217:USD",
+    "value": "633933"
+  },
+  "common_shares": {
+    "instant": "2026-09-30",
+    "status": "approved",
+    "unit": "xbrli:shares",
+    "value": "966132"
+  },
+  "unselected_common_share_cover_observation": {
+    "instant": "2026-11-04",
+    "status": "unselected"
+  },
+  "compose_config_sha256": "76b47507ec006003fc66bb7cb120c5e74ceadce4cab4c5bc5b505d44ada52d89",
+  "compose_project": "value-investment-agent-denniswong-500-q3-current-head",
+  "first_unproved_product_judgment": "The bounded carrying-amount interval has no model-linked, disjoint economic-value bounds or Decimal equity/per-share propagation. Same-instant issuer-wide awards, convertibles, warrants and rights inventory or a complete absence witness also remain unproved. The selected 966,132 common-share fact is dated 2026-09-30; a 2026-11-04 cover-page observation remains unselected.",
+  "held_for_sale_asset": {
+    "instant": "2026-09-30",
+    "perimeter_status": "single_observed_asset",
+    "status": "approved",
+    "unit": "iso4217:USD",
+    "value": "179254"
+  },
+  "latest_q3_asset_and_lease_owner_replay": {
+    "artifact_closure": {
+      "artifact_count": 16,
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-lease-roles-59c3f27c50/q3-current-debt-fact-set/run-c707d9bd4b6c4615983045cc74f37cb7/artifact-closure.json",
+      "sha256": "4583c4e9e98be2f5b4ba57ea23d9ae5c547fdee5af4bbdb6ef33a90a1f7fe2d3"
+    },
+    "asset_perimeter": {
+      "carrying_amount_lower_bound": "0",
+      "carrying_amount_upper_bound": "1741353",
+      "decision_artifact_id": "quarterly-asset-perimeter-decision-v1:6da359b036c526c52e7d819afd9a3038bfc1e6c7f0b4f5e5bd810d57148c3134",
+      "period_end": "2026-09-30",
+      "scalar_admitted": false,
+      "status": "approved",
+      "unit": "iso4217:USD"
+    },
+    "canonical_disposition": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-lease-roles-59c3f27c50/capital-role-disposition.json",
+      "sha256": "a513c5fe206bd67f025c581b871835d99dc4944b862dbed1bbb7e30eb6bfd953"
+    },
+    "capital_fact_set_status": "partial",
+    "cleanup_receipt": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-lease-roles-59c3f27c50/cleanup-receipt.json",
+      "sha256": "709567d42632dfcf6e1595b22b17f8ee44cdb5d716bbc7c407b0d2c4103e4092"
+    },
+    "complete_award_inventory": false,
+    "complete_capital_claims": false,
+    "finance_leases": {
+      "absence_note_fact_digest": "c99f2af18eff79a546bb8a9f489a4b39320f7bf16fd320a92a58df30f48501cb",
+      "current_value": "0",
+      "long_term_value": "0",
+      "period_end": "2026-09-30",
+      "status": "eligible"
+    },
+    "formal_release_authority": false,
+    "protocol": "issue500-q3-capital-owner-runtime-tuple-v1",
+    "runtime_tuple": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-lease-roles-59c3f27c50/runtime-tuple.json",
+      "sha256": "bac2b91049b7a36c3a5d8223c4e97c40f14d046f3be222e9bc459016745171bc"
+    },
+    "source_revision": "59c3f27c50cec47f40d13964fd07b4fd97fcd51f"
+  },
+  "latest_q3_asset_lease_nci_runtime": {
+    "artifact_closure": {
+      "artifact_count": 17,
+      "bytes": 7947335,
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-nci-capital-63f3fd7ccd/q3-current-debt-fact-set/run-4e5ac5628afa4badb48dae2ebcc1ab2f/artifact-closure.json",
+      "sha256": "5db469dd75ce6b6d9c14fdbffebda27610e0e7a18bf681142fd0bb0a51eea780"
+    },
+    "assets": {
+      "period_end": "2026-09-30",
+      "reported_carrying_amount_lower": "0",
+      "reported_carrying_amount_upper": "1741353",
+      "scalar_admitted": false,
+      "status": "approved",
+      "unit": "iso4217:USD"
+    },
+    "canonical_disposition": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-nci-capital-63f3fd7ccd/capital-role-disposition.json",
+      "sha256": "46ec76f526f53b0752088cd20a6632bb113632adf8acc172a8c4232d3bbcd5a0"
+    },
+    "cleanup_receipt": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-nci-capital-63f3fd7ccd/cleanup-receipt.json",
+      "sha256": "0572b12e5f623f8e15f6150d8a037fa7d2a3ce0be64e4620e53554969ba38548"
+    },
+    "finance_leases": {
+      "current": {
+        "basis": "confirmed_absent",
+        "status": "eligible",
+        "value": "0"
+      },
+      "long_term": {
+        "basis": "confirmed_absent",
+        "status": "eligible",
+        "value": "0"
+      },
+      "note_fact_digest": "c99f2af18eff79a546bb8a9f489a4b39320f7bf16fd320a92a58df30f48501cb"
+    },
+    "nci": {
+      "basis": "confirmed_absent",
+      "decision_artifact_id": "quarterly-noncontrolling-interest-decision-v1:3f48e7c2faf9116868dd8d79dedc541bb7268f8f16a9ff2ae70a291c4f01d73e",
+      "note_fact_digest": "46f44fefc2d64db4fb84207c1885a79673a25bde373da33a54359219b56ac3b2",
+      "status": "eligible",
+      "unit": "iso4217:USD",
+      "value": "0"
+    },
+    "partial_fact_set": {
+      "complete_award_inventory": false,
+      "complete_capital_claims": false,
+      "formal_release_authority": false,
+      "missing": [
+        "convertible_instruments",
+        "non_operating_assets",
+        "other_share_classes"
+      ],
+      "status": "partial",
+      "unsupported": [
+        "non_operating_assets_point_value_unresolved",
+        "same_instant_all_holder_award_and_convertible_inventory"
+      ]
+    },
+    "protocol": "issue500-q3-capital-owner-runtime-tuple-v1",
+    "runtime_tuple": {
+      "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-nci-capital-63f3fd7ccd/runtime-tuple.json",
+      "sha256": "73ea7640855c909693da65dc92f76f2af7c06a14099b63c1b7c5cf4c59b68fb4"
+    },
+    "source_revision": "63f3fd7ccd434275799bf298547c48b271e652d3"
+  },
+  "operating_leases": {
+    "current_value": "106158",
+    "noncurrent_value": "262787",
+    "status": "approved",
+    "total_value": "368945"
+  },
+  "parser_fact_digest": "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b",
+  "parser_input_sha256": "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e",
+  "parser_preparation_http_status": 200,
+  "parser_preparation_response_sha256": "765dbb29d3265e946c3df36031acfb8ea6372ddec78a712279389750e7f5f498",
+  "parser_report_artifact_hash": "4ccd724f2c0ef9f5e190c5c7f0844e1027bc3f364f3c34c0c68195ef69ccdaed",
+  "positive_owner_results_match": true,
+  "protocol": "issue500-q3-capital-owner-service-verification-current-head-v1",
+  "raw_source_sha256": "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce",
+  "readiness_observed": true,
+  "runtime_config": {
+    "env_path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-current-head-c33b5b902/runtime.env",
+    "env_sha256": "266dda0bc0da2ae3674a4c8b68e898d47d6f52fb8e813d2ebd9b72ca163eaa71",
+    "overlay_path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-current-head-c33b5b902/runtime-overlay.yml",
+    "overlay_sha256": "f27bbec9f671948c3c58e1322d15762f173ddbdb8571db939af9c159881d60c0"
+  },
+  "runtime_output": {
+    "bytes": 72898,
+    "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-current-head-c33b5b902/service-owner-result.json",
+    "sha256": "c4fe94b58ff21a6838ad70e75b98223807e581bf9602b58ee4220025bd41aff5"
+  },
+  "runtime_tuple": {
+    "path": "/Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-current-head-c33b5b902/runtime-tuple.json",
+    "sha256": "69db210c0e46b8092317fa471333ef5649f34e7c6e6b951a9aa09040c32f3452"
+  },
+  "service_container_id": "94325e224940aacff90abeb80b267fe9676d54a8b9948ffb453aa2d0f8eadbe1",
+  "service_image_id": "sha256:30cee89cd902726e969fd02f3b7210e085801ce6cf628b89d64d47223850d33f",
+  "service_started_at": "2026-12-28T00:10:55.627724425Z",
+  "service_url": "http://127.0.0.1:19993",
+  "source_file_hashes": {
+    "accounting_roles.py": "ca16be0716d83cf8947cf25a2cf5537ec118c3e688b75362569b5b2f2d22b773",
+    "app.py": "6130dbed41965620edb37d5b4131d3175c05dd00da6b234c597c5315e1be54bd",
+    "lease_liability_mapping.py": "0ecacf077662c49671abce8b5e4c6db6f0659a338c0d8f5d92aeb61cf7011e0c",
+    "q3_cash_mapping.py": "efb1d2ce21965ae1f1e3910a030dca293ea5c8b239b117915372120bcb0d5893",
+    "q3_common_stock_mapping.py": "3af235f9a1faff57da56a8ae9f0831df4431b4d8cc5d61050758012426668ae7",
+    "q3_held_for_sale_mapping.py": "b5a3a119073eec2b2d8af2fd5ee19fe75981b416228f9b854c9492d8b1912ac3",
+    "q3_lease_mapping.py": "460a09f6dc346ba03de1220494393e144b087402b1d2d3505bb4c155f31faae8",
+    "quarterly_mapping.py": "7e78e5af68b839f1c218973ff51a63e72d192c42e8984303d4adec8918040529",
+    "source_acquisition.py": "6a3665ef06d42a5892d0260e1678338dfb98b560dacedf53150d88937d3de1c4"
+  },
+  "source_revision": "c33b5b902f845a345fe3d34a5ad3910270673191"
+}

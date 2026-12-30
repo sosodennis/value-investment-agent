@@ -39,6 +39,11 @@ _SECURITY_TITLE = "dei:Security12bTitle"
 _TRADING_SYMBOL = "dei:TradingSymbol"
 _SECURITY_EXCHANGE = "dei:SecurityExchangeName"
 _GAAP_COMMON_SHARES = "us-gaap:CommonStockSharesOutstanding"
+_GAAP_ISSUED_SHARES = "us-gaap:CommonStockSharesIssued"
+_GAAP_TREASURY_SHARES = "us-gaap:TreasuryStockCommonShares"
+_GAAP_NAMESPACES = frozenset(
+    f"http://fasb.org/us-gaap/{year}" for year in range(2023, 2027)
+)
 
 
 class QuarterlyCommonSharesMappingDecisionV1(ReleaseModel):
@@ -147,6 +152,73 @@ def _share_value(fact: ParsedXbrlFactV1) -> Decimal | None:
     return value
 
 
+def _statement_share_observation_is_eligible(
+    fact: ParsedXbrlFactV1,
+    *,
+    cik: str,
+    available_at: datetime,
+    cutoff_at: datetime,
+) -> str | None:
+    if (
+        fact.namespace_uri not in _GAAP_NAMESPACES
+        or fact.entity_scheme != "http://www.sec.gov/CIK"
+        or fact.entity_identifier != cik
+        or not fact.is_numeric
+        or fact.unit != "xbrli:shares"
+        or fact.dimensions
+        or fact.consolidation_scope != "consolidated"
+        or fact.security_scope != "unspecified"
+        or fact.instant != Q3_COMMON_SHARES_PERIOD_END
+        or fact.period_start is not None
+        or fact.period_end is not None
+        or (
+            fact.decimals != "INF"
+            and re.fullmatch(r"-?[0-9]+", fact.decimals or "") is None
+        )
+    ):
+        return "MAPPING_Q3_COMMON_SHARES_STATEMENT_SCOPE_INVALID"
+    if fact.instant > cutoff_at.date():
+        return "MAPPING_Q3_COMMON_SHARES_PERIOD_AFTER_CUTOFF"
+    if fact.instant > available_at.date():
+        return "MAPPING_Q3_COMMON_SHARES_OBSERVATION_AFTER_AVAILABILITY"
+    if _share_value(fact) is None:
+        return "MAPPING_Q3_COMMON_SHARES_VALUE_INVALID"
+    return None
+
+
+def _statement_share_component_value(
+    report: ArelleParseReportV1,
+    concept: str,
+    *,
+    available_at: datetime,
+    cutoff_at: datetime,
+) -> tuple[Decimal | None, str | None]:
+    facts = tuple(
+        fact
+        for fact in _facts_for(report, concept)
+        if fact.instant == Q3_COMMON_SHARES_PERIOD_END and not fact.dimensions
+    )
+    if not facts:
+        return None, "MAPPING_Q3_COMMON_SHARES_STATEMENT_COMPONENT_MISSING"
+    for fact in facts:
+        reason = _statement_share_observation_is_eligible(
+            fact,
+            cik=Q3_COMMON_SHARES_CIK,
+            available_at=available_at,
+            cutoff_at=cutoff_at,
+        )
+        if reason is not None:
+            return None, reason
+    values = {_share_value(fact) for fact in facts}
+    if None in values:
+        return None, "MAPPING_Q3_COMMON_SHARES_VALUE_INVALID"
+    if len(values) != 1:
+        return None, "MAPPING_Q3_COMMON_SHARES_STATEMENT_CONFLICT"
+    value = next(iter(values))
+    assert value is not None
+    return value, None
+
+
 def _share_observation_is_eligible(
     fact: ParsedXbrlFactV1,
     *,
@@ -198,7 +270,7 @@ def map_q3_common_shares(
     cutoff_at: datetime,
     artifact_ids: tuple[str, ...] = (),
 ) -> QuarterlyCommonSharesMappingDecisionV1:
-    """Select the latest filed CVR common-share count and its security identity."""
+    """Select the CVR period-end common-share count and listed security identity."""
     request_digest = sha256_digest(
         {
             "source_revision": source_revision,
@@ -282,35 +354,80 @@ def map_q3_common_shares(
     if "common stock" not in security_title.lower():
         return abstain("MAPPING_Q3_COMMON_SHARES_SECURITY_TYPE_UNSUPPORTED")
 
-    shares = _facts_for(report, Q3_COMMON_SHARES_CONCEPT)
-    if not shares:
-        return abstain("MAPPING_Q3_COMMON_SHARES_EVIDENCE_MISSING")
-    latest_instant = max(
-        (fact.instant for fact in shares if fact.instant is not None),
-        default=None,
+    statement_shares = tuple(
+        fact
+        for fact in _facts_for(report, _GAAP_COMMON_SHARES)
+        if fact.instant == Q3_COMMON_SHARES_PERIOD_END and not fact.dimensions
     )
-    if latest_instant is None:
-        return abstain("MAPPING_Q3_COMMON_SHARES_SCOPE_INVALID")
-    latest = tuple(fact for fact in shares if fact.instant == latest_instant)
-    for fact in latest:
-        reason = _share_observation_is_eligible(
-            fact,
-            cik=Q3_COMMON_SHARES_CIK,
+    selected_concept = Q3_COMMON_SHARES_CONCEPT
+    if statement_shares:
+        for fact in statement_shares:
+            reason = _statement_share_observation_is_eligible(
+                fact,
+                cik=Q3_COMMON_SHARES_CIK,
+                available_at=available_at,
+                cutoff_at=cutoff_at,
+            )
+            if reason is not None:
+                return abstain(reason)
+        selected = statement_shares
+        measurement_date = Q3_COMMON_SHARES_PERIOD_END
+        selected_concept = _GAAP_COMMON_SHARES
+    else:
+        shares = _facts_for(report, Q3_COMMON_SHARES_CONCEPT)
+        if not shares:
+            return abstain("MAPPING_Q3_COMMON_SHARES_EVIDENCE_MISSING")
+        latest_instant = max(
+            (fact.instant for fact in shares if fact.instant is not None),
+            default=None,
+        )
+        if latest_instant is None:
+            return abstain("MAPPING_Q3_COMMON_SHARES_SCOPE_INVALID")
+        measurement_date = latest_instant
+        selected = tuple(fact for fact in shares if fact.instant == latest_instant)
+        for fact in selected:
+            reason = _share_observation_is_eligible(
+                fact,
+                cik=Q3_COMMON_SHARES_CIK,
+                available_at=available_at,
+                cutoff_at=cutoff_at,
+            )
+            if reason is not None:
+                return abstain(reason)
+        if measurement_date != Q3_COMMON_SHARES_MEASUREMENT_DATE:
+            return abstain("MAPPING_Q3_COMMON_SHARES_MEASUREMENT_DATE_MISMATCH")
+    values = {_share_value(fact) for fact in selected}
+    if None in values:
+        return abstain("MAPPING_Q3_COMMON_SHARES_VALUE_INVALID")
+    if len(values) != 1:
+        return abstain(
+            "MAPPING_Q3_COMMON_SHARES_STATEMENT_CONFLICT"
+            if selected_concept == _GAAP_COMMON_SHARES
+            else "MAPPING_Q3_COMMON_SHARES_CONFLICT"
+        )
+    value = next(iter(values))
+    assert value is not None
+    if selected_concept == _GAAP_COMMON_SHARES:
+        issued_shares, reason = _statement_share_component_value(
+            report,
+            _GAAP_ISSUED_SHARES,
             available_at=available_at,
             cutoff_at=cutoff_at,
         )
         if reason is not None:
             return abstain(reason)
-    if latest_instant != Q3_COMMON_SHARES_MEASUREMENT_DATE:
-        return abstain("MAPPING_Q3_COMMON_SHARES_MEASUREMENT_DATE_MISMATCH")
-    values = {_share_value(fact) for fact in latest}
-    if None in values:
-        return abstain("MAPPING_Q3_COMMON_SHARES_VALUE_INVALID")
-    if len(values) != 1:
-        return abstain("MAPPING_Q3_COMMON_SHARES_CONFLICT")
-    value = next(iter(values))
-    assert value is not None
-    eligible = tuple(sorted({sha256_digest(fact) for fact in latest}))
+        treasury_shares, reason = _statement_share_component_value(
+            report,
+            _GAAP_TREASURY_SHARES,
+            available_at=available_at,
+            cutoff_at=cutoff_at,
+        )
+        if reason is not None:
+            return abstain(reason)
+        assert issued_shares is not None and treasury_shares is not None
+        if issued_shares - treasury_shares != value:
+            return abstain("MAPPING_Q3_COMMON_SHARES_STATEMENT_CONFLICT")
+    eligible = tuple(sorted({sha256_digest(fact) for fact in selected}))
     identity_digests = tuple(
         sha256_digest(fact)
         for concept in (_SECURITY_TITLE, _TRADING_SYMBOL, _SECURITY_EXCHANGE)
@@ -320,7 +437,7 @@ def map_q3_common_shares(
     mapping = CanonicalMappingV1(
         contract_version="fundamental.v1",
         decision_id="quarterly-common-shares-" + request_digest,
-        source_concept=Q3_COMMON_SHARES_CONCEPT,
+        source_concept=selected_concept,
         normalized_field=Q3_COMMON_SHARES_FIELD,
         mapping_version="quarterly-cvr-common-shares-v1",
         anchor_concept=_GAAP_COMMON_SHARES,
@@ -345,7 +462,7 @@ def map_q3_common_shares(
         status="approved",
         value=value,
         unit="xbrli:shares",
-        instant=latest_instant,
+        instant=measurement_date,
         security_id=security_id,
         security_title=security_title,
         security_exchange=security_exchange,

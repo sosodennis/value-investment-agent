@@ -180,6 +180,28 @@ def test_automatic_producer_and_release_verifier_reproduce_same_source_rules(tmp
     assert _produce(fixture) == (ref, inventory, coverage)
 
 
+@pytest.mark.parametrize(
+    "policy_digest",
+    (
+        "4bc3d002010458fb83eb451252e56b80406f7147e43376bea51451f0d66f8d30",
+        "047d5f56ad5bdb74430e37006f53f313aa173aabbacd97753959bd8d6e2a6db3",
+    ),
+)
+def test_prior_coverage_replays_through_the_same_award_owner(tmp_path, policy_digest):
+    fixture = _automatic_fixture(tmp_path)
+    _, inventory, coverage = _produce(fixture)
+    coverage = coverage.model_copy(update={"policy_digest": policy_digest})
+
+    verify_empty_award_coverage(
+        coverage,
+        inventory=inventory,
+        snapshot=fixture.snapshot,
+        artifacts=fixture.artifacts,
+        trust_roots=None,
+        released_facts=fixture.facts,
+    )
+
+
 def test_producer_refuses_retained_unselected_v3_filing_before_publication(tmp_path):
     fixture = _automatic_fixture(tmp_path, direct=True)
     extra_raw = b"<html><body>Quarterly operating update with no award disclosures.</body></html>"
@@ -232,7 +254,7 @@ def test_producer_refuses_hidden_or_excepted_awards(tmp_path, suffix, code):
     assert error.value.code == code
 
 
-@pytest.mark.parametrize("change", ["plan", "submissions", "cutoff"])
+@pytest.mark.parametrize("change", ["plan", "submissions", "cutoff", "policy"])
 def test_release_verifier_refuses_incomplete_or_shifted_automatic_scope(
     tmp_path, change
 ):
@@ -246,11 +268,14 @@ def test_release_verifier_refuses_incomplete_or_shifted_automatic_scope(
     elif change == "submissions":
         coverage = coverage.model_copy(update={"submission_scope_sources": ()})
         expected = "DILUTION_COVERAGE_SUBMISSIONS_SCOPE_MISMATCH"
-    else:
+    elif change == "cutoff":
         coverage = coverage.model_copy(
             update={"valuation_timestamp": datetime(2026, 3, 2, tzinfo=UTC)}
         )
         expected = "DILUTION_COVERAGE_SCOPE_MISMATCH"
+    else:
+        coverage = coverage.model_copy(update={"policy_digest": "0" * 64})
+        expected = "DILUTION_COVERAGE_POLICY_MISMATCH"
     with pytest.raises(DilutionError) as error:
         verify_empty_award_coverage(
             coverage,

@@ -3,9 +3,8 @@ import inspect
 import json
 from pathlib import Path
 
-import pytest
-
 import fundamental_service.retained_annual_mapping as retained
+import pytest
 from fundamental_service.automatic_mapping import evaluate_automatic_mapping
 from fundamental_service.data_releases import DataReleaseError
 from fundamental_service.retained_annual_mapping import retained_annual_mapping_policy
@@ -435,7 +434,206 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
     v50 = json.loads(v50_raw)
     assert v50["qualification_id"] == "issue500-original31b-execution-v50"
     assert set(v49["executing_sources"]) <= set(v50["executing_sources"])
-    assert policy._executing_sources == v50["executing_sources"]
+    v51_path = resource_root / "retained-annual-mapping-31b-execution-500-v51.json"
+    v51_raw = v51_path.read_bytes()
+    assert hashlib.sha256(v51_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V51_QUALIFICATION_SHA256
+    )
+    v51 = json.loads(v51_raw)
+    assert v51["qualification_id"] == "issue500-original31b-execution-v51"
+    assert set(v50["executing_sources"]) <= set(v51["executing_sources"])
+    assert "sec_identity_resolution.py" in v51["executing_sources"]
+    v52_path = resource_root / "retained-annual-mapping-31b-execution-500-v52.json"
+    v52_raw = v52_path.read_bytes()
+    assert hashlib.sha256(v52_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V52_QUALIFICATION_SHA256
+    )
+    v52 = json.loads(v52_raw)
+    assert v52["qualification_id"] == "issue500-original31b-execution-v52"
+    assert set(v51["executing_sources"]) <= set(v52["executing_sources"])
+    assert "q3_asset_perimeter_mapping.py" in v52["executing_sources"]
+    assert "q3_lease_mapping.py" in v52["executing_sources"]
+    assert "q3_noncontrolling_interest_mapping.py" in v52["executing_sources"]
+    v53_path = resource_root / "retained-annual-mapping-31b-execution-500-v53.json"
+    v53_raw = v53_path.read_bytes()
+    assert hashlib.sha256(v53_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V53_QUALIFICATION_SHA256
+    )
+    v53 = json.loads(v53_raw)
+    assert v53["qualification_id"] == "issue500-original31b-execution-v53"
+    assert set(v52["executing_sources"]) <= set(v53["executing_sources"])
+    assert "valuation_preparation.py" in v53["executing_sources"]
+    v54_path = resource_root / "retained-annual-mapping-31b-execution-500-v54.json"
+    v54_raw = v54_path.read_bytes()
+    assert hashlib.sha256(v54_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V54_QUALIFICATION_SHA256
+    )
+    v54 = json.loads(v54_raw)
+    assert v54["qualification_id"] == "issue500-original31b-execution-v54"
+    assert set(v53["executing_sources"]) <= set(v54["executing_sources"])
+    v55_path = resource_root / "retained-annual-mapping-31b-execution-500-v55.json"
+    v55_raw = v55_path.read_bytes()
+    assert hashlib.sha256(v55_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V55_QUALIFICATION_SHA256
+    )
+    v55 = json.loads(v55_raw)
+    assert v55["qualification_id"] == "issue500-original31b-execution-v55"
+    assert set(v54["executing_sources"]) == set(v55["executing_sources"])
+    assert (
+        v54["executing_sources"]["equity_coverage.py"]
+        != (v55["executing_sources"]["equity_coverage.py"])
+    )
+    v56_path = resource_root / "retained-annual-mapping-31b-execution-500-v56.json"
+    v56_raw = v56_path.read_bytes()
+    assert hashlib.sha256(v56_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V56_QUALIFICATION_SHA256
+    )
+    v56 = json.loads(v56_raw)
+    assert v56["qualification_id"] == "issue500-original31b-execution-v56"
+    assert v55["executing_sources"].keys() == v56["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v55["executing_sources"].items()
+        if digest != v56["executing_sources"][source]
+    } == {"equity_coverage.py"}
+    v58_path = resource_root / "retained-annual-mapping-31b-execution-500-v58.json"
+    v58_raw = v58_path.read_bytes()
+    assert hashlib.sha256(v58_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V58_QUALIFICATION_SHA256
+    )
+    v58 = json.loads(v58_raw)
+    assert v58["qualification_id"] == "issue500-original31b-execution-v58"
+    assert v56["executing_sources"].keys() == v58["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v56["executing_sources"].items()
+        if digest != v58["executing_sources"][source]
+    } == {"equity_coverage.py", "valuation_preparation.py"}
+    v59_path = resource_root / "retained-annual-mapping-31b-execution-500-v59.json"
+    v59_raw = v59_path.read_bytes()
+    assert hashlib.sha256(v59_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V59_QUALIFICATION_SHA256
+    )
+    v59 = json.loads(v59_raw)
+    assert v59["qualification_id"] == "issue500-original31b-execution-v59"
+    assert v58["executing_sources"] == v59["executing_sources"]
+    v60_path = resource_root / "retained-annual-mapping-31b-execution-500-v60.json"
+    v60_raw = v60_path.read_bytes()
+    assert hashlib.sha256(v60_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V60_QUALIFICATION_SHA256
+    )
+    v60 = json.loads(v60_raw)
+    assert v60["qualification_id"] == "issue500-original31b-execution-v60"
+    assert v59["executing_sources"] == v60["executing_sources"]
+    v61_path = resource_root / "retained-annual-mapping-31b-execution-500-v61.json"
+    v61_raw = v61_path.read_bytes()
+    assert hashlib.sha256(v61_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V61_QUALIFICATION_SHA256
+    )
+    v61 = json.loads(v61_raw)
+    assert v61["qualification_id"] == "issue500-original31b-execution-v61"
+    assert v60["executing_sources"].keys() == v61["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v60["executing_sources"].items()
+        if digest != v61["executing_sources"][source]
+    } == {"valuation_preparation.py"}
+    v62_path = resource_root / "retained-annual-mapping-31b-execution-500-v62.json"
+    v62_raw = v62_path.read_bytes()
+    assert hashlib.sha256(v62_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V62_QUALIFICATION_SHA256
+    )
+    v62 = json.loads(v62_raw)
+    assert v62["qualification_id"] == "issue500-original31b-execution-v62"
+    assert v61["executing_sources"].keys() == v62["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v61["executing_sources"].items()
+        if digest != v62["executing_sources"][source]
+    } == {"valuation_preparation.py"}
+    v63_path = resource_root / "retained-annual-mapping-31b-execution-500-v63.json"
+    v63_raw = v63_path.read_bytes()
+    assert hashlib.sha256(v63_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V63_QUALIFICATION_SHA256
+    )
+    v63 = json.loads(v63_raw)
+    assert v63["qualification_id"] == "issue500-original31b-execution-v63"
+    assert v62["executing_sources"].keys() == v63["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v62["executing_sources"].items()
+        if digest != v63["executing_sources"][source]
+    } == {"equity_coverage.py"}
+    v64_path = resource_root / "retained-annual-mapping-31b-execution-500-v64.json"
+    v64_raw = v64_path.read_bytes()
+    assert hashlib.sha256(v64_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V64_QUALIFICATION_SHA256
+    )
+    v64 = json.loads(v64_raw)
+    assert v64["qualification_id"] == "issue500-original31b-execution-v64"
+    assert v63["executing_sources"].keys() == v64["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v63["executing_sources"].items()
+        if digest != v64["executing_sources"][source]
+    } == {"equity_coverage.py"}
+    v66_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v66.json"
+    ).read_bytes()
+    assert hashlib.sha256(v66_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V66_QUALIFICATION_SHA256
+    )
+    v66 = json.loads(v66_raw)
+    assert v66["qualification_id"] == "issue500-original31b-execution-v66"
+    assert v64["executing_sources"].keys() == v66["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v64["executing_sources"].items()
+        if digest != v66["executing_sources"][source]
+    } == {"equity_coverage.py"}
+    v67_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v67.json"
+    ).read_bytes()
+    assert hashlib.sha256(v67_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V67_QUALIFICATION_SHA256
+    )
+    v67 = json.loads(v67_raw)
+    assert v67["qualification_id"] == "issue500-original31b-execution-v67"
+    assert v66["executing_sources"].keys() == v67["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v66["executing_sources"].items()
+        if digest != v67["executing_sources"][source]
+    } == set()
+    v68_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v68.json"
+    ).read_bytes()
+    assert hashlib.sha256(v68_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V68_QUALIFICATION_SHA256
+    )
+    v68 = json.loads(v68_raw)
+    assert v68["qualification_id"] == "issue500-original31b-execution-v68"
+    assert v67["executing_sources"].keys() == v68["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v67["executing_sources"].items()
+        if digest != v68["executing_sources"][source]
+    } == {"equity_coverage.py"}
+    v69_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v69.json"
+    ).read_bytes()
+    v69 = json.loads(v69_raw)
+    assert hashlib.sha256(v69_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V69_QUALIFICATION_SHA256
+    )
+    assert v69["qualification_id"] == "issue500-original31b-execution-v69"
+    assert v68["executing_sources"].keys() == v69["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v68["executing_sources"].items()
+        if digest != v69["executing_sources"][source]
+    } == {"equity_coverage.py"}
+    assert policy._executing_sources == v69["executing_sources"]
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -444,7 +642,8 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
 
 
 @pytest.mark.parametrize(
-    "source_name", ["automatic_mapping.py", "xbrl_document_bytes.py"]
+    "source_name",
+    ["automatic_mapping.py", "sec_identity_resolution.py", "xbrl_document_bytes.py"],
 )
 def test_changed_executing_source_refuses_without_running_mapping(
     monkeypatch, source_name
@@ -538,6 +737,73 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         policy.finish()
 
 
+def test_v52_qualification_successor_covers_quarterly_owner_sources():
+    resource_root = Path(__file__).resolve().parents[1] / (
+        "src/fundamental_service/resources"
+    )
+    predecessor = json.loads(
+        (
+            resource_root / "retained-annual-mapping-31b-execution-500-v51.json"
+        ).read_bytes()
+    )
+    resource_path = resource_root / "retained-annual-mapping-31b-execution-500-v52.json"
+    raw = resource_path.read_bytes()
+    successor = json.loads(raw)
+
+    assert hashlib.sha256(raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V52_QUALIFICATION_SHA256
+    )
+    assert successor["qualification_id"] == "issue500-original31b-execution-v52"
+    assert set(predecessor["executing_sources"]) <= set(successor["executing_sources"])
+    assert "q3_asset_perimeter_mapping.py" in successor["executing_sources"]
+    assert "q3_lease_mapping.py" in successor["executing_sources"]
+    assert "q3_noncontrolling_interest_mapping.py" in successor["executing_sources"]
+
+
+def test_v53_qualification_successor_covers_share_claims_owner_sources():
+    resource_root = Path(__file__).resolve().parents[1] / (
+        "src/fundamental_service/resources"
+    )
+    predecessor = json.loads(
+        (
+            resource_root / "retained-annual-mapping-31b-execution-500-v52.json"
+        ).read_bytes()
+    )
+    resource_path = resource_root / "retained-annual-mapping-31b-execution-500-v53.json"
+    raw = resource_path.read_bytes()
+    successor = json.loads(raw)
+
+    assert hashlib.sha256(raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V53_QUALIFICATION_SHA256
+    )
+    assert successor["qualification_id"] == "issue500-original31b-execution-v53"
+    assert set(predecessor["executing_sources"]) <= set(successor["executing_sources"])
+    assert "equity_award_evidence.py" in successor["executing_sources"]
+    assert "equity_coverage.py" in successor["executing_sources"]
+    assert "valuation_preparation.py" in successor["executing_sources"]
+
+
+def test_v54_qualification_successor_covers_cutoff_share_claims_source_guard():
+    resource_root = Path(__file__).resolve().parents[1] / (
+        "src/fundamental_service/resources"
+    )
+    predecessor = json.loads(
+        (
+            resource_root / "retained-annual-mapping-31b-execution-500-v53.json"
+        ).read_bytes()
+    )
+    resource_path = resource_root / "retained-annual-mapping-31b-execution-500-v54.json"
+    raw = resource_path.read_bytes()
+    successor = json.loads(raw)
+
+    assert hashlib.sha256(raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V54_QUALIFICATION_SHA256
+    )
+    assert successor["qualification_id"] == "issue500-original31b-execution-v54"
+    assert set(predecessor["executing_sources"]) <= set(successor["executing_sources"])
+    assert "equity_coverage.py" in successor["executing_sources"]
+
+
 @pytest.mark.parametrize(
     "resource",
     [
@@ -566,6 +832,22 @@ def test_execution_qualification_preserves_original_certificate_and_refuses_new_
         "retained-annual-mapping-31b-execution-500-v48.json",
         "retained-annual-mapping-31b-execution-500-v49.json",
         "retained-annual-mapping-31b-execution-500-v50.json",
+        "retained-annual-mapping-31b-execution-500-v51.json",
+        "retained-annual-mapping-31b-execution-500-v52.json",
+        "retained-annual-mapping-31b-execution-500-v53.json",
+        "retained-annual-mapping-31b-execution-500-v54.json",
+        "retained-annual-mapping-31b-execution-500-v55.json",
+        "retained-annual-mapping-31b-execution-500-v56.json",
+        "retained-annual-mapping-31b-execution-500-v58.json",
+        "retained-annual-mapping-31b-execution-500-v59.json",
+        "retained-annual-mapping-31b-execution-500-v60.json",
+        "retained-annual-mapping-31b-execution-500-v61.json",
+        "retained-annual-mapping-31b-execution-500-v62.json",
+        "retained-annual-mapping-31b-execution-500-v63.json",
+        "retained-annual-mapping-31b-execution-500-v64.json",
+        "retained-annual-mapping-31b-execution-500-v66.json",
+        "retained-annual-mapping-31b-execution-500-v67.json",
+        "retained-annual-mapping-31b-execution-500-v68.json",
     ],
 )
 def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(
@@ -581,3 +863,67 @@ def test_execution_qualification_cannot_be_changed_by_untrusted_resource_bytes(
     monkeypatch.setattr(Path, "read_bytes", changed)
     with pytest.raises(DataReleaseError):
         retained_annual_mapping_policy()
+
+
+def test_current_retained_policy_uses_verified_v68_share_claims_successor():
+    policy = retained_annual_mapping_policy()
+    resource_root = Path(__file__).parents[1] / "src/fundamental_service/resources"
+    v64 = json.loads(
+        (
+            resource_root / "retained-annual-mapping-31b-execution-500-v64.json"
+        ).read_bytes()
+    )
+    v66_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v66.json"
+    ).read_bytes()
+    v66 = json.loads(v66_raw)
+
+    assert hashlib.sha256(v66_raw).hexdigest() == (
+        "1ad8f744d519e8d4a00af93ecfbabaa04c3f1176bda4957d3093677c6cce0c88"
+    )
+    assert v64["qualification_id"] == "issue500-original31b-execution-v64"
+    assert v66["qualification_id"] == "issue500-original31b-execution-v66"
+    assert v64["executing_sources"].keys() == v66["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v64["executing_sources"].items()
+        if digest != v66["executing_sources"][source]
+    } == {"equity_coverage.py"}
+    v67_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v67.json"
+    ).read_bytes()
+    v67 = json.loads(v67_raw)
+    assert hashlib.sha256(v67_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V67_QUALIFICATION_SHA256
+    )
+    assert v67["qualification_id"] == "issue500-original31b-execution-v67"
+    assert v66["executing_sources"] == v67["executing_sources"]
+    v68_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v68.json"
+    ).read_bytes()
+    v68 = json.loads(v68_raw)
+    assert hashlib.sha256(v68_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V68_QUALIFICATION_SHA256
+    )
+    assert v68["qualification_id"] == "issue500-original31b-execution-v68"
+    assert v67["executing_sources"].keys() == v68["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v67["executing_sources"].items()
+        if digest != v68["executing_sources"][source]
+    } == {"equity_coverage.py"}
+    v69_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v69.json"
+    ).read_bytes()
+    v69 = json.loads(v69_raw)
+    assert hashlib.sha256(v69_raw).hexdigest() == (
+        retained._BRIDGE_DIRECT_AWARD_V69_QUALIFICATION_SHA256
+    )
+    assert v69["qualification_id"] == "issue500-original31b-execution-v69"
+    assert v68["executing_sources"].keys() == v69["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v68["executing_sources"].items()
+        if digest != v69["executing_sources"][source]
+    } == {"equity_coverage.py"}
+    assert policy._executing_sources == v69["executing_sources"]

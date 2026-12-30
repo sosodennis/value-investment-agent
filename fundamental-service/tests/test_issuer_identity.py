@@ -7,6 +7,7 @@ from fundamental_service.contracts import (
     IdentityResolutionRequestV1,
     IdentityResolutionV1,
     IdentitySourceEvidenceV1,
+    identity_source_artifact_id,
 )
 from fundamental_service.issuer_identity import (
     DEFAULT_ORIGINAL_HISTORY_IDENTITY_POLICY,
@@ -14,10 +15,10 @@ from fundamental_service.issuer_identity import (
     IdentityResolutionError,
     original_history_identity_key,
     original_identity_evidence_facts,
-    resolve_issuer_identity,
     resolve_original_filing_identity,
     validate_original_filing_identity,
 )
+from fundamental_service.sec_identity_resolution import resolve_sec_issuer_identity
 from fundamental_service.arelle_parser import ParsedXbrlFactV1
 from fundamental_service.serialization import sha256_digest
 from pydantic import ValidationError
@@ -701,7 +702,7 @@ def valid_sources():
 
 def resolve(*, ticker="aapl", sources=None):
     ticker_directory, submissions, companyfacts = sources or valid_sources()
-    return resolve_issuer_identity(
+    return resolve_sec_issuer_identity(
         IdentityResolutionRequestV1(ticker=ticker),
         ticker_directory=ticker_directory,
         submissions=submissions,
@@ -719,6 +720,15 @@ def test_known_issuer_resolves_with_selected_ticker_as_opaque_series_key():
     assert identity.currency == "USD"
     assert identity.security_id == "AAPL"
     assert identity.share_class == "AAPL"
+
+
+def test_issuer_resolution_matches_sec_names_with_terminal_period_variation():
+    directory, submissions, companyfacts = valid_sources()
+    directory["0"]["title"] = submissions["name"] = "APPLE INC"
+
+    identity = resolve(sources=(directory, submissions, companyfacts))
+
+    assert identity.issuer_name == "APPLE INC"
 
 
 def test_known_issuer_allows_unrelated_foreign_currency_facts_with_usd_reporting():
@@ -824,6 +834,7 @@ def test_resolution_digest_binds_identity_and_all_source_evidence():
     now = datetime(2026, 11, 7, tzinfo=UTC)
     sources = tuple(
         IdentitySourceEvidenceV1(
+            artifact_id=identity_source_artifact_id(source_id, "a" * 64),
             source_id=source_id,
             source_uri=f"https://www.sec.gov/{source_id}",
             content_hash="a" * 64,
@@ -859,6 +870,9 @@ def test_resolution_digest_binds_identity_and_all_source_evidence():
 
     changed_payload = result.model_dump(mode="json")
     changed_payload["source_evidence"][0]["content_hash"] = "b" * 64
+    changed_payload["source_evidence"][0]["artifact_id"] = identity_source_artifact_id(
+        changed_payload["source_evidence"][0]["source_id"], "b" * 64
+    )
     with pytest.raises(ValidationError, match="resolution_digest"):
         IdentityResolutionV1.model_validate_json(json.dumps(changed_payload))
 

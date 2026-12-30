@@ -19,6 +19,7 @@ from src.agents.fundamental.interface.fundamental_service_contracts import (
 )
 from src.shared.artifacts.fundamental_contracts import (
     FundamentalCanonicalFactV1,
+    fundamental_json_digest,
 )
 from src.shared.internal_services import InternalPrincipal
 
@@ -234,6 +235,7 @@ def _identity_result() -> dict[str, object]:
         "mapping_version": "sec-issuer-identity-v1",
         "source_evidence": [
             {
+                "artifact_id": f"sec-identity-source-v1-{source_id}-" + "a" * 64,
                 "source_id": source_id,
                 "source_uri": source_uri,
                 "content_hash": "a" * 64,
@@ -662,6 +664,135 @@ async def test_active_release_read_retains_typed_automatic_model_binding() -> No
         )
     assert release.automatic_model.model_id == "fcff_dcf"
     assert release.automatic_model.model_version == "fcff_dcf-v2"
+
+
+def _enterprise_research_response(correlation_id: str) -> dict[str, object]:
+    report: dict[str, object] = {
+        "protocol": "conditional-enterprise-research-report-v1",
+        "scope": "conditional_enterprise_value_only",
+        "unestablished_claims": [
+            "market_policy_authority",
+            "mapping_or_release_authentication",
+            "model_suitability",
+            "capital_claim_completeness",
+            "complete_award_inventory",
+            "quote_entitlement",
+            "common_equity_value",
+            "per_share_value",
+            "validated_history_threshold",
+        ],
+        "identity_binding_snapshot_id": "snapshot-1",
+        "identity_binding_snapshot_manifest_digest": "f" * 64,
+        "results": [
+            {
+                "scenario": {"scenario_id": "base"},
+                "status": "provisional_conditional_enterprise_value",
+                "enterprise_value": "75",
+                "nodes": [{"node_id": "enterprise_value", "value": "75"}],
+            }
+        ],
+    }
+    return {
+        "contract_version": "internal.v1",
+        "schema_version": "fundamental.v1",
+        "correlation_id": correlation_id,
+        "result": {
+            "contract_version": "fundamental.v1",
+            "report": report,
+            "output_digest": fundamental_json_digest(report),
+        },
+    }
+
+
+@pytest.mark.asyncio
+async def test_enterprise_research_uses_typed_route_and_preserves_signed_context() -> (
+    None
+):
+    requests: list[httpx.Request] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(
+            200, json=_enterprise_research_response("correlation-enterprise")
+        )
+
+    input_payload = {
+        "contract_version": "fundamental.v1",
+        "snapshot_id": "snapshot-aapl-2025",
+        "ticker": "AAPL",
+        "scenarios": [{"scenario_id": "base"}],
+    }
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client = HttpFundamentalServiceClient(_settings(), client=transport)
+        result = await client.research_enterprise_value(
+            input_payload,
+            principal=_principal(),
+            correlation_id="correlation-enterprise",
+            deadline_at=datetime.now(UTC) + timedelta(seconds=10),
+        )
+
+    request = requests[0]
+    payload = json.loads(request.content)
+    assert request.method == "POST"
+    assert request.url.path == "/v1/valuation/enterprise-research"
+    assert payload["input"] == input_payload
+    assert payload["context"]["principal"]["organization_id"] == "org-1"
+    assert payload["context"]["correlation_id"] == "correlation-enterprise"
+    assert payload["context"]["signature"]
+    assert request.headers["authorization"] == "Bearer fundamental-token"
+    assert result.report["scope"] == "conditional_enterprise_value_only"
+
+
+@pytest.mark.asyncio
+async def test_enterprise_research_rejects_equity_nodes_at_transport_boundary() -> None:
+    payload = _enterprise_research_response("correlation-enterprise")
+    result = payload["result"]
+    report = result["report"]
+    report["results"][0]["nodes"] = [{"node_id": "per_share_value", "value": "1"}]
+    result["output_digest"] = fundamental_json_digest(report)
+    client = HttpFundamentalServiceClient(
+        _settings(),
+        client=httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json=payload))
+        ),
+    )
+    try:
+        with pytest.raises(FundamentalServiceFailure) as error:
+            await client.research_enterprise_value(
+                {"contract_version": "fundamental.v1"},
+                principal=_principal(),
+                correlation_id="correlation-enterprise",
+                deadline_at=datetime.now(UTC) + timedelta(seconds=10),
+            )
+    finally:
+        await client.aclose()
+    assert error.value.code == "UPSTREAM_MALFORMED"
+
+
+@pytest.mark.asyncio
+async def test_enterprise_research_requires_identity_snapshot_binding() -> None:
+    payload = _enterprise_research_response("correlation-enterprise")
+    result = payload["result"]
+    report = result["report"]
+    del report["identity_binding_snapshot_manifest_digest"]
+    result["output_digest"] = fundamental_json_digest(report)
+    client = HttpFundamentalServiceClient(
+        _settings(),
+        client=httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json=payload))
+        ),
+    )
+    try:
+        with pytest.raises(FundamentalServiceFailure) as error:
+            await client.research_enterprise_value(
+                {"contract_version": "fundamental.v1"},
+                principal=_principal(),
+                correlation_id="correlation-enterprise",
+                deadline_at=datetime.now(UTC) + timedelta(seconds=10),
+            )
+    finally:
+        await client.aclose()
+    assert error.value.code == "UPSTREAM_MALFORMED"
 
 
 @pytest.mark.asyncio

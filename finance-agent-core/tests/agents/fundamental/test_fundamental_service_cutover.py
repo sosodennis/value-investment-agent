@@ -258,19 +258,26 @@ class _Client:
         valuation_context = input_payload["valuation_context"]
         provenance = input_payload["provenance"]
         uncertainty = input_payload["uncertainty"]
-        has_monte_carlo = (
+        has_uncertainty_report = (
             operation == "calculate"
             and isinstance(uncertainty, Mapping)
-            and uncertainty.get("mode") == "monte_carlo"
+            and uncertainty.get("mode") in {"scenarios", "monte_carlo"}
         )
         calculation_digest = (
-            self.uncertainty_base_digest if has_monte_carlo else self.result_digest
+            self.uncertainty_base_digest
+            if has_uncertainty_report
+            else self.result_digest
         )
         primary = {
             "contract_version": "fundamental.v1",
             "calculation_version": "calculator-v1",
             "calculation_status": "completed",
-            "quality_status": "verified",
+            "quality_status": (
+                "provisional"
+                if isinstance(uncertainty, Mapping)
+                and uncertainty.get("mode") == "scenarios"
+                else "verified"
+            ),
             "input_digest": calculation_digest,
             "result_hash": "b" * 64,
             "intrinsic_value": "123.45",
@@ -323,7 +330,11 @@ class _Client:
         primary["trace"].update(self.calculation_trace_overrides)
         primary.update(self.calculation_overrides)
         result: dict[str, object] = primary
-        if has_monte_carlo:
+        if (
+            has_uncertainty_report
+            and isinstance(uncertainty, Mapping)
+            and uncertainty.get("mode") == "monte_carlo"
+        ):
             assert isinstance(uncertainty, Mapping)
             monte_carlo = uncertainty
             uncertainty_reference = {
@@ -361,6 +372,21 @@ class _Client:
                 ),
                 "quantiles": {"p05": "1.0", "p50": "1.2", "p95": "1.4"},
                 "convergence_diagnostics": {"converged": True},
+            }
+        elif has_uncertainty_report:
+            assert isinstance(uncertainty, Mapping)
+            sensitivities = uncertainty.get("sensitivity", ())
+            result = {
+                "status": "provisional",
+                "result_hash": "8" * 64,
+                "input_digest": self.uncertainty_report_digest,
+                "base": primary,
+                "scenario_results": [],
+                "sensitivity": {
+                    item["path"]: [str(value) for value in item["values"]]
+                    for item in sensitivities
+                },
+                "artifact_references": primary["artifact_references"],
             }
         return FundamentalServiceResponseV1(
             correlation_id="trace-281",
@@ -530,6 +556,7 @@ def _resolved_identity() -> FundamentalIdentityResolutionV1:
         "mapping_version": "sec-issuer-identity-v1",
         "source_evidence": [
             {
+                "artifact_id": f"sec-identity-source-v1-{source_id}-" + "a" * 64,
                 "source_id": source_id,
                 "source_uri": f"https://sec.test/{source_id}",
                 "content_hash": "a" * 64,
@@ -1925,6 +1952,186 @@ async def test_preparation_outcome_publishes_a_report_without_execution(
         result.update["artifact_references"]["financial_reports"]["artifact_id"]
         == "service-valuation-artifact"
     )
+
+
+@pytest.mark.asyncio
+async def test_prepared_share_claims_gap_abstains_at_publication() -> None:
+    role = "issuer_wide_share_claims_inventory"
+    issue = "ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING"
+    evidence_digest = "a" * 64
+    input_digest = "b" * 64
+
+    class RestrictedPreparationClient(_FactsOnlyClient):
+        async def prepare_valuation(self, input_payload, **kwargs):
+            prepared = await super().prepare_valuation(input_payload, **kwargs)
+            wire = prepared.model_dump(mode="json", exclude_unset=True)
+            assert prepared.input is not None
+            wire["input"]["input_digest"] = input_digest
+            wire["input"]["assumptions"]["trace"] = {
+                "source_refs": [f"equity-bridge.v1:{evidence_digest}"]
+            }
+            wire["input"]["uncertainty"] = {
+                "mode": "scenarios",
+                "sensitivity": [
+                    {
+                        "path": "assumptions.capital_bridge.diluted_shares",
+                        "values": ["100", "101"],
+                    }
+                ],
+            }
+            wire["share_claims_scenario_policy"] = {
+                "protocol": "share-claim-scenario-policy-v1",
+                "policy_id": "basic-share-only-unit-increment-v1",
+                "policy_version": "issuer-share-claims-scenario-v1",
+                "interpretation": "conditional_scenario_not_inventory_or_bound",
+                "basic_share_count": "100",
+                "assumed_incremental_award_shares": "0",
+                "assumed_other_share_class_shares": "0",
+                "other_share_class_source_digests": ["f" * 64],
+                "scenario_share_count": "100",
+                "award_evidence_digest": None,
+                "incremental_share_sensitivity": ["0", "1"],
+                "common_share_fact": {
+                    "source_kind": "filing",
+                    "source_id": "0000000001-26-000001",
+                    "source_uri": "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/example.htm",
+                    "content_hash": "f" * 64,
+                    "fact_id": "common-shares-2026-09-30",
+                    "accession_number": "0000000001-26-000001",
+                    "concept": "us-gaap:CommonStockSharesOutstanding",
+                    "normalized_field": "common_shares_outstanding",
+                    "candidate_status": "selected",
+                    "issuer_id": self.identity["issuer_id"],
+                    "period_type": "instant",
+                    "instant": "2026-09-30",
+                    "unit": "xbrli:shares",
+                    "currency": "USD",
+                    "value": "100",
+                    "available_at": "2026-11-01T00:00:00Z",
+                    "captured_at": "2026-11-02T00:00:00Z",
+                    "source_version": "parser-v1",
+                },
+                "policy_digest": "e" * 64,
+            }
+            wire["capital_bridge_evidence"] = {
+                "contract_version": "equity-bridge.v1",
+                "status": "complete",
+                "valuation_eligibility": "not_eligible",
+                "eligibility_report": {
+                    "contract_version": "fundamental.v1",
+                    "status": "abstain",
+                    "issue_codes": ["INSUFFICIENT_QUALITY"],
+                    "rationale": "Historical coverage is provisional.",
+                },
+                "eligibility_policy_id": "quality-policy-v1",
+                "model_spec_digest": "d" * 64,
+                "issuer_id": self.identity["issuer_id"],
+                "security_id": self.identity["security_id"],
+                "currency": "USD",
+                "model_id": prepared.model_id,
+                "model_version": prepared.model_version,
+                "profile_id": prepared.profile_id,
+                "profile_digest": prepared.profile_digest,
+                "preparation_profile_id": prepared.profile_id,
+                "preparation_profile_digest": prepared.profile_digest,
+                "snapshot_id": input_payload["snapshot_id"],
+                "snapshot_manifest_digest": "f" * 64,
+                "data_release_manifest_digest": input_payload[
+                    "data_release_manifest_digest"
+                ],
+                "valuation_timestamp": "2026-11-04T00:00:00Z",
+                "required_roles": ["cash_and_equivalents"],
+                "supporting_roles": [role],
+                "roles": [
+                    {
+                        "role": "cash_and_equivalents",
+                        "movement": "add",
+                        "status": "present",
+                        "value": "100",
+                        "assumption": {
+                            "assumption_path": "assumptions.capital_bridge.cash",
+                            "method": "derived",
+                            "transform_id": "cash-selection-v1",
+                            "expression": "cash_and_equivalents",
+                            "policy_version": "policy-v1",
+                            "as_of": "2026-11-04T00:00:00Z",
+                        },
+                    },
+                    {"role": role, "movement": "memo", "status": "missing"},
+                ],
+                "supporting_status": "missing",
+                "supporting_issue_codes": [issue],
+                "supporting_missing_evidence": [role],
+                "calculation_readiness": "provisional",
+                "calculation_limitations": ["HISTORY_THRESHOLD_UNVALIDATED", issue],
+                "evidence_digest": evidence_digest,
+                "input_digest": input_digest,
+            }
+            self.preparation_wire = wire
+            return FundamentalValuationPreparationResultV1.model_validate(wire)
+
+    runtime = _Runtime()
+    client = RestrictedPreparationClient()
+    token = set_request_principal(
+        InternalPrincipal(
+            subject_id="caller-1",
+            organization_id="org-1",
+            membership_id="membership-1",
+        )
+    )
+    try:
+        result = await run_service_valuation_flow(
+            runtime,
+            {
+                "valuation_request": {
+                    "assumptions": {},
+                    "uncertainty": {"mode": "none"},
+                },
+                "company_profile": CompanyProfile(ticker="AAPL", name="Apple Inc."),
+                "fundamental_analysis": {
+                    "model_type": "dcf_standard",
+                    "artifact": {"reference": {"artifact_id": "previous-success"}},
+                    "input_digest": "previous-input",
+                    "result_hash": "previous-result",
+                    "assumption_breakdown": {"source": "previous-execution"},
+                },
+            },
+            client=client,
+            clock=lambda: datetime(2026, 11, 4, tzinfo=UTC),
+            release_selector=_RELEASE_SELECTOR,
+        )
+    finally:
+        reset_request_principal(token)
+
+    assert "calculate" in {operation for operation, _ in client.calls}
+    [saved] = runtime.saved_calls
+    report = FinancialReportsArtifactData.model_validate_json(
+        json.dumps(saved["data"])
+    ).fundamental_service
+    assert report.projection_type == "valuation", report
+    assert report.quality_status == "provisional"
+    assert (
+        report.automatic_preparation.capital_bridge_evidence.valuation_eligibility
+        == "not_eligible"
+    )
+    assert report.automatic_preparation.missing_evidence == ()
+    assert (
+        issue
+        in report.automatic_preparation.capital_bridge_evidence.supporting_issue_codes
+    )
+    assert report.service_result.sensitivity[
+        "assumptions.capital_bridge.diluted_shares"
+    ] == ("100", "101")
+    assert (
+        report.automatic_preparation.share_claims_scenario_policy["interpretation"]
+        == "conditional_scenario_not_inventory_or_bound"
+    )
+    state = result.update["fundamental_analysis"]
+    assert state["artifact"]["reference"]["artifact_id"] == "service-valuation-artifact"
+    assert state["input_digest"] == "a" * 64
+    assert state["result_hash"] == "8" * 64
+    assert state["assumption_breakdown"] is not None
+    assert result.update["workflow_activity_updates"]["calculation"] == "done"
 
 
 @pytest.mark.asyncio

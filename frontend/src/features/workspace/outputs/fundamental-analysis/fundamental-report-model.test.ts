@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseFundamentalServiceArtifact } from '@/types/agents/fundamental-service-facts';
 import { buildFundamentalEvidenceInventory, fundamentalReportSourceKey, projectFundamentalReport } from './fundamental-report-model';
-import { baseDigest, baseHash, calculation, canonicalFact, capitalBridge, conditionalQuantileBasis, factsOnlyReport, preparation, preparationOutcome, reference, rootDigest, rootHash, snapshotDigest, sourceHash, timestamp, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
+import { baseDigest, baseHash, calculation, canonicalFact, capitalBridge, conditionalQuantileBasis, factsOnlyReport, identity, preparation, preparationOutcome, reference, rootDigest, rootHash, snapshotDigest, sourceHash, timestamp, uncertaintyReport, valuationReport } from './fundamental-report.test-fixtures';
 import type { components } from '@/types/generated/api-contract';
 
 function project(artifact: unknown) {
@@ -9,6 +9,48 @@ function project(artifact: unknown) {
 }
 
 describe('Fundamental report projection', () => {
+    it('projects conditional EV and withholds equity and per-share output', () => {
+        const evidence = {
+            source_refs: ['market-source'], source_ids: ['market-source'], source_uris: ['https://market.example/rate'],
+            source_versions: ['market-v1'], terms_references: ['terms-v1'], as_of: timestamp,
+            available_at: timestamp, captured_at: timestamp, expression: null, inputs: [], description: 'Dated approved policy input',
+        };
+        const fields = ['risk_free_rate', 'beta', 'equity_risk_premium', 'pre_tax_cost_of_debt', 'debt_weight', 'equity_weight', 'terminal_growth'];
+        const marketPolicy = Object.fromEntries([
+            ['policy_version', 'policy-v1'], ['capital_weight_basis', 'approved_policy'],
+            ...fields.map((field) => [field, '0.04']), ['evidence', Object.fromEntries(fields.map((field) => [field, evidence]))],
+            ['evidence_methods', Object.fromEntries(fields.map((field) => [field, 'approved_policy']))],
+        ]);
+        const report = project({
+            projection_type: 'conditional_enterprise_value', contract_version: 'fundamental.v1',
+            output_digest: sourceHash, snapshot_id: 'snapshot-1', snapshot_manifest_digest: snapshotDigest,
+            identity_binding_snapshot_id: 'snapshot-1', identity_binding_snapshot_manifest_digest: rootDigest,
+            data_release_manifest_digest: null, model_id: 'fcff_dcf', model_version: 'fcff_dcf-v2',
+            policy_id: 'policy-1', policy_version: 'policy-v1', mapping_version: 'mapping-v1',
+            identity, valuation_timestamp: timestamp, source_facts: [canonicalFact()],
+            quality_status: 'provisional', issue_codes: [],
+            service_result: { output_digest: sourceHash, report: {
+                protocol: 'conditional-enterprise-research-report-v1', scope: 'conditional_enterprise_value_only',
+                snapshot_manifest_digest: snapshotDigest, input_digest: rootDigest, model_spec_digest: sourceHash,
+                identity, valuation_timestamp: timestamp, identity_binding_snapshot_id: 'snapshot-1', identity_binding_snapshot_manifest_digest: rootDigest, source_facts: [canonicalFact()],
+                supported_history_threshold: null, unestablished_claims: [
+                    'market_policy_authority', 'mapping_or_release_authentication', 'model_suitability',
+                    'capital_claim_completeness', 'complete_award_inventory', 'quote_entitlement',
+                    'common_equity_value', 'per_share_value', 'validated_history_threshold',
+                ],
+                operating_forecast: { snapshot_id: 'snapshot-1', data_release_manifest_digest: null, model_id: 'fcff_dcf', model_version: 'fcff_dcf-v2', policy_id: 'policy-1', policy_version: 'policy-v1', mapping_version: 'mapping-v1', selected_fact_ids: ['revenue-1'] },
+                results: [{ scenario: { scenario_id: 'baseline', market_policy: marketPolicy, rationale: 'Dated scenario assumptions retained for review.', evidence_digests: [sourceHash] }, status: 'provisional_conditional_enterprise_value', enterprise_value: '123.45', nodes: [{ node_id: 'enterprise_value', value: '123.45', formula: 'sum discounted cash flows', inputs: ['discounted_fcff_1'], unit: 'currency', trace: evidence }], issue_codes: [] }],
+            } },
+        });
+        if (report.kind !== 'conditional-enterprise-value') throw new Error('Expected conditional EV.');
+        expect(report.currency).toBe('USD');
+        expect(report.valuationTimestamp).toBe(timestamp);
+        expect(report.identityBindingSnapshotId).toBe('snapshot-1');
+        expect(report.scenarioValues[0]).toMatchObject({ scenarioId: 'baseline', enterpriseValue: { raw: '123.45' } });
+        expect(report.scenarioValues[0]?.nodes[0]?.sourceRefs).toContain('market-source');
+        expect(report.facts[0]?.id).toBe('revenue-1');
+        expect(report.limitations).toContain('per_share_value');
+    });
     it('projects each capital role to its retained source and shows complete totals only for an eligible bound result', () => {
         const report = project(valuationReport());
         if (report.kind !== 'valuation') throw new Error('Expected valuation.');
@@ -107,6 +149,82 @@ describe('Fundamental report projection', () => {
         expect(report.preparationSummary?.capitalBridge?.valuationEligibility).toBe('not_eligible');
         expect(report.base.quality).toBe('provisional');
         expect(report.base.perShare?.raw).toBe('25.1234567890123456789');
+    });
+    describe('provisional preparation with missing issuer-wide share claims', () => {
+        const role = 'issuer_wide_share_claims_inventory';
+        const issue = 'ISSUER_WIDE_SHARE_CLAIMS_COVERAGE_MISSING';
+        const history = ['HISTORY_THRESHOLD_UNVALIDATED', 'HISTORY_WINDOW_PARTIALLY_UNAVAILABLE'];
+        const missingClaims: components['schemas']['FundamentalCapitalBridgeRoleV1'] = {
+            role, movement: 'memo', status: 'missing', fact_candidates: [], issue_codes: [issue],
+        };
+        const bridge = capitalBridge({
+            valuation_eligibility: 'not_eligible',
+            calculation_readiness: 'provisional',
+            calculation_limitations: [...history, issue],
+            supporting_roles: [role],
+            roles: [...capitalBridge().roles, missingClaims],
+            supporting_status: 'missing',
+            supporting_issue_codes: ['AWARD_ROLE_NOT_APPLICABLE', issue],
+            supporting_missing_evidence: [role],
+        });
+        const automatic = (evidence = bridge) => preparation({
+            quality_status: 'provisional', issue_codes: history, capital_bridge_evidence: evidence,
+        });
+        const outcome = {
+            ...preparationOutcome('abstained'),
+            quality_status: 'abstain',
+            automatic_preparation: automatic(),
+            issue_codes: [...history, issue],
+            missing_evidence: [role],
+        };
+
+        it('reads back an abstention with its original prepared input and no execution result', () => {
+            const retained = parseFundamentalServiceArtifact(JSON.parse(JSON.stringify(outcome)));
+            expect(retained).toEqual(outcome);
+            const report = project(retained);
+            expect(report).toMatchObject({ kind: 'preparation-outcome', outcome: 'abstained', missingEvidence: [role] });
+            expect(report).not.toHaveProperty('base');
+            expect(() => project({ ...outcome, missing_evidence: [] })).toThrow(/valuation_status/);
+        });
+
+        it('withholds derived equity, diluted shares and per-share output in a retained valuation', () => {
+            const report = project(valuationReport({
+                automatic_preparation: automatic(),
+                service_result: calculation({ quality_status: 'provisional' }),
+            }));
+            if (report.kind !== 'valuation') throw new Error('Expected valuation.');
+            expect(report.preparationSummary?.capitalBridge).toMatchObject({
+                boundToCalculation: true, displayEquity: false, displayPerShare: false, displayAsComplete: false,
+            });
+            expect(report.base.equity).toBeNull();
+            expect(report.base.perShare).toBeNull();
+            expect(report.base.nodes.find((node) => node.id === 'diluted_shares')?.value).toBeNull();
+        });
+
+        const otherRole = 'equity_award_inventory';
+        const extraGap = {
+            supporting_roles: [role, otherRole],
+            roles: [...bridge.roles, { ...missingClaims, role: otherRole }],
+        };
+        const invalidCases = [
+            ['missing limitation', { calculation_limitations: history }],
+            ['limitation without a missing role', {
+                supporting_roles: [], roles: capitalBridge().roles, supporting_status: 'complete',
+                supporting_issue_codes: [], supporting_missing_evidence: [],
+            }],
+            ['second declared gap', { ...extraGap, supporting_missing_evidence: [role, otherRole] }],
+            ['second unlisted gap', extraGap],
+            ['conflicting role', {
+                roles: [...capitalBridge().roles, { ...missingClaims, status: 'conflict' }],
+                supporting_status: 'conflict',
+            }],
+        ] satisfies [string, Partial<typeof bridge>][];
+
+        it.each(invalidCases)('rejects provisional evidence with %s', (_case, overrides) => {
+            expect(() => project({
+                ...outcome, automatic_preparation: automatic({ ...bridge, ...overrides }),
+            })).toThrow(/provisional calculation readiness/);
+        });
     });
     it('keeps long-tail role gaps in supporting evidence without expanding required bridge roles', () => {
         const supportingRole: components['schemas']['FundamentalCapitalBridgeRoleV1'] = {

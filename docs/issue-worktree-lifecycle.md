@@ -69,6 +69,17 @@ Record one short assessment per root cause in the existing issue or pull request
 
 Use existing evidence first and keep further investigation bounded. If reachability or impact is unresolved, record the next check, owner, and review trigger rather than treating the finding as either proven harm or harmless. Findings outside the supported scope without a demonstrated required-contract violation may move to a linked follow-up without becoming a new global delivery prerequisite. Continue independent product slices; splitting an issue does not resolve an actual blocker.
 
+When a product claim depends on external evidence, name the claim, its
+minimum source evidence, the consuming owner, and the acceptance artifact in
+the issue. Before expanding the search, trace one real retained input through
+the normal owner and classify the first failure as unavailable evidence,
+extraction, or unsupported admission. Record a bounded next check and the
+specific evidence or owner change that would justify restarting. If the same
+failure recurs, finish any independently supportable product result under its
+own evidence label and link the stronger claim to its own acceptance.
+Measure delivery by verified end-to-end results. Record candidate screens,
+replay checks and CI wait separately from acceptance.
+
 Preserve necessary correctness, security, provenance, resource bounds, and useful synthetic regression tests. Do not delete guards or tests just because they are lengthy, synthetic, or rarely exercised. Keep original failures and review verdicts when a later assessment changes priority. Never rewrite expectations, weaken a required contract, or hide a failure to pass a gate.
 
 Run focused checks during a change, then the applicable integration or full suite for delivery. Repeat checks when a new change, failure, or unresolved concern warrants them. Test counts and lines deleted are not measures of product completion.

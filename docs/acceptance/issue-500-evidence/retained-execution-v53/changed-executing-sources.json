@@ -1,0 +1,17 @@
+{
+  "equity_award_evidence.py": {
+    "after": "f44968be54a77b0481955093f6a6b13450b122f816f42662ac63c23c9c434cb6",
+    "before": "d6ccf1ef2786f0b333f53226693343e8a3e9d3e2f6ecfa22eb0281fb2fe6edc2",
+    "before_exists": true
+  },
+  "equity_coverage.py": {
+    "after": "cb2ec902ea3582954f14c832ad8745f615548cc59fdd7b71fc589aa4ebd5fed2",
+    "before": "866402eed715f2b5d472b054d08f518ab47ff062195186476f4be289a5c3fb4a",
+    "before_exists": true
+  },
+  "valuation_preparation.py": {
+    "after": "ca717a55319bebe237d4e1cfb68be63b831fff53e3b2d5404ed203396495fc55",
+    "before": null,
+    "before_exists": false
+  }
+}

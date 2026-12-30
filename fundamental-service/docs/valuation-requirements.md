@@ -10,7 +10,11 @@ income tax expense, operating D&A and cash capex. The composer uses these to
 derive growth, operating margin, tax, NOPAT and reinvestment. Opening/closing
 working-capital evidence remains required under either the exact six-account
 policy or the explicitly selected composite policy. Missing any dependency
-retains its reason and abstains. History thresholds remain unvalidated and null.
+retains its reason and blocks the source-supported preparation. This evidence
+state does not by itself decide whether a #500 numeric scenario can run. See the
+[#500 output contract](https://github.com/sosodennis/value-investment-agent/issues/500)
+for the assumption and evidence-label requirements. History thresholds remain
+unvalidated and null.
 
 Annual COGS, net income, operating/finance lease expense, stock compensation and
 basic/diluted weighted-average shares remain supporting diagnostics. Existing

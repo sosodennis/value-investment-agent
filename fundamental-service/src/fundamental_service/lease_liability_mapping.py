@@ -9,14 +9,17 @@ import re
 from typing import TYPE_CHECKING, Literal
 
 from .accounting_roles import (
+    AbsencePassageV1,
     AccountingComponentV1,
     AccountingPeriodRuleV1,
     AccountingPeriodV1,
     AccountingRoleError,
     AccountingRoleRules,
     AccountingRoleRuleSetV1,
+    DisclosedInstantDateV1,
     IssuerAccountingRoleRuleSetV1,
     evaluate_period_rule,
+    visible_accounting_text,
 )
 from .arelle_parser import (
     ArelleParseReportV1,
@@ -47,6 +50,140 @@ _CONCEPTS = {
     "long_term_operating_lease_liabilities": "us-gaap:OperatingLeaseLiability",
 }
 _POLICY = "standard-current-location-lease-liabilities-v1"
+FINANCE_LEASE_ABSENCE = "registered:OriginalFinanceLeaseAbsence"
+
+
+@dataclass(frozen=True)
+class OriginalFinanceLeaseAbsencePeriod:
+    period_end: date
+    exact_quotes: tuple[str, ...]
+    date_quote: str | None = None
+
+
+@dataclass(frozen=True)
+class OriginalFinanceLeaseAbsence:
+    raw_content_hash: str
+    parser_input_hash: str
+    fact_digest: str
+    lease_note_digest: str
+    report_period_end: date
+    exact_quotes: tuple[str, ...]
+    date_quote: str | None = None
+    comparative_periods: tuple[OriginalFinanceLeaseAbsencePeriod, ...] = ()
+
+
+_FINANCE_LEASE_ABSENCE_ORIGINALS = {
+    ("0000019871", "0000950170-25-046656"): OriginalFinanceLeaseAbsence(
+        raw_content_hash=(
+            "9406072df51455a7a766aed29cb4816d39579e14cac9ece4be4d962844689503"
+        ),
+        parser_input_hash=(
+            "02aaf445d36f5206361fa06d05fb4beb2902feb5f96653a95bbf01ecb1730226"
+        ),
+        fact_digest=(
+            "abb521df04690b9a3866f39e9553c3fc211ac0cced1e80ca4eaf97d233f8b405"
+        ),
+        lease_note_digest=(
+            "791f20850b8de655f23d24bebbddfef9c6b74beda7c0b89b57b49c564e8cc729"
+        ),
+        report_period_end=date(2024, 12, 31),
+        exact_quotes=(
+            "The Company adopted the practical expedient for short-term leases under ASC 842",
+            "The Company classified the agreement as an operating lease under ASC 842 Leases.",
+        ),
+        comparative_periods=(
+            OriginalFinanceLeaseAbsencePeriod(
+                period_end=date(2023, 12, 31),
+                exact_quotes=(
+                    "For the period from July 1, 2023 through December 31, 2023 the lease was extended on a month to month basis",
+                    "The Company adopted the practical expedient for short-term leases under ASC 842",
+                ),
+                date_quote=(
+                    "For the period from July 1, 2023 through December 31, 2023 "
+                    "the lease was extended on a month to month basis"
+                ),
+            ),
+        ),
+    ),
+    ("0000019871", "0000019871-26-000004"): OriginalFinanceLeaseAbsence(
+        raw_content_hash=(
+            "570b8ec9dc6def07f675b0c2e1d723e85ac82a214289f020bc0853d3c01906a1"
+        ),
+        parser_input_hash=(
+            "59b6fcd05984a333f10b208a0e2d04277eb64720b20517ad22f065d500f01b8d"
+        ),
+        fact_digest=(
+            "650d99b99429f2960bc955310c533228e71e90f4afc190f8ab6aafe08a9a43a1"
+        ),
+        lease_note_digest=(
+            "c73dbdb0986707ff726dc29ad89ef38c65c6bc237fe3434899982ac2b03f9801"
+        ),
+        report_period_end=date(2025, 12, 31),
+        exact_quotes=(
+            "The Company classified the agreement as an operating lease under ASC 842.",
+            "This exemption applied to the month-to-month lease agreement for the Company’s former headquarters located in Naperville, Illinois.",
+        ),
+    ),
+    ("0000019871", "0000019871-26-000025"): OriginalFinanceLeaseAbsence(
+        raw_content_hash=(
+            "fab6e80c44be483b8b2d11b39269726de19854872fd09a056506447a36c979ce"
+        ),
+        parser_input_hash=(
+            "f097c00723f491bf31a8c984920bfcb51572a94dc32e9c7c0e728cc05569c74e"
+        ),
+        fact_digest=(
+            "ac539d9820b0192e7b97c8ce5eaa073b0f6f10654af6ed382fda3ec6c0e5565b"
+        ),
+        lease_note_digest=(
+            "c99f2af18eff79a546bb8a9f489a4b39320f7bf16fd320a92a58df30f48501cb"
+        ),
+        report_period_end=date(2026, 9, 30),
+        exact_quotes=(
+            "The Company classified the agreement as an operating lease under ASC 842 Leases.",
+            "As of September 30, 2026, the expected annual minimum lease payments of the Company’s operating lease liability were as follows:",
+        ),
+        date_quote=(
+            "As of September 30, 2026, the expected annual minimum lease payments of the Company’s operating lease liability were as follows:"
+        ),
+    ),
+}
+
+
+def _period_date_witness(
+    period_end: date, exact_quote: str
+) -> DisclosedInstantDateV1 | None:
+    months = (
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    )
+    month_day_token = f"{months[period_end.month - 1]} {period_end.day}"
+    month_day_start = exact_quote.find(month_day_token)
+    if month_day_start < 0:
+        return None
+    year_token = str(period_end.year)
+    year_start = exact_quote.find(year_token, month_day_start + len(month_day_token))
+    if year_start < 0:
+        return None
+    try:
+        return DisclosedInstantDateV1(
+            period_end=period_end,
+            month_day_start=month_day_start,
+            month_day_token=month_day_token,
+            year_start=year_start,
+            year_token=year_token,
+        )
+    except ValueError:
+        return None
 
 
 def lease_liability_concept(
@@ -76,6 +213,159 @@ class LeaseLiabilitySelection:
     rules: AccountingRoleRules | None = None
     selected: tuple[ParsedXbrlFactV1, ...] = ()
     reason_codes: tuple[str, ...] = ()
+
+
+def registered_finance_lease_absence_concept(
+    original: OriginalIssuerEvidenceV1, normalized_field: str
+) -> str | None:
+    if (
+        select_registered_finance_lease_absence(original, normalized_field).rules
+        is None
+    ):
+        return None
+    return FINANCE_LEASE_ABSENCE
+
+
+def select_registered_finance_lease_absence(
+    original: OriginalIssuerEvidenceV1, normalized_field: str
+) -> LeaseLiabilitySelection:
+    if original.report_period_end is None:
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_PERIOD_MISSING",)
+        )
+    return select_registered_finance_lease_absence_from_report(
+        cik=original.source.cik,
+        accession_number=original.source.accession_number,
+        raw_content_hash=original.source.content_hash,
+        parser_input_hash=original.source.parser_input_hash,
+        report_period_end=original.report_period_end,
+        report=original.report,
+        normalized_field=normalized_field,
+    )
+
+
+def select_registered_finance_lease_absence_from_report(
+    *,
+    cik: str,
+    accession_number: str,
+    raw_content_hash: str,
+    parser_input_hash: str,
+    report_period_end: date,
+    report: ArelleParseReportV1,
+    normalized_field: str,
+) -> LeaseLiabilitySelection:
+    if normalized_field not in {
+        "current_finance_lease_liabilities",
+        "long_term_finance_lease_liabilities",
+    }:
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_ROLE_UNSUPPORTED",)
+        )
+    entry = _FINANCE_LEASE_ABSENCE_ORIGINALS.get((cik, accession_number))
+    if (
+        entry is None
+        or raw_content_hash != entry.raw_content_hash
+        or parser_input_hash != entry.parser_input_hash
+    ):
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_SCOPE_UNREVIEWED",)
+        )
+    if (
+        fact_semantic_digest(report) != entry.fact_digest
+        or report_period_end != entry.report_period_end
+    ):
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_SOURCE_MISMATCH",)
+        )
+    finance_lease_concepts = {
+        "us-gaap:FinanceLeaseLiability",
+        "us-gaap:FinanceLeaseLiabilityCurrent",
+        "us-gaap:FinanceLeaseLiabilityNoncurrent",
+    }
+    if any(fact.concept in finance_lease_concepts for fact in report.facts):
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_OBSERVATION_PRESENT",)
+        )
+    lease_notes = tuple(
+        fact
+        for fact in report.facts
+        if fact.concept == "us-gaap:LesseeOperatingLeasesTextBlock"
+        and not fact.is_numeric
+    )
+    if (
+        len(lease_notes) != 1
+        or sha256_digest(lease_notes[0]) != entry.lease_note_digest
+    ):
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_WITNESS_MISMATCH",)
+        )
+    note = lease_notes[0]
+    visible_note = visible_accounting_text(note.value)
+    periods = (
+        OriginalFinanceLeaseAbsencePeriod(
+            period_end=entry.report_period_end,
+            exact_quotes=entry.exact_quotes,
+            date_quote=entry.date_quote,
+        ),
+        *entry.comparative_periods,
+    )
+    if len({item.period_end for item in periods}) != len(periods) or any(
+        item.period_end > entry.report_period_end
+        or not item.exact_quotes
+        or any(quote not in visible_note for quote in item.exact_quotes)
+        or (
+            item.period_end < entry.report_period_end
+            and (
+                item.date_quote is None
+                or item.date_quote not in item.exact_quotes
+                or _period_date_witness(item.period_end, item.date_quote) is None
+            )
+        )
+        or (
+            item.period_end == entry.report_period_end
+            and item.date_quote is not None
+            and (
+                item.date_quote not in item.exact_quotes
+                or _period_date_witness(item.period_end, item.date_quote) is None
+            )
+        )
+        for item in periods
+    ):
+        return LeaseLiabilitySelection(
+            reason_codes=("MAPPING_FINANCE_LEASE_ABSENCE_WITNESS_MISMATCH",)
+        )
+    rules: AccountingRoleRules = IssuerAccountingRoleRuleSetV1(
+        policy_version="registered-cvr-finance-lease-absence-v1",
+        normalized_field=normalized_field,
+        issuer_id=cik,
+        accession_number=accession_number,
+        raw_content_hash=raw_content_hash,
+        parser_input_hash=parser_input_hash,
+        parser_fact_digest=entry.fact_digest,
+        unit="iso4217:USD",
+        currency="USD",
+        periods=tuple(
+            AccountingPeriodRuleV1(
+                period=AccountingPeriodV1(period_end=item.period_end, instant=True),
+                disposition="confirmed_absent",
+                absence_passages=tuple(
+                    AbsencePassageV1(
+                        parsed_fact_digest=sha256_digest(note),
+                        exact_quote=quote,
+                        period_witness=(
+                            _period_date_witness(item.period_end, quote)
+                            if quote == item.date_quote
+                            else None
+                        ),
+                    )
+                    for quote in item.exact_quotes
+                ),
+                rationale="registered-cvr-finance-lease-absence-v1",
+            )
+            for item in sorted(periods, key=lambda value: value.period_end)
+        ),
+    )
+    return LeaseLiabilitySelection(rules=rules, selected=(note,))
 
 
 def _eligible(

@@ -10,9 +10,12 @@ import pytest
 
 from fundamental_service.serialization import sha256_digest
 
-
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-V50_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v50"
+V53_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v53"
+V54_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v54"
+V55_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v55"
+V56_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v56"
+V64_ROOT = REPOSITORY_ROOT / "docs/acceptance/issue-500-evidence/retained-execution-v64"
 PACKAGE_ROOT = REPOSITORY_ROOT / "fundamental-service/src/fundamental_service"
 
 
@@ -20,11 +23,15 @@ def _write_json(path: Path, value: dict[str, object]) -> None:
     path.write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
 
 
-def _verification_sandbox(tmp_path: Path) -> tuple[Path, Path, Path]:
+def _verification_sandbox(
+    tmp_path: Path, *, version: int = 53
+) -> tuple[Path, Path, Path]:
     sandbox = tmp_path / "repository"
-    bundle = sandbox / "docs/acceptance/issue-500-evidence/retained-execution-v50"
+    bundle = (
+        sandbox / f"docs/acceptance/issue-500-evidence/retained-execution-v{version}"
+    )
     shutil.copytree(
-        V50_ROOT,
+        {53: V53_ROOT, 54: V54_ROOT, 55: V55_ROOT, 56: V56_ROOT, 64: V64_ROOT}[version],
         bundle,
         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
     )
@@ -33,6 +40,34 @@ def _verification_sandbox(tmp_path: Path) -> tuple[Path, Path, Path]:
     shutil.copytree(
         PACKAGE_ROOT, package, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
     )
+    installation_identity = json.loads(
+        (bundle / "official/code-identity.json").read_bytes()
+    )
+    installation_revision = installation_identity["repository_revision"]
+    tracked_package_paths = subprocess.check_output(
+        [
+            "git",
+            "ls-tree",
+            "-r",
+            "--name-only",
+            installation_revision,
+            "fundamental-service/src/fundamental_service",
+        ],
+        cwd=REPOSITORY_ROOT,
+        text=True,
+    ).splitlines()
+    for tracked_path in tracked_package_paths:
+        relative_path = Path(tracked_path).relative_to(
+            "fundamental-service/src/fundamental_service"
+        )
+        destination = package / relative_path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(
+            subprocess.check_output(
+                ["git", "show", f"{installation_revision}:{tracked_path}"],
+                cwd=REPOSITORY_ROOT,
+            )
+        )
     shutil.copy2(
         REPOSITORY_ROOT / "fundamental-service/uv.lock",
         sandbox / "fundamental-service/uv.lock",
@@ -52,21 +87,68 @@ def _verification_sandbox(tmp_path: Path) -> tuple[Path, Path, Path]:
     resource["qualification_input_digest"] = sha256_digest(qualification_input)
     _write_json(resource_path, resource)
     _write_json(
-        package / "resources/retained-annual-mapping-31b-execution-500-v50.json",
+        package
+        / f"resources/retained-annual-mapping-31b-execution-500-v{version}.json",
         resource,
     )
-    _update_sandbox_loader_pin(bundle, package)
+    _update_sandbox_loader_pin(bundle, package, version=version)
+    if version >= 55:
+        _commit_sandbox_installation(sandbox, bundle, package, version=version)
     return sandbox, bundle, locator
 
 
-def _update_sandbox_loader_pin(bundle: Path, package: Path) -> None:
+def _commit_sandbox_installation(
+    sandbox: Path, bundle: Path, package: Path, *, version: int
+) -> None:
+    subprocess.run(["git", "init", "-q"], cwd=sandbox, check=True)
+    subprocess.run(
+        [
+            "git",
+            "add",
+            "--",
+            str(package / "retained_annual_mapping.py"),
+            str(
+                package
+                / f"resources/retained-annual-mapping-31b-execution-500-v{version}.json"
+            ),
+        ],
+        cwd=sandbox,
+        check=True,
+    )
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=Qualification Test",
+            "-c",
+            "user.email=qualification-test@example.invalid",
+            "-c",
+            "core.hooksPath=/dev/null",
+            "commit",
+            "-q",
+            "--no-gpg-sign",
+            "-m",
+            "Install test qualification",
+        ],
+        cwd=sandbox,
+        check=True,
+    )
+    identity_path = bundle / "official/code-identity.json"
+    identity = json.loads(identity_path.read_bytes())
+    identity["repository_revision"] = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=sandbox, text=True
+    ).strip()
+    _write_json(identity_path, identity)
+
+
+def _update_sandbox_loader_pin(bundle: Path, package: Path, *, version: int) -> None:
     resource_path = (
-        package / "resources/retained-annual-mapping-31b-execution-500-v50.json"
+        package / f"resources/retained-annual-mapping-31b-execution-500-v{version}.json"
     )
     resource_sha256 = hashlib.sha256(resource_path.read_bytes()).hexdigest()
     loader_path = package / "retained_annual_mapping.py"
     loader = loader_path.read_text()
-    pin_start = loader.index("_BRIDGE_DIRECT_AWARD_V50_QUALIFICATION_SHA256")
+    pin_start = loader.index(f"_BRIDGE_DIRECT_AWARD_V{version}_QUALIFICATION_SHA256")
     pin_value_start = loader.index('"', pin_start) + 1
     pin_value_end = loader.index('"', pin_value_start)
     loader_path.write_text(
@@ -90,7 +172,8 @@ def _run_verifier(
         [str(package_source), environment.get("PYTHONPATH", "")]
     )
     environment["ISSUE500_REPLAY_INPUT_LOCATOR"] = str(locator)
-    verifier = bundle / "tools/verify-v50.py"
+    version = int(bundle.name.rsplit("v", 1)[-1])
+    verifier = bundle / "tools" / f"verify-v{version}.py"
     runner = "\n".join(
         (
             "import runpy, sys",
@@ -122,13 +205,92 @@ def _tamper_receipt(path: Path) -> None:
     path.write_bytes(path.read_bytes() + b"\n")
 
 
-def test_v50_verifier_accepts_a_complete_retained_receipt_chain(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path)
+def test_active_retained_verifier_rejects_candidate_revision_as_installation(tmp_path):
+    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=64)
+    identity_path = bundle / "official/code-identity.json"
+    identity = json.loads(identity_path.read_bytes())
+    candidate_identity = json.loads((bundle / "code-identity.json").read_bytes())
+    identity["repository_revision"] = candidate_identity["repository_revision"]
+    _write_json(identity_path, identity)
+
+    result = _run_verifier(sandbox, bundle, locator)
+
+    assert result.returncode != 0
+    assert "Installed replay must identify the installation commit" in result.stderr
+
+
+def test_active_retained_verifier_rejects_uncommitted_loader_bytes(tmp_path):
+    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=64)
+    loader = (
+        sandbox
+        / "fundamental-service/src/fundamental_service/retained_annual_mapping.py"
+    )
+    loader.write_bytes(loader.read_bytes() + b"\n# Edited after installation.\n")
+    identity_path = bundle / "official/code-identity.json"
+    identity = json.loads(identity_path.read_bytes())
+    identity["retained_annual_mapping_loader_sha256"] = hashlib.sha256(
+        loader.read_bytes()
+    ).hexdigest()
+    _write_json(identity_path, identity)
+
+    result = _run_verifier(sandbox, bundle, locator)
+
+    assert result.returncode != 0
+    assert "Installed replay commit does not contain the verified" in result.stderr
+
+
+def test_active_retained_verifier_accepts_a_complete_receipt_chain(tmp_path):
+    version = 64
+    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=version)
 
     result = _run_verifier(sandbox, bundle, locator)
 
     assert result.returncode == 0, result.stderr
     assert "PASS_CANDIDATE_AND_INSTALLED_LOADER" in result.stdout
+
+
+@pytest.mark.parametrize("version", [64])
+def test_retained_verifier_rejects_resource_source_map_outside_frozen_closure(
+    tmp_path, version
+):
+    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=version)
+    resource_path = bundle / "candidate-resource.json"
+    resource = json.loads(resource_path.read_bytes())
+    resource["executing_sources"]["q3_asset_perimeter_mapping.py"] = "0" * 64
+    _write_json(resource_path, resource)
+    package = sandbox / "fundamental-service/src/fundamental_service"
+    _write_json(
+        package
+        / f"resources/retained-annual-mapping-31b-execution-500-v{version}.json",
+        resource,
+    )
+    _update_sandbox_loader_pin(bundle, package, version=version)
+
+    result = _run_verifier(sandbox, bundle, locator)
+
+    assert result.returncode != 0
+    assert "resource source map differs from frozen closure" in result.stderr
+
+
+@pytest.mark.parametrize("version", [64])
+def test_retained_verifier_rejects_resource_outside_installed_loader_pin(
+    tmp_path, version
+):
+    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=version)
+    resource_path = bundle / "candidate-resource.json"
+    resource = json.loads(resource_path.read_bytes())
+    resource["original_certificate_sha256"] = "0" * 64
+    _write_json(resource_path, resource)
+    package = sandbox / "fundamental-service/src/fundamental_service"
+    _write_json(
+        package
+        / f"resources/retained-annual-mapping-31b-execution-500-v{version}.json",
+        resource,
+    )
+
+    result = _run_verifier(sandbox, bundle, locator)
+
+    assert result.returncode != 0
 
 
 @pytest.mark.parametrize(
@@ -142,8 +304,11 @@ def test_v50_verifier_accepts_a_complete_retained_receipt_chain(tmp_path):
         "tools/replay-scripts/candidate-replay.py",
     ],
 )
-def test_v50_verifier_rejects_changed_repo_receipt_inputs(tmp_path, relative_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path)
+@pytest.mark.parametrize("version", [64])
+def test_retained_verifier_rejects_changed_repo_receipt_inputs(
+    tmp_path, relative_path, version
+):
+    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=version)
     _tamper_receipt(bundle / relative_path)
 
     result = _run_verifier(sandbox, bundle, locator)
@@ -151,8 +316,9 @@ def test_v50_verifier_rejects_changed_repo_receipt_inputs(tmp_path, relative_pat
     assert result.returncode != 0
 
 
-def test_v50_verifier_rejects_a_changed_uv_lock(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path)
+@pytest.mark.parametrize("version", [64])
+def test_retained_verifier_rejects_a_changed_uv_lock(tmp_path, version):
+    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=version)
     lock_path = sandbox / "fundamental-service/uv.lock"
     lock_path.write_bytes(lock_path.read_bytes() + b"\n")
 
@@ -161,45 +327,10 @@ def test_v50_verifier_rejects_a_changed_uv_lock(tmp_path):
     assert result.returncode != 0
 
 
-def test_v50_verifier_rejects_a_changed_private_locator(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path)
+@pytest.mark.parametrize("version", [64])
+def test_retained_verifier_rejects_a_changed_private_locator(tmp_path, version):
+    sandbox, bundle, locator = _verification_sandbox(tmp_path, version=version)
     locator.write_bytes(locator.read_bytes() + b"changed")
-
-    result = _run_verifier(sandbox, bundle, locator)
-
-    assert result.returncode != 0
-
-
-def test_v50_verifier_rejects_resource_source_map_outside_frozen_closure(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path)
-    resource_path = bundle / "candidate-resource.json"
-    resource = json.loads(resource_path.read_bytes())
-    resource["executing_sources"]["xbrl_document_bytes.py"] = "0" * 64
-    _write_json(resource_path, resource)
-    package = sandbox / "fundamental-service/src/fundamental_service"
-    _write_json(
-        package / "resources/retained-annual-mapping-31b-execution-500-v50.json",
-        resource,
-    )
-    _update_sandbox_loader_pin(bundle, package)
-
-    result = _run_verifier(sandbox, bundle, locator)
-
-    assert result.returncode != 0
-    assert "V50 resource source map differs from frozen closure" in result.stderr
-
-
-def test_v50_verifier_rejects_resource_outside_installed_loader_pin(tmp_path):
-    sandbox, bundle, locator = _verification_sandbox(tmp_path)
-    resource_path = bundle / "candidate-resource.json"
-    resource = json.loads(resource_path.read_bytes())
-    resource["original_certificate_sha256"] = "0" * 64
-    _write_json(resource_path, resource)
-    package = sandbox / "fundamental-service/src/fundamental_service"
-    _write_json(
-        package / "resources/retained-annual-mapping-31b-execution-500-v50.json",
-        resource,
-    )
 
     result = _run_verifier(sandbox, bundle, locator)
 

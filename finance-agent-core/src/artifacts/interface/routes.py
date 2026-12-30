@@ -93,10 +93,10 @@ async def get_artifact(
     if envelope is None:
         raise _not_found()
     validated = validate_artifact_api_response(
-        envelope.model_dump(mode="json"), context=f"artifact {artifact_id}"
+        envelope.model_dump_json(), context=f"artifact {artifact_id}"
     )
-    if envelope.kind == "financial_reports":
-        data = FinancialReportsArtifactData.model_validate(envelope.data)
+    data = getattr(validated, "data", None)
+    if isinstance(data, FinancialReportsArtifactData):
         if data.statement_read is not None and isinstance(
             data.statement_read.read, FiscalSavedReadV3
         ):

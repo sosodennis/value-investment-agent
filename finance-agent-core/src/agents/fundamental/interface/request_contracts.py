@@ -4,9 +4,17 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    JsonValue,
+    field_validator,
+    model_validator,
+)
 
 from src.agents.fundamental.interface.fundamental_service_contracts import (
     FundamentalForwardEvidenceReviewRefV1,
@@ -84,6 +92,68 @@ class FundamentalValuationIntentV1(_StrictRequestModel):
             raise ValueError("revision controls come from the retained source report")
         if self.revision is not None and self.include_companyfacts_candidates:
             raise ValueError("candidate diagnostics are unavailable for revisions")
+        return self
+
+
+_ScenarioDecimal = Annotated[Decimal, Field(strict=False, allow_inf_nan=False)]
+
+
+class FundamentalConditionalShareScenarioIntentV1(_StrictRequestModel):
+    """Normalize caller decimals before forwarding the Service request."""
+
+    enterprise_scenario_id: str
+    capital_fact_set_digest: str
+    measurement_date: str
+    net_equity_adjustment: _ScenarioDecimal
+    incremental_share_counts: tuple[_ScenarioDecimal, ...]
+    rationale: str
+
+    @field_validator("incremental_share_counts", mode="before")
+    @classmethod
+    def json_array_becomes_tuple(cls, value: object) -> object:
+        return tuple(value) if isinstance(value, list) else value
+
+
+class FundamentalEnterpriseResearchIntentV1(_StrictRequestModel):
+    """Explicit conditional research request bound to retained Service evidence."""
+
+    contract_version: Literal["fundamental.v1"] = "fundamental.v1"
+    snapshot_id: str = Field(min_length=1)
+    data_release_manifest_digest: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$"
+    )
+    issuer_operating_release_artifact_id: str | None = Field(default=None, min_length=1)
+    issuer_operating_source_snapshot_id: str | None = Field(default=None, min_length=1)
+    model_id: Literal["fcff_dcf", "transition_fcff_dcf"]
+    model_version: str = Field(min_length=1)
+    policy_id: str = Field(min_length=1)
+    policy_version: str = Field(min_length=1)
+    mapping_version: str = Field(min_length=1)
+    history_window_years: Literal[3, 4, 5] | None = None
+    capital_scenario: FundamentalConditionalShareScenarioIntentV1 | None = None
+    working_capital_inputs: tuple[dict[str, JsonValue], ...] = ()
+    scenarios: tuple[dict[str, JsonValue], ...] = Field(min_length=1, max_length=100)
+
+    @field_validator("working_capital_inputs", "scenarios", mode="before")
+    @classmethod
+    def json_arrays_become_tuples(cls, value: object) -> object:
+        return tuple(value) if isinstance(value, list) else value
+
+    @model_validator(mode="after")
+    def scenario_ids_are_unique(self) -> FundamentalEnterpriseResearchIntentV1:
+        has_artifact = self.issuer_operating_release_artifact_id is not None
+        has_source_snapshot = self.issuer_operating_source_snapshot_id is not None
+        if has_artifact != has_source_snapshot:
+            raise ValueError(
+                "issuer operating requests require artifact and source snapshot pins"
+            )
+        if has_artifact and self.data_release_manifest_digest is None:
+            raise ValueError("issuer operating requests require a manifest digest")
+        scenario_ids = tuple(scenario.get("scenario_id") for scenario in self.scenarios)
+        if any(not isinstance(value, str) or not value for value in scenario_ids):
+            raise ValueError("enterprise research scenarios require scenario_id")
+        if len(scenario_ids) != len(set(scenario_ids)):
+            raise ValueError("enterprise research scenario identities must be unique")
         return self
 
 
@@ -281,6 +351,7 @@ def apply_request_timing(
 
 
 __all__ = [
+    "FundamentalEnterpriseResearchIntentV1",
     "FundamentalValuationIntentV1",
     "FundamentalValuationRevisionV1",
     "FundamentalValuationRevisionSourceV1",

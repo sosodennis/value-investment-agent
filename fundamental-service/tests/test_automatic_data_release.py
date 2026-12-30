@@ -50,7 +50,7 @@ def _case(tmp_path):
     bundle, _, evidence, roots, _ = fixture(tmp_path)
     store = ArtifactStore(tmp_path / "release-evidence")
     for name, raw in evidence.values.items():
-        store.put_bytes_with_receipt(name, raw)
+        store.put_bytes_with_receipt(name, raw, media_type=evidence.media_types[name])
     policy = AutomaticDataReleasePolicyV1(
         profile_id=bundle.manifest.profile_id,
         scope="issuer-operating",

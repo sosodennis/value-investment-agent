@@ -185,6 +185,57 @@ _BRIDGE_DIRECT_AWARD_V49_QUALIFICATION_SHA256 = (
 _BRIDGE_DIRECT_AWARD_V50_QUALIFICATION_SHA256 = (
     "df319f66301bbeab70408ee6206cca48f579ce6f2299c6e20c3f74df805da7b1"
 )
+_BRIDGE_DIRECT_AWARD_V51_QUALIFICATION_SHA256 = (
+    "5443e778fc186479905d27a0300eeb815c9a301941d5b9bc05a37a88efef6b54"
+)
+_BRIDGE_DIRECT_AWARD_V52_QUALIFICATION_SHA256 = (
+    "1978d26ab7214dc4ae60deea800424c47d6e05759fd709ee762d91cd2b32a4a2"
+)
+_BRIDGE_DIRECT_AWARD_V53_QUALIFICATION_SHA256 = (
+    "99c07357334674f88edad40e3cbe3ab084d358c6ca40ac3b2a6e14be2202fc94"
+)
+_BRIDGE_DIRECT_AWARD_V54_QUALIFICATION_SHA256 = (
+    "4e3ed9f6103479862a7a52f7cb0d8b3b1863a34a9661d39a5fb60b9ff29d82b8"
+)
+_BRIDGE_DIRECT_AWARD_V55_QUALIFICATION_SHA256 = (
+    "c9921e6f368e5bb060a7ba75f6231442c0e30ba15129103b4e5936d88ecc06ea"
+)
+_BRIDGE_DIRECT_AWARD_V56_QUALIFICATION_SHA256 = (
+    "f0e8cd4815cf0d9c56cffd6c1b2594076296fe04d1c5550629f0fde0db5e4064"
+)
+_BRIDGE_DIRECT_AWARD_V58_QUALIFICATION_SHA256 = (
+    "a69e02ddb3c0b77fbe9af82c5e6629474e5034f1882c7e5d26a31026e21a668f"
+)
+_BRIDGE_DIRECT_AWARD_V59_QUALIFICATION_SHA256 = (
+    "573d5887e9f589ccc4a48d812b20b545c88ad51230574a894c4038f4ee4bc643"
+)
+_BRIDGE_DIRECT_AWARD_V60_QUALIFICATION_SHA256 = (
+    "c89d55a090785bca07fc26ddeaeeb0ff3d58817a589639414a8012ffc397afb3"
+)
+_BRIDGE_DIRECT_AWARD_V61_QUALIFICATION_SHA256 = (
+    "78a4fd43c850d7b62c318a3920a5a00d4f994a5edf0186b1aedccdf1e760f32a"
+)
+_BRIDGE_DIRECT_AWARD_V62_QUALIFICATION_SHA256 = (
+    "d5ad728ef9c1250de31239222d7011b0ae51a046a453ca475fd185b131aafe6d"
+)
+_BRIDGE_DIRECT_AWARD_V63_QUALIFICATION_SHA256 = (
+    "0c50a56a3880e1fadcd4b532661d75d7689f46c8a45ede8346df4caf3a60f944"
+)
+_BRIDGE_DIRECT_AWARD_V64_QUALIFICATION_SHA256 = (
+    "393519932268d82c5481e914c1daaba371a5f829d591ebace9c15f5df235c8b7"
+)
+_BRIDGE_DIRECT_AWARD_V66_QUALIFICATION_SHA256 = (
+    "1ad8f744d519e8d4a00af93ecfbabaa04c3f1176bda4957d3093677c6cce0c88"
+)
+_BRIDGE_DIRECT_AWARD_V67_QUALIFICATION_SHA256 = (
+    "34a632c43464b7fc2218718897c43da3548f4b29c61d3cb8fca890d554895422"
+)
+_BRIDGE_DIRECT_AWARD_V68_QUALIFICATION_SHA256 = (
+    "27a3f26c33e6c3902ebf9680d77785ff5fad528a2f84511666d8c5b0e8f3565c"
+)
+_BRIDGE_DIRECT_AWARD_V69_QUALIFICATION_SHA256 = (
+    "cd5f54f03bd3b149f75e5bca357890bb532f6ec644d9ff95e56557aaa389be0e"
+)
 _APPROVED = object()
 
 
@@ -267,6 +318,23 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue500-original31b-execution-v48",
         "issue500-original31b-execution-v49",
         "issue500-original31b-execution-v50",
+        "issue500-original31b-execution-v51",
+        "issue500-original31b-execution-v52",
+        "issue500-original31b-execution-v53",
+        "issue500-original31b-execution-v54",
+        "issue500-original31b-execution-v55",
+        "issue500-original31b-execution-v56",
+        "issue500-original31b-execution-v58",
+        "issue500-original31b-execution-v59",
+        "issue500-original31b-execution-v60",
+        "issue500-original31b-execution-v61",
+        "issue500-original31b-execution-v62",
+        "issue500-original31b-execution-v63",
+        "issue500-original31b-execution-v64",
+        "issue500-original31b-execution-v66",
+        "issue500-original31b-execution-v67",
+        "issue500-original31b-execution-v68",
+        "issue500-original31b-execution-v69",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -1241,10 +1309,312 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         or sha256_digest(v50.executing_sources) != v50.executing_closure_digest
     ):
         raise _unavailable()
+    v51_path = path.with_name("retained-annual-mapping-31b-execution-500-v51.json")
+    v51_raw = v51_path.read_bytes()
+    if (
+        hashlib.sha256(v51_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V51_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v51 = RetainedAnnualExecutionQualificationV1.model_validate_json(v51_raw)
+    if (
+        v51.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v51.qualification_id != "issue500-original31b-execution-v51"
+        or not set(v50.executing_sources) <= set(v51.executing_sources)
+        or sha256_digest(v51.executing_sources) != v51.executing_closure_digest
+    ):
+        raise _unavailable()
+    v52_path = path.with_name("retained-annual-mapping-31b-execution-500-v52.json")
+    v52_raw = v52_path.read_bytes()
+    if (
+        hashlib.sha256(v52_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V52_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v52 = RetainedAnnualExecutionQualificationV1.model_validate_json(v52_raw)
+    if (
+        v52.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v52.qualification_id != "issue500-original31b-execution-v52"
+        or not set(v51.executing_sources) <= set(v52.executing_sources)
+        or sha256_digest(v52.executing_sources) != v52.executing_closure_digest
+    ):
+        raise _unavailable()
+    v53_path = path.with_name("retained-annual-mapping-31b-execution-500-v53.json")
+    v53_raw = v53_path.read_bytes()
+    if (
+        hashlib.sha256(v53_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V53_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v53 = RetainedAnnualExecutionQualificationV1.model_validate_json(v53_raw)
+    if (
+        v53.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v53.qualification_id != "issue500-original31b-execution-v53"
+        or not set(v52.executing_sources) <= set(v53.executing_sources)
+        or sha256_digest(v53.executing_sources) != v53.executing_closure_digest
+    ):
+        raise _unavailable()
+    v54_path = path.with_name("retained-annual-mapping-31b-execution-500-v54.json")
+    v54_raw = v54_path.read_bytes()
+    if (
+        hashlib.sha256(v54_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V54_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v54 = RetainedAnnualExecutionQualificationV1.model_validate_json(v54_raw)
+    if (
+        v54.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v54.qualification_id != "issue500-original31b-execution-v54"
+        or not set(v53.executing_sources) <= set(v54.executing_sources)
+        or sha256_digest(v54.executing_sources) != v54.executing_closure_digest
+    ):
+        raise _unavailable()
+    v55_path = path.with_name("retained-annual-mapping-31b-execution-500-v55.json")
+    v55_raw = v55_path.read_bytes()
+    if (
+        hashlib.sha256(v55_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V55_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v55 = RetainedAnnualExecutionQualificationV1.model_validate_json(v55_raw)
+    if (
+        v55.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v55.qualification_id != "issue500-original31b-execution-v55"
+        or not set(v54.executing_sources) <= set(v55.executing_sources)
+        or sha256_digest(v55.executing_sources) != v55.executing_closure_digest
+    ):
+        raise _unavailable()
+    v56_path = path.with_name("retained-annual-mapping-31b-execution-500-v56.json")
+    v56_raw = v56_path.read_bytes()
+    if (
+        hashlib.sha256(v56_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V56_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v56 = RetainedAnnualExecutionQualificationV1.model_validate_json(v56_raw)
+    if (
+        v56.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v56.qualification_id != "issue500-original31b-execution-v56"
+        or not set(v55.executing_sources) <= set(v56.executing_sources)
+        or sha256_digest(v56.executing_sources) != v56.executing_closure_digest
+    ):
+        raise _unavailable()
+    v58_path = path.with_name("retained-annual-mapping-31b-execution-500-v58.json")
+    v58_raw = v58_path.read_bytes()
+    if (
+        hashlib.sha256(v58_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V58_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v58 = RetainedAnnualExecutionQualificationV1.model_validate_json(v58_raw)
+    if (
+        v58.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v58.qualification_id != "issue500-original31b-execution-v58"
+        or not set(v56.executing_sources) <= set(v58.executing_sources)
+        or sha256_digest(v58.executing_sources) != v58.executing_closure_digest
+    ):
+        raise _unavailable()
+    v59_path = path.with_name("retained-annual-mapping-31b-execution-500-v59.json")
+    v59_raw = v59_path.read_bytes()
+    if (
+        hashlib.sha256(v59_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V59_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v59 = RetainedAnnualExecutionQualificationV1.model_validate_json(v59_raw)
+    if (
+        v59.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v59.qualification_id != "issue500-original31b-execution-v59"
+        or v58.executing_sources != v59.executing_sources
+        or sha256_digest(v59.executing_sources) != v59.executing_closure_digest
+    ):
+        raise _unavailable()
+    v60_path = path.with_name("retained-annual-mapping-31b-execution-500-v60.json")
+    v60_raw = v60_path.read_bytes()
+    if (
+        hashlib.sha256(v60_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V60_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v60 = RetainedAnnualExecutionQualificationV1.model_validate_json(v60_raw)
+    if (
+        v60.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v60.qualification_id != "issue500-original31b-execution-v60"
+        or v59.executing_sources != v60.executing_sources
+        or sha256_digest(v60.executing_sources) != v60.executing_closure_digest
+    ):
+        raise _unavailable()
+    v61_path = path.with_name("retained-annual-mapping-31b-execution-500-v61.json")
+    v61_raw = v61_path.read_bytes()
+    if (
+        hashlib.sha256(v61_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V61_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v61 = RetainedAnnualExecutionQualificationV1.model_validate_json(v61_raw)
+    if (
+        v61.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v61.qualification_id != "issue500-original31b-execution-v61"
+        or set(v60.executing_sources) != set(v61.executing_sources)
+        or {
+            name
+            for name, digest in v60.executing_sources.items()
+            if v61.executing_sources[name] != digest
+        }
+        != {"valuation_preparation.py"}
+        or sha256_digest(v61.executing_sources) != v61.executing_closure_digest
+    ):
+        raise _unavailable()
+    v62_path = path.with_name("retained-annual-mapping-31b-execution-500-v62.json")
+    v62_raw = v62_path.read_bytes()
+    if (
+        hashlib.sha256(v62_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V62_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v62 = RetainedAnnualExecutionQualificationV1.model_validate_json(v62_raw)
+    if (
+        v62.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v62.qualification_id != "issue500-original31b-execution-v62"
+        or set(v61.executing_sources) != set(v62.executing_sources)
+        or {
+            name
+            for name, digest in v61.executing_sources.items()
+            if v62.executing_sources[name] != digest
+        }
+        != {"valuation_preparation.py"}
+        or sha256_digest(v62.executing_sources) != v62.executing_closure_digest
+    ):
+        raise _unavailable()
+    v63_path = path.with_name("retained-annual-mapping-31b-execution-500-v63.json")
+    v63_raw = v63_path.read_bytes()
+    if (
+        hashlib.sha256(v63_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V63_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v63 = RetainedAnnualExecutionQualificationV1.model_validate_json(v63_raw)
+    if (
+        v63.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v63.qualification_id != "issue500-original31b-execution-v63"
+        or set(v62.executing_sources) != set(v63.executing_sources)
+        or {
+            name
+            for name, digest in v62.executing_sources.items()
+            if v63.executing_sources[name] != digest
+        }
+        != {"equity_coverage.py"}
+        or sha256_digest(v63.executing_sources) != v63.executing_closure_digest
+    ):
+        raise _unavailable()
+    v64_path = path.with_name("retained-annual-mapping-31b-execution-500-v64.json")
+    v64_raw = v64_path.read_bytes()
+    if (
+        hashlib.sha256(v64_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V64_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v64 = RetainedAnnualExecutionQualificationV1.model_validate_json(v64_raw)
+    if (
+        v64.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v64.qualification_id != "issue500-original31b-execution-v64"
+        or set(v63.executing_sources) != set(v64.executing_sources)
+        or {
+            name
+            for name, digest in v63.executing_sources.items()
+            if v64.executing_sources[name] != digest
+        }
+        != {"equity_coverage.py"}
+        or sha256_digest(v64.executing_sources) != v64.executing_closure_digest
+    ):
+        raise _unavailable()
+    v66_path = path.with_name("retained-annual-mapping-31b-execution-500-v66.json")
+    v66_raw = v66_path.read_bytes()
+    if (
+        hashlib.sha256(v66_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V66_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v66 = RetainedAnnualExecutionQualificationV1.model_validate_json(v66_raw)
+    if (
+        v66.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v66.qualification_id != "issue500-original31b-execution-v66"
+        or set(v64.executing_sources) != set(v66.executing_sources)
+        or {
+            name
+            for name, digest in v64.executing_sources.items()
+            if v66.executing_sources[name] != digest
+        }
+        != {"equity_coverage.py"}
+        or sha256_digest(v66.executing_sources) != v66.executing_closure_digest
+    ):
+        raise _unavailable()
+    v67_path = path.with_name("retained-annual-mapping-31b-execution-500-v67.json")
+    v67_raw = v67_path.read_bytes()
+    if (
+        hashlib.sha256(v67_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V67_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v67 = RetainedAnnualExecutionQualificationV1.model_validate_json(v67_raw)
+    if (
+        v67.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v67.qualification_id != "issue500-original31b-execution-v67"
+        or set(v66.executing_sources) != set(v67.executing_sources)
+        or {
+            name
+            for name, digest in v66.executing_sources.items()
+            if v67.executing_sources[name] != digest
+        }
+        or sha256_digest(v67.executing_sources) != v67.executing_closure_digest
+    ):
+        raise _unavailable()
+    v68_path = path.with_name("retained-annual-mapping-31b-execution-500-v68.json")
+    v68_raw = v68_path.read_bytes()
+    if (
+        hashlib.sha256(v68_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V68_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v68 = RetainedAnnualExecutionQualificationV1.model_validate_json(v68_raw)
+    if (
+        v68.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v68.qualification_id != "issue500-original31b-execution-v68"
+        or set(v67.executing_sources) != set(v68.executing_sources)
+        or {
+            name
+            for name, digest in v67.executing_sources.items()
+            if v68.executing_sources[name] != digest
+        }
+        != {"equity_coverage.py"}
+        or sha256_digest(v68.executing_sources) != v68.executing_closure_digest
+    ):
+        raise _unavailable()
+    v69_path = path.with_name("retained-annual-mapping-31b-execution-500-v69.json")
+    v69_raw = v69_path.read_bytes()
+    if (
+        hashlib.sha256(v69_raw).hexdigest()
+        != _BRIDGE_DIRECT_AWARD_V69_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v69 = RetainedAnnualExecutionQualificationV1.model_validate_json(v69_raw)
+    if (
+        v69.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v69.qualification_id != "issue500-original31b-execution-v69"
+        or set(v68.executing_sources) != set(v69.executing_sources)
+        or {
+            name
+            for name, digest in v68.executing_sources.items()
+            if v69.executing_sources[name] != digest
+        }
+        != {"equity_coverage.py"}
+        or sha256_digest(v69.executing_sources) != v69.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=v50.executing_sources,
+        executing_sources=v69.executing_sources,
     )
     policy._require_current()
     return policy

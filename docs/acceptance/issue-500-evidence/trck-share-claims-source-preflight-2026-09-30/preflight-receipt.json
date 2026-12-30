@@ -1,0 +1,48 @@
+{
+  "candidate": "Track Group, Inc.",
+  "candidate_disposition": "NO_GO",
+  "cik": "0001045942",
+  "conflict": {
+    "financial_note_table_count": "1079108",
+    "instrument": "Chatham prefunded warrant",
+    "narrative_count": "1200389",
+    "period": "2026-09-30",
+    "unit": "shares issuable"
+  },
+  "first_failing_claims_category": "warrants",
+  "measurement_date": "2026-09-30",
+  "new_issue500_acceptance_items": 0,
+  "positive_candidate_tuple_frozen": false,
+  "protocol": "issue500-track-group-share-claims-preflight-v1",
+  "public_share_claims_owner_invoked": false,
+  "source_hashes_verified": {
+    "CIK0001045942.json.gz": "fa3ba47ebe348752f8cca5b31ec905a0e3dab0b2e8bbee0395e8b1520d224b50",
+    "index.json.gz": "68c6e9058623f3b0d027397d23cded7a20e9814afd4b7a5eb6794ad24aa3d497",
+    "trkg20260930_10k.htm.gz": "9b958377aae273b9114044395e7c5b2bf488690928570433dea144c0bdc3b53d"
+  },
+  "source_observations": {
+    "chatham_prefunded_warrant": {
+      "reported_counts": [
+        "1079108",
+        "1200389"
+      ],
+      "unit": "shares issuable"
+    },
+    "common_shares_outstanding": {
+      "unit": "shares",
+      "value": "46065185"
+    },
+    "options_outstanding": {
+      "unit": "options",
+      "value": "0"
+    },
+    "pipe_warrants": {
+      "unit": "shares issuable",
+      "value": "750000"
+    },
+    "preferred_shares_outstanding": {
+      "unit": "shares",
+      "value": "0"
+    }
+  }
+}

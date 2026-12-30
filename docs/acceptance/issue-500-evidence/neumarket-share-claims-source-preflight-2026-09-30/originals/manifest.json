@@ -1,0 +1,42 @@
+{
+  "protocol": "newmarket-share-claims-source-preflight-v1",
+  "issuer_id": "0001282637",
+  "security_id": "NEU",
+  "measurement_date": "2026-09-30",
+  "captured_at": "2026-12-29T20:29:56.209124+00:00",
+  "sources": [
+    {
+      "name": "filing",
+      "url": "https://www.sec.gov/Archives/edgar/data/1282637/000128263726000020/neu-20260930.htm",
+      "raw_bytes": 921597,
+      "raw_sha256": "71e7a73ab20d0bd433e4f2bb82225612cb4d2ef2b1384092739f8f500507f408",
+      "retained_file": "originals/neu-20260930.htm.gz",
+      "compressed_sha256": "3d1ba70e681c147d9fe454b836457f977f9fc59307b250b846be1d1784de1292",
+      "http_status": 200,
+      "last_modified": "Thu, 29 Oct 2026 12:49:00 GMT",
+      "content_type": "text/html"
+    },
+    {
+      "name": "index",
+      "url": "https://www.sec.gov/Archives/edgar/data/1282637/000128263726000020/0001282637-26-000020-index.htm",
+      "raw_bytes": 12022,
+      "raw_sha256": "afe8ddea49c9c9e3010710b81c014f58632ebab7d51211b1bfbbe4498cfeac93",
+      "retained_file": "originals/accession-index.htm.gz",
+      "compressed_sha256": "9034bcac2240ca7fc9e664b991bfb9df9cdcab96b2e6f40559feb86636325006",
+      "http_status": 200,
+      "last_modified": "Thu, 29 Oct 2026 12:48:41 GMT",
+      "content_type": "text/html"
+    },
+    {
+      "name": "submissions",
+      "url": "https://data.sec.gov/submissions/CIK0001282637.json",
+      "raw_bytes": 166644,
+      "raw_sha256": "f4c940c83f69d6c2c792defce9e6508da2610f2986098fb7cf462aea776ff6c5",
+      "retained_file": "originals/submissions.json.gz",
+      "compressed_sha256": "1953dd9cb957377a60bdd99c9a3b53abe972f6cce717818027a8dbb22951701d",
+      "http_status": 200,
+      "last_modified": null,
+      "content_type": "application/json"
+    }
+  ]
+}

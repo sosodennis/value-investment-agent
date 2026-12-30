@@ -1,0 +1,24 @@
+{
+  "protocol": "issue500-retained-annual-v67-cleanup-v1",
+  "candidate_worktree": {
+    "path": "/private/tmp/issue500-v67-candidate",
+    "revision": "5c4c44b675b8ef3e6d23f9fe98ddaae7049a5fe8",
+    "removed_after_evidence_copy": true
+  },
+  "installed_worktree": {
+    "path": "/private/tmp/issue500-v67-installed",
+    "revision": "77841dca2e937f9e4d7230e8ee4a7c6b9126f1a1",
+    "removed_after_evidence_copy": true
+  },
+  "retained_in_repository": [
+    "candidate and official replay outputs",
+    "candidate and official code identities",
+    "qualification inputs and outputs",
+    "source freeze and execution closure",
+    "verification summary",
+    "pre-ruff candidate attempt",
+    "command failure receipt"
+  ],
+  "external_replay_input_locator": "left in place and not copied",
+  "status": "PASS"
+}

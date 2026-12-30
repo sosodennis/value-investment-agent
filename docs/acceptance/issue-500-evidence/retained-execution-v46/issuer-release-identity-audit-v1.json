@@ -1,0 +1,41 @@
+{
+  "existing_guards": [
+    "issuer_identity.resolve_issuer_identity validates ticker directory, submissions and companyfacts CIK/name/ticker/US/USD agreement",
+    "research_enterprise_value checks selected snapshot security_id against request ticker",
+    "research_enterprise_value checks release issuer_id, valuation_timestamp, reporting_basis and currency",
+    "issuer release service verifies exact signed manifest, source, fact and mapping membership"
+  ],
+  "experience_decision": "No new reusable experience extracted.",
+  "expert_blind_spots": [
+    "A caller ticker is not proof that an issuer-only operating release was produced for that ticker.",
+    "Issuer CIK equality and cutoff equality do not prove ticker-to-issuer provenance.",
+    "A release manifest must bind identity resolution evidence before public consumption."
+  ],
+  "first_unproved_judgment": "Whether a trusted issuer release publisher preserves ticker-to-issuer binding from SEC identity resolution through release publication and public enterprise research consumption.",
+  "focused_commands": [
+    {
+      "command": "uv run --frozen --no-sync --project fundamental-service pytest fundamental-service/tests/test_issuer_identity.py -k 'known_issuer_resolves_with_selected_ticker_as_opaque_series_key or unknown_ticker_is_explicitly_unresolved or duplicate_ticker_mapping_is_explicitly_ambiguous or mismatched_issuer_evidence_fails_closed' -q --tb=short",
+      "cwd": "/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint",
+      "exit_code": 0,
+      "result": "7 passed, 286 deselected"
+    },
+    {
+      "command": "uv run --frozen --no-sync --project fundamental-service pytest fundamental-service/tests/test_enterprise_research_api.py -k 'pinned_issuer_release or another_ticker or complete_issuer_release_pins' -q --tb=short",
+      "cwd": "/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint",
+      "exit_code": 0,
+      "result": "7 passed, 4 deselected"
+    },
+    {
+      "command": "uv run --frozen --no-sync --project fundamental-service pytest fundamental-service/tests/test_issuer_operating_release.py -q --tb=short",
+      "cwd": "/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint",
+      "exit_code": 0,
+      "result": "28 passed"
+    }
+  ],
+  "gap": "OriginalIssuerIdentityV1 and IssuerOperatingSourceV1 intentionally carry issuer_id/name/basis/currency only. IssuerOperatingReleaseManifestV1 has no ticker or IdentityResolutionV1 binding. A valid issuer-only release can therefore be consumed with a different ticker identity snapshot sharing the same issuer_id.",
+  "head": "ae8e745ab",
+  "next_owner_action": "Add a Service-owned identity binding reference to the issuer release manifest, backed by an exact IdentityResolutionV1 artifact and verified against request ticker, selected snapshot issuer and release source issuer before release reads.",
+  "protocol": "issue500-issuer-release-identity-audit-v1",
+  "stop_condition": "Stop before issuer release canary, calculation, workspace acceptance or Decimal oracle until identity binding, exact source membership and signing trust are verified.",
+  "working_directory": "/Users/denniswong/.codex/worktrees/issue-500-ev-only-entrypoint"
+}

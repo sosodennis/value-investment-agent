@@ -26,7 +26,12 @@ from .current_debt_mapping import (
     current_debt_components_present,
     select_current_debt,
 )
-from .lease_liability_mapping import lease_liability_concept, select_lease_liability
+from .lease_liability_mapping import (
+    lease_liability_concept,
+    registered_finance_lease_absence_concept,
+    select_lease_liability,
+    select_registered_finance_lease_absence,
+)
 from .original_issuer import OriginalIssuerEvidenceV1
 
 if TYPE_CHECKING:
@@ -90,6 +95,16 @@ def standard_accounting_representation(
             COMMON_STOCK,
             lambda evidence, security: select_common_stock(
                 evidence, security_id=security
+            ),
+        )
+    finance_lease_absence = registered_finance_lease_absence_concept(
+        original, normalized_field
+    )
+    if finance_lease_absence is not None:
+        return AccountingRepresentation(
+            finance_lease_absence,
+            lambda evidence, _security: select_registered_finance_lease_absence(
+                evidence, normalized_field
             ),
         )
     lease = lease_liability_concept(original, normalized_field)

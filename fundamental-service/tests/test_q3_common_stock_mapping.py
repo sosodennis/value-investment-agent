@@ -26,6 +26,10 @@ SHARE_DATE = date(2026, 11, 4)
 SECURITY_IDENTITY_PERIOD_START = date(2026, 1, 1)
 SECURITY_IDENTITY_PERIOD_END = date(2026, 9, 30)
 DEI_NAMESPACE = "http://xbrl.sec.gov/dei/2026"
+GAAP_SHARES_CONCEPT = "us-gaap:CommonStockSharesOutstanding"
+GAAP_SHARES_NAMESPACE = "http://fasb.org/us-gaap/2026"
+ISSUED_SHARES_CONCEPT = "us-gaap:CommonStockSharesIssued"
+TREASURY_SHARES_CONCEPT = "us-gaap:TreasuryStockCommonShares"
 SHARES_CONCEPT = "dei:EntityCommonStockSharesOutstanding"
 SHARES_UNIT = "xbrli:shares"
 SHARE_CLASS = "Common Stock, par value $1.00 per share"
@@ -71,6 +75,37 @@ def _share_fact(
         security_scope="unspecified",
     )
     return fact.model_copy(update=change or {})
+
+
+def _statement_share_fact(
+    value: str = "966132", *, context_id: str = "balance-sheet-common-shares"
+) -> ParsedXbrlFactV1:
+    return ParsedXbrlFactV1(
+        concept=GAAP_SHARES_CONCEPT,
+        namespace_uri=GAAP_SHARES_NAMESPACE,
+        value=value,
+        context_id=context_id,
+        unit=SHARES_UNIT,
+        entity_scheme="http://www.sec.gov/CIK",
+        entity_identifier=CIK,
+        instant=PERIOD_END,
+        decimals="INF",
+        is_numeric=True,
+        consolidation_scope="consolidated",
+        security_scope="unspecified",
+    )
+
+
+def _statement_share_components(
+    issued: str = "1138096", treasury: str = "171964"
+) -> tuple[ParsedXbrlFactV1, ParsedXbrlFactV1]:
+    issued_fact = _statement_share_fact(
+        issued, context_id="balance-sheet-issued-common-shares"
+    ).model_copy(update={"concept": ISSUED_SHARES_CONCEPT})
+    treasury_fact = _statement_share_fact(
+        treasury, context_id="balance-sheet-treasury-common-shares"
+    ).model_copy(update={"concept": TREASURY_SHARES_CONCEPT})
+    return issued_fact, treasury_fact
 
 
 def _report(*share_facts: ParsedXbrlFactV1) -> ArelleParseReportV1:
@@ -163,21 +198,117 @@ def test_q3_common_shares_bind_count_to_cutoff_and_listed_security(
     )
 
 
+def test_q3_common_shares_select_period_end_statement_fact_over_later_cover_fact(
+    monkeypatch, source_report: ArelleParseReportV1
+):
+    statement_fact = _statement_share_fact()
+    issued_fact, treasury_fact = _statement_share_components()
+    report = source_report.model_copy(
+        update={
+            "facts": (*source_report.facts, statement_fact, issued_fact, treasury_fact)
+        }
+    )
+    monkeypatch.setattr(
+        common_stock_mapping,
+        "Q3_COMMON_SHARES_PARSER_FACT_DIGEST",
+        fact_semantic_digest(report),
+    )
+
+    decision = _map(report)
+
+    assert decision.status == "approved"
+    assert decision.value == Decimal("966132")
+    assert decision.instant == PERIOD_END
+    assert decision.eligible_observation_digests == (
+        common_stock_mapping.sha256_digest(statement_fact),
+    )
+    assert decision.mapping is not None
+    assert decision.mapping.source_concept == GAAP_SHARES_CONCEPT
+    assert decision.mapping.observation_scope is not None
+    assert decision.mapping.observation_scope.observation_digests == (
+        decision.eligible_observation_digests
+    )
+
+
+def test_q3_common_shares_refuse_conflicting_period_end_statement_facts(
+    monkeypatch, source_report: ArelleParseReportV1
+):
+    report = source_report.model_copy(
+        update={
+            "facts": (
+                *source_report.facts,
+                _statement_share_fact(),
+                _statement_share_fact(
+                    "966133", context_id="competing-balance-sheet-context"
+                ),
+            )
+        }
+    )
+    monkeypatch.setattr(
+        common_stock_mapping,
+        "Q3_COMMON_SHARES_PARSER_FACT_DIGEST",
+        fact_semantic_digest(report),
+    )
+
+    decision = _map(report)
+
+    assert decision.status == "abstain"
+    assert decision.reason_codes == ("MAPPING_Q3_COMMON_SHARES_STATEMENT_CONFLICT",)
+
+
+def test_q3_common_shares_refuse_statement_issued_treasury_reconciliation_error(
+    monkeypatch, source_report: ArelleParseReportV1
+):
+    report = source_report.model_copy(
+        update={
+            "facts": (
+                *source_report.facts,
+                _statement_share_fact(),
+                *_statement_share_components(treasury="171963"),
+            )
+        }
+    )
+    monkeypatch.setattr(
+        common_stock_mapping,
+        "Q3_COMMON_SHARES_PARSER_FACT_DIGEST",
+        fact_semantic_digest(report),
+    )
+
+    decision = _map(report)
+
+    assert decision.status == "abstain"
+    assert decision.reason_codes == ("MAPPING_Q3_COMMON_SHARES_STATEMENT_CONFLICT",)
+
+
 @pytest.mark.parametrize("requested_security_id", ("CVR", "OTHER"))
 def test_quarterly_fact_set_binds_common_shares_to_requested_security(
     monkeypatch,
     source_report: ArelleParseReportV1,
     requested_security_id: str,
 ):
-    report_hash = sha256_digest(source_report)
+    report = source_report.model_copy(
+        update={
+            "facts": (
+                *source_report.facts,
+                _statement_share_fact(),
+                *_statement_share_components(),
+            )
+        }
+    )
+    monkeypatch.setattr(
+        common_stock_mapping,
+        "Q3_COMMON_SHARES_PARSER_FACT_DIGEST",
+        fact_semantic_digest(report),
+    )
+    report_hash = sha256_digest(report)
     decision = map_q3_common_shares(
-        source_report,
+        report,
         source_revision="a" * 40,
         evaluator_id="quarterly-common-stock-owner-v1",
         expected_security_id=TRADING_SYMBOL,
         raw_content_hash=common_stock_mapping.Q3_COMMON_SHARES_RAW_CONTENT_HASH,
         parser_input_hash=source_report.source_content_hash,
-        parser_fact_digest=fact_semantic_digest(source_report),
+        parser_fact_digest=fact_semantic_digest(report),
         report_artifact_hash=report_hash,
         available_at=AVAILABLE_AT,
         cutoff_at=CUTOFF,
@@ -214,7 +345,7 @@ def test_quarterly_fact_set_binds_common_shares_to_requested_security(
                 security_id=requested_security_id,
                 currency="USD",
                 source=source,
-                report=source_report,
+                report=report,
                 parser_report_artifact_hash=report_hash,
                 decisions=(decision,),
                 valuation_timestamp=CUTOFF,
@@ -227,7 +358,7 @@ def test_quarterly_fact_set_binds_common_shares_to_requested_security(
         security_id=requested_security_id,
         currency="USD",
         source=source,
-        report=source_report,
+        report=report,
         parser_report_artifact_hash=report_hash,
         decisions=(decision,),
         valuation_timestamp=CUTOFF,
@@ -240,7 +371,7 @@ def test_quarterly_fact_set_binds_common_shares_to_requested_security(
     )
     assert shares.value == Decimal("966132")
     assert shares.unit == "xbrli:shares"
-    assert shares.instant == SHARE_DATE
+    assert shares.instant == PERIOD_END
     assert shares.security_id == TRADING_SYMBOL
     assert "common_shares_outstanding" not in fact_set.missing_evidence
 

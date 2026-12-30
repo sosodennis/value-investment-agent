@@ -1,0 +1,28 @@
+{
+  "protocol": "issue500-retained-canonical-fact-rebuild-attempt-v1",
+  "issuer_cik": "0000019871",
+  "roles": [
+    "operating_current_receivables",
+    "inventory",
+    "contract_assets",
+    "operating_current_payables",
+    "accrued_operating_liabilities",
+    "deferred_revenue"
+  ],
+  "approved_mapping_rows": 12,
+  "current_validation_report_replays": [
+    "77fa71e6aadb558e58af71f8cacb29280c7c549cb836ea4050ba1db9df3ee83e",
+    "af54a9f53f4ae4634d7535e80db807b9f919e06ea5e09b5de8f90fe5bf784730"
+  ],
+  "required_mapping_report_replays": [
+    "bf6de5163e523ea848e370b7750649d737d453bceafeec5945054ced96bf4a02",
+    "0f435bb108d2233a7aefedb3a2ebad244ce08b565ff86ed4e0d3e995a7ca9a22"
+  ],
+  "retained_mapping_policy_digest": "b7f0e705372cd595ad900c63982cbb2ba53db5436ed04d23d9541c772c93939b",
+  "current_mapping_policy_digest": "570733d6fe722255e3642677efdbc07d2d08b1767fbbe9be933bc96aec8d92b1",
+  "status": "BLOCKED_PARSER_REPORT_MISMATCH",
+  "error_type": "SnapshotError",
+  "error": "scoped mapping requires its exact approved parser report",
+  "policy_effect": "canonical fact admission stops before release membership",
+  "stop_condition": "recover or requalify the exact approved parser report under the current owner and mapping policy"
+}

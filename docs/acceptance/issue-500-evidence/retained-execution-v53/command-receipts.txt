@@ -1,0 +1,73 @@
+# V53 command receipts
+
+Repository root: `/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync`.
+
+## Candidate closure and mapping replay
+
+Command:
+
+```sh
+PYTHONPATH=fundamental-service/src fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v53/tools/freeze-v53.py
+```
+
+Exit code: `0`. Candidate revision: `9c23a194696e733a06719919d9538e88cc4b6e55`. V52 predecessor SHA-256: `1978d26ab7214dc4ae60deea800424c47d6e05759fd709ee762d91cd2b32a4a2`. Frozen closure has 87 sources with digest `5cdb7dcc8e8ec7c70a76810d34ec1f7afc5ec4bd3c29ed1d9eb2ad080ef6ebfc`.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/docs/acceptance/issue-500-evidence/retained-execution-v53 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v53/tools/replay-scripts/candidate-replay.py
+```
+
+Exit code: `0`. Status `PASS_SAVED_CANONICAL_500`, 500 decisions, 490 approved and 10 abstained.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/docs/acceptance/issue-500-evidence/retained-execution-v53 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v53/tools/replay-scripts/candidate-historical.py
+```
+
+Exit code: `0`. Status `PASS`, four historical publications and 20 classifications. Candidate mapping SHA-256 `60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225`. Candidate historical SHA-256 `6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa`.
+
+## Installed-loader replay
+
+The candidate resource `99c07357334674f88edad40e3cbe3ab084d358c6ca40ac3b2a6e14be2202fc94` was copied to `fundamental-service/src/fundamental_service/resources/retained-annual-mapping-31b-execution-500-v53.json`. The active loader pins that resource SHA and validates the V52→V53 closure relation.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/docs/acceptance/issue-500-evidence/retained-execution-v53 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v53/tools/replay-scripts/candidate-replay.py --official
+```
+
+Exit code: `0`. Status `PASS_SAVED_CANONICAL_500`, 500 decisions, 490 approved and 10 abstained. Installed mapping SHA-256 matches the candidate at `60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225`.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core/src ISSUE500_QUALIFICATION_ROOT=/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/docs/acceptance/issue-500-evidence/retained-execution-v53 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v53/tools/replay-scripts/candidate-historical.py --official
+```
+
+Exit code: `0`. Status `PASS`, four historical publications and 20 classifications. Installed historical SHA-256 `bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4`.
+
+```sh
+PYTHONPATH=fundamental-service/src ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json fundamental-service/.venv/bin/python docs/acceptance/issue-500-evidence/retained-execution-v53/tools/verify-v53.py
+```
+
+Exit code: `0`. Status `PASS_CANDIDATE_AND_INSTALLED_LOADER`. Resource SHA-256 `99c07357334674f88edad40e3cbe3ab084d358c6ca40ac3b2a6e14be2202fc94`; closure digest `5cdb7dcc8e8ec7c70a76810d34ec1f7afc5ec4bd3c29ed1d9eb2ad080ef6ebfc`; private replay locator SHA-256 `7f12e0ea46ada79ece8475c650225086e27404d4664b8988edb6386c93ddfecc`. The terminal machine result is `verification-summary.json`.
+
+## Affected owner and retained verification tests
+
+Working directory: `/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/fundamental-service`.
+
+```sh
+.venv/bin/python -m pytest -q --durations=25 tests/test_issuer_share_claims_coverage.py tests/test_equity_award_evidence.py tests/test_automatic_award_coverage.py tests/test_empty_award_coverage.py tests/test_empty_award_inventory.py tests/test_equity_bridge.py tests/test_valuation_preparation.py tests/test_capital_bridge_interval.py tests/test_release_runner.py tests/test_automatic_data_release.py tests/test_preparation_runner.py tests/test_retained_annual_mapping.py tests/test_retained_execution_verification.py
+```
+
+Exit code: `0`, 424 passed and 5 skipped in 42.70 seconds. The command printed the 25 slowest tests. The slowest call was 1.39 seconds.
+
+From the repository root:
+
+```sh
+MYPYPATH=finance-agent-core uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/src/fundamental_service/equity_coverage.py fundamental-service/src/fundamental_service/equity_award_evidence.py fundamental-service/src/fundamental_service/valuation_preparation.py fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_retained_execution_verification.py
+```
+
+Exit code: `0`, no issues found in six source files.
+
+```sh
+uvx --from ruff==0.14.10 ruff check fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/src/fundamental_service/equity_coverage.py fundamental-service/src/fundamental_service/equity_award_evidence.py fundamental-service/src/fundamental_service/valuation_preparation.py fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_retained_execution_verification.py docs/acceptance/issue-500-evidence/retained-execution-v53/tools
+uvx --from ruff==0.14.10 ruff format --check fundamental-service/src/fundamental_service/retained_annual_mapping.py fundamental-service/src/fundamental_service/equity_coverage.py fundamental-service/src/fundamental_service/equity_award_evidence.py fundamental-service/src/fundamental_service/valuation_preparation.py fundamental-service/tests/test_retained_annual_mapping.py fundamental-service/tests/test_retained_execution_verification.py docs/acceptance/issue-500-evidence/retained-execution-v53/tools
+git diff --check
+```
+
+All exited `0`. No full Service suite or exact-head CI was run. `fundamental-release-gate` remains conditional because no complete formal capital release exists.

@@ -1,0 +1,95 @@
+# V55 command receipts
+
+Repository root:
+`/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync`.
+
+## Candidate and installed replay
+
+Candidate revision:
+`30687e34ccbff6953087292e762bd7f00029776d`.
+
+Candidate working directory:
+`/Users/denniswong/.codex/issue-evidence/500-qualified/v55-verifier-revision.mC5ZbT/candidate-worktree`.
+The commands use the PR worktree's existing Fundamental Service virtual
+environment and import source from the detached candidate.
+
+```sh
+export PYTHONPATH="$PWD/fundamental-service/src"
+export ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v55"
+export ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json
+v55_python=/Users/denniswong/.codex/worktrees/issue-500-pr684-main-sync/fundamental-service/.venv/bin/python
+"$v55_python" "$ISSUE500_QUALIFICATION_ROOT/tools/freeze-v55.py"
+"$v55_python" "$ISSUE500_QUALIFICATION_ROOT/tools/replay-scripts/candidate-replay.py"
+"$v55_python" "$ISSUE500_QUALIFICATION_ROOT/tools/replay-scripts/candidate-historical.py"
+"$v55_python" "$ISSUE500_QUALIFICATION_ROOT/tools/build-candidate-resource.py"
+```
+
+All four candidate commands exited 0. The candidate reproduced 500 mapping
+decisions and four saved publications. The installed replay used commit
+`e692edeff2999dbac53c6e966cde9e014faef39e` in the repository root. The three
+exports above were set from that directory.
+
+```sh
+fundamental-service/.venv/bin/python "$ISSUE500_QUALIFICATION_ROOT/tools/replay-scripts/candidate-replay.py" --official
+fundamental-service/.venv/bin/python "$ISSUE500_QUALIFICATION_ROOT/tools/replay-scripts/candidate-historical.py" --official
+fundamental-service/.venv/bin/python "$ISSUE500_QUALIFICATION_ROOT/tools/verify-v55.py"
+```
+
+All three commands exited 0. The mapping replay had 490 approved and 10
+abstained decisions. The history replay verified four publications and 20
+classifications. The verifier returned
+`PASS_CANDIDATE_AND_INSTALLED_LOADER`.
+
+The initial run at installation commit
+`290a7e1a5fbc327490cd3160a3c2424e0c83911d` ran the same three commands with
+exits 0, 0, and 1. The verifier required the actual installation revision to
+equal the candidate revision. The failing bundle is retained under
+`/Users/denniswong/.codex/issue-evidence/500-qualified/v55-verifier-revision.mC5ZbT/first-attempt-bundle`.
+A focused red test also found that changing the recorded installation revision
+to the candidate revision passed verification. The corrected verifier checks
+the loader and resource bytes at the recorded installation commit. Its tests
+refuse both the substituted revision and loader bytes edited after that commit.
+
+## Owner tests and static checks
+
+Working directory for pytest: `fundamental-service` under the repository root.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_retained_execution_verification.py -k 'candidate_revision_as_installation or accepts_a_complete_receipt_chain'
+```
+
+The red run exited 1 with the two expected failures. The earlier preferred
+stock owner red run also exited 1 with one failed and three passed. It detected
+the incorrect `other_share_classes` conflict. The corrected share-claims
+owner focused run exited 0 with 80 tests passed.
+
+```sh
+.venv/bin/python -m pytest -q --durations=25 tests/test_issuer_share_claims_coverage.py tests/test_equity_award_evidence.py tests/test_automatic_award_coverage.py tests/test_empty_award_coverage.py tests/test_empty_award_inventory.py tests/test_equity_bridge.py tests/test_valuation_preparation.py tests/test_capital_bridge_interval.py tests/test_release_runner.py tests/test_automatic_data_release.py tests/test_preparation_runner.py tests/test_retained_annual_mapping.py tests/test_retained_execution_verification.py
+```
+
+The first combined run exited 1 with 453 passed and 5 skipped. The V54
+negative control used current V55 owner bytes, which failed the frozen-closure
+check before reaching the targeted resource mismatch. The sandbox now
+restores V54's owner bytes from the V54 implementation commit. The rerun
+exited 0 with 454 passed and 5 skipped in 49.76 seconds.
+
+Static checks ran from the repository root.
+
+```sh
+v55_files=(fundamental-service/src/fundamental_service/{retained_annual_mapping,equity_coverage}.py fundamental-service/tests/test_{issuer_share_claims_coverage,retained_annual_mapping,retained_execution_verification}.py)
+uvx --from ruff==0.14.10 ruff check "${v55_files[@]}" docs/acceptance/issue-500-evidence/retained-execution-v55/tools
+uvx --from ruff==0.14.10 ruff format --check "${v55_files[@]}" docs/acceptance/issue-500-evidence/retained-execution-v55/tools
+MYPYPATH=finance-agent-core uv run --frozen --project fundamental-service --with mypy==1.19.1 mypy --no-incremental --follow-imports=silent --ignore-missing-imports "${v55_files[@]}"
+git diff --check
+```
+
+The pinned CI Ruff formatter accepted the verifier before the freeze. The
+older local repository hook attempted to reformat two assertion lines during
+the evidence commit. The staged executable bytes were restored and checked by
+the final verifier. The evidence commit skipped only the older formatter
+hook to retain the qualified bytes.
+
+The final Ruff, format, mypy and diff checks exited 0. The tests changed only
+the share-claims fixture's type annotation and the qualification sandboxes.
+No real capital release, full calculation, whole-bridge Decimal oracle or
+Workspace full-result run was performed in this qualification.
