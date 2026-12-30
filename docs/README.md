@@ -45,7 +45,7 @@ Root [`AGENTS.md`](../AGENTS.md) keeps required boundaries and task-specific rea
 
 ## Skills and verification
 
-- [Skill governance](../.agents/skills/skill-governance-maintainer/SKILL.md) owns skill placement, provenance, and review templates. Codex discovers shared entries under root `.agents/skills/` and project entries under each project's `.agents/skills/`. Historical change requests record earlier locations.
+- [Skill governance](../.agents/skills/skill-governance-maintainer/SKILL.md) owns skill placement, provenance, and review templates. Codex discovers shared entries under root `.agents/skills/` and project entries under each project's `.agents/skills/`. The [skill change history](https://github.com/sosodennis/value-investment-agent/tree/9ee43fa17e41b1587d9298c9224c515fe5f54068/finance-agent-core/.agent/skill-change-requests) records earlier locations.
 - Follow the commands in the service or contract reference for behavior changes. The [Monorepo Contract Gates workflow](../.github/workflows/monorepo-contract-gates.yml) shows which checks exercise each service and caller.
 - Use [GitHub Issues](https://github.com/sosodennis/value-investment-agent/issues) for priorities, delivery status, and acceptance evidence.
 
@@ -65,7 +65,7 @@ ADRs record decisions for a specific system change. Contracts describe a service
 ## Archived documents
 
 - [Root workflow entrypoint migration](archive/root-workflow-entrypoint-migration-2026-10-25.md) records the completed migration and its validation.
-- [2026-03 technical strategy proposals](archive/strategy/technical-strategy-master-roadmap.md) and their supporting [quant priorities](archive/strategy/technical-quant-feature-priorities-free-data.md), [calibration roadmap](archive/strategy/calibration-upgrade-roadmap-and-roi.md), and [project advancement report](archive/strategy/project-advancement-report-2026-03.md) are historical proposals, not current project commitments.
+- [March 2026 technical strategy proposals](https://github.com/sosodennis/value-investment-agent/tree/9ee43fa17e41b1587d9298c9224c515fe5f54068/docs/archive/strategy) record earlier options.
 
 ## Maintain engineering experience
 
