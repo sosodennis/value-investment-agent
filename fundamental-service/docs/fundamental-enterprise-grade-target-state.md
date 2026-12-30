@@ -1984,6 +1984,7 @@ Use primary sources to validate definitions, observations, and tool behavior. Th
 - [Fundamental backtest runbook](../../finance-agent-core/docs/fundamental_backtest_runbook.md)
 - [Fundamental replay input contract](../../finance-agent-core/docs/fundamental_replay_input_contract.md)
 - [Fundamental forward-signal calibration runbook](../../finance-agent-core/docs/fundamental_forward_signal_calibration_runbook.md)
-- [Fundamental master backlog](../../finance-agent-core/docs/backlog/fundamental-master-backlog.md)
+- [Fundamental work and acceptance in GitHub Issues](https://github.com/sosodennis/value-investment-agent/issues?q=is%3Aissue%20Fundamental%20in%3Atitle)
+- [Historical March 2026 backlog](https://github.com/sosodennis/value-investment-agent/blob/cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87/finance-agent-core/docs/backlog/fundamental-master-backlog.md)
 
 The service target state remains normative if any linked implementation document or source page differs. Record the source release or retrieval date in valuation artifacts when the source can change.
