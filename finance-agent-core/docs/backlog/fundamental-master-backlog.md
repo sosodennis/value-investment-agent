@@ -148,13 +148,9 @@ Cadence: Bi-weekly (artifact output, manual paste)
 - Evidence: shares-scope policy治理、reinvestment guardrail、replay/backtest diagnostics、monitoring gate 指標與測試完成。
 
 ## Superseded
-1. `fundamental-valuation-bias-remediation-plan-2026-03-04`
-- Status: `Superseded`.
-- Reason: core slices implemented and absorbed into current streams.
+1. [March 2026 valuation bias plan](https://github.com/sosodennis/value-investment-agent/blob/cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87/finance-agent-core/docs/backlog/archive/fundamental-valuation-bias-remediation-plan-2026-03-04.md). Current valuation requirements and acceptance are in the [Fundamental target state](../../../fundamental-service/docs/fundamental-enterprise-grade-target-state.md).
 
-2. `fundamental-forward-signal-calibration-mapping-plan-2026-03-04`
-- Status: `Superseded`.
-- Reason: core implementation complete; now governed by cadence/runbook/release gate.
+2. [March 2026 forward-signal calibration plan](https://github.com/sosodennis/value-investment-agent/blob/cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87/finance-agent-core/docs/backlog/archive/fundamental-forward-signal-calibration-mapping-plan-2026-03-04.md). For the existing Core offline process, see the [forward-signal calibration runbook](../fundamental_forward_signal_calibration_runbook.md).
 
 ## Active Source Docs (Not Superseded)
 1. `finance-agent-core/docs/backlog/fundamental-base-assumption-guardrail-requirement-breakdown-2026-03-05.md`
@@ -166,10 +162,6 @@ Cadence: Bi-weekly (artifact output, manual paste)
 7. `finance-agent-core/docs/backlog/fundamental-goog-shares-scope-and-reinvestment-remediation-plan-2026-03-08.md`
 8. `finance-agent-core/docs/backlog/fundamental-dynamic-parameter-enterprise-alignment-plan-2026-03-09.md`
 9. `finance-agent-core/docs/backlog/fundamental-arelle-enterprise-xbrl-full-cutover-plan-2026-03-09.md`
-
-## Archived Source Docs
-1. `finance-agent-core/docs/backlog/archive/fundamental-valuation-bias-remediation-plan-2026-03-04.md`
-2. `finance-agent-core/docs/backlog/archive/fundamental-forward-signal-calibration-mapping-plan-2026-03-04.md`
 
 ## Consolidation Notes (2026-03-07)
 1. Added `FB-005` for AAPL consensus-anchor remediation and registered new source doc.

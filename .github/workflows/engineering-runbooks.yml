@@ -26,7 +26,7 @@ jobs:
         run: python -m pytest scripts/tests/test_check_engineering_runbooks.py -q
       - name: Test read-only Docker inventory and existing cache cleanup
         run: python -m pytest scripts/tests/test_inspect_project_mounts.py scripts/tests/test_cleanup_retired_model_cache_volumes.py -q
-      - name: Check runbooks and incoming references
+      - name: Check runbooks and local link regressions
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PUSH_BASE: ${{ github.event.before }}

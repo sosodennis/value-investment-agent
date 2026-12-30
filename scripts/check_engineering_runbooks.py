@@ -46,8 +46,10 @@ class Snapshot:
         return files if self.ref else {p for p in files if (self.root / p).is_file()}
 
     def exists(self, path: str) -> bool:
-        return path in self.files or any(
-            p.startswith(path.rstrip("/") + "/") for p in self.files
+        return (
+            path == "."
+            or path in self.files
+            or any(p.startswith(path.rstrip("/") + "/") for p in self.files)
         )
 
     def text(self, path: str) -> str:
@@ -150,10 +152,22 @@ def check(root: Path, base: str | None = None) -> tuple[list[str], int]:
         for path in sorted(runbooks)
         if not valid_runbook_path(path, current.files)
     ]
-    # A removed runbook must also lose or update its incoming references.
-    changed_docs = {p for p in changed if p.endswith(".md")}
+    changed_docs = {p for p in changed if p.lower().endswith(".md")}
+    removed_paths = previous.files - current.files if previous else set()
+    possible_removed_directories = {
+        parent.as_posix()
+        for path in removed_paths
+        for parent in PurePosixPath(path).parents
+    }
+    removed_targets = removed_paths | {
+        path for path in possible_removed_directories if not current.exists(path)
+    }
+    changed_targets = changed_docs | removed_targets
+    checked_sources = managed | changed_docs
     sources = (
-        {p for p in current.files if p.endswith(".md")} if changed_docs else managed
+        {p for p in current.files if p.lower().endswith(".md")}
+        if changed_targets
+        else managed
     )
     checked = 0
     for source in sorted(sources):
@@ -162,15 +176,13 @@ def check(root: Path, base: str | None = None) -> tuple[list[str], int]:
             if target is None:
                 continue
             path, fragment = target
-            if source not in managed and path not in changed_docs:
+            if source not in checked_sources and path not in changed_targets:
                 continue
             checked += 1
             reason = problem(current, path, fragment)
             if not reason:
                 continue
-            # Only incoming regressions are in scope outside the managed docs.
-            # Match the original href as well as its old validity; do not exempt
-            # a new wrong reference just because another old link was broken.
+            # Outside managed entrypoints, report regressions against the same href.
             if (
                 source not in managed
                 and previous
@@ -189,7 +201,7 @@ def main() -> int:
         "--root", type=Path, default=Path(__file__).resolve().parents[1]
     )
     parser.add_argument(
-        "--base", help="Existing Git commit used to detect incoming-link regressions"
+        "--base", help="Existing Git commit used to detect local link regressions"
     )
     args = parser.parse_args()
     errors, checked = check(args.root.resolve(), args.base)
