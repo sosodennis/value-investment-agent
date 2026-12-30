@@ -965,7 +965,7 @@ BEA and Treasury captures arrived after the frozen cutoff and returned
 `SOURCE_NOT_AVAILABLE_AT_VALUATION`. No source snapshot or release was created.
 The 25 role outcomes remain unavailable; the refusal does not establish that
 the filings omit those roles. The old source-owner probe remains in the
-[retained V20 qualification package](issue-500-evidence/retained-execution-v20/README.md).
+[archived V20 qualification package](https://github.com/sosodennis/value-investment-agent/blob/747c4a08bf7816825c70264cf3606f95a4e62907/docs/acceptance/issue-500-evidence/retained-execution-v20/README.md).
 
 A later bounded original revalidation used the pinned DQC `v31.0.3` profile.
 Both FY2024 and FY2025 requests ended with `REQUEST_DEADLINE_EXCEEDED`, and the

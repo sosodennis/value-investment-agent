@@ -135,9 +135,9 @@ four publications and twenty classifications. The [V14 evidence bundle](https://
 records its source maps and commands. V14 is a historical predecessor, not the
 current loaded policy.
 
-## Current V20 qualification
+## Historical V20 qualification
 
-The current loaded policy is `issue500-original31b-execution-v20`. Its packaged
+The V20 policy was `issue500-original31b-execution-v20`. Its packaged
 resource SHA-256 is
 `76c1a78bc50a6f41df5dc7ad6b064319626748cd354b2c789eeec7543d6d2c64`. The
 candidate and installed-loader replays reproduce 500 decisions, with 490
@@ -145,17 +145,35 @@ approved and 10 abstained, plus four publications and 20 classifications. The
 V20 bundle verifier passes with 248 integrity-bound files. The probe remains
 `positive=false` and `source_status=blocked`; the qualification grants no new
 filing, mapping, release, or valuation authority. See the [V20 qualification
-record](../../docs/acceptance/issue-500-evidence/retained-execution-v20/README.md).
+record](https://github.com/sosodennis/value-investment-agent/blob/747c4a08bf7816825c70264cf3606f95a4e62907/docs/acceptance/issue-500-evidence/retained-execution-v20/README.md).
 
 The standalone V1–V19 evidence directories are archived at commit
 [`1b350f0ca2e7966660857e94ae226d5357571bc4`](https://github.com/sosodennis/value-investment-agent/tree/1b350f0ca2e7966660857e94ae226d5357571bc4/docs/acceptance/issue-500-evidence).
 The [archive index](../../docs/acceptance/issue-500-evidence/archive-index.json)
-records the removed paths and tree identities. The current V20 package retains
-the predecessor chain that its verifier consumes.
+records the removed paths, tree identities, and V20 archive. If the archive
+revision is missing locally, fetch `refs/pull/671/head` from the project remote.
+From the repository root, extract the V20 bundle and matching loader source into
+a scratch directory.
+
+```sh
+scratch=$(mktemp -d)
+git archive 747c4a08bf7816825c70264cf3606f95a4e62907 \
+  fundamental-service/src \
+  docs/acceptance/issue-500-evidence/retained-execution-v20 | tar -x -C "$scratch"
+cd "$scratch"
+export PYTHONPATH="$PWD/fundamental-service/src"
+export ISSUE500_QUALIFICATION_ROOT="$PWD/docs/acceptance/issue-500-evidence/retained-execution-v20"
+python "$ISSUE500_QUALIFICATION_ROOT/tools/verify-qualification-bundle.py"
+```
+
+Use the Service Python environment and set `ISSUE500_REPLAY_INPUT_LOCATOR` to
+the authorized local locator matching the archive index before running the
+verifier. The source archived with the package has the loader digest required
+by the official receipts. The candidate source revision printed in the earlier
+receipts has a different loader digest.
 
 V21 and later successors preserve the explicit, dated outstanding-award status
-requirement added to direct no-arrangements coverage. The current loaded policy
-is V31; V20 and V21 are historical predecessors, not the active resource. V31
+requirement added to direct no-arrangements coverage. V31
 preserves V30 and requalifies the retained annual replay after
 `equity_coverage.py` changed the direct no-arrangements award-absence rule. Its
 resource SHA-256 is
