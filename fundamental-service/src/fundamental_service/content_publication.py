@@ -7,16 +7,9 @@ import re
 import stat
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, TypeAlias
+from typing import TypeAlias
 
-if TYPE_CHECKING:
-    from .snapshots import SnapshotError
-
-
-def _refused(code: str, message: str) -> SnapshotError:
-    from .snapshots import SnapshotError
-
-    return SnapshotError(code, message)
+from .source_errors import SnapshotError
 
 
 @dataclass(frozen=True)
@@ -34,7 +27,7 @@ class TrustedReaderGroupPublication:
             or not 0 < self.gid < 2**32 - 1
             or self.gid not in {os.getegid(), *os.getgroups()}
         ):
-            raise _refused(
+            raise SnapshotError(
                 "CONTENT_PUBLICATION_ACCESS_UNAVAILABLE",
                 "content reader group is invalid or unavailable to the publisher",
             )
@@ -50,7 +43,7 @@ def configured_content_publication_access() -> ContentPublicationAccess:
     if value is None:
         return PrivateContentPublication()
     if not re.fullmatch(r"[0-9]{1,10}", value):
-        raise _refused(
+        raise SnapshotError(
             "CONTENT_PUBLICATION_ACCESS_UNAVAILABLE",
             "content reader group must be a numeric deployment GID",
         )
@@ -69,7 +62,7 @@ def ensure_publication_directory(
         assert_published_access(directory, access)
         return
     except OSError as error:
-        raise _refused(
+        raise SnapshotError(
             "CONTENT_PUBLICATION_ACCESS_UNAVAILABLE",
             "content publication directory cannot be created",
         ) from error
@@ -77,7 +70,7 @@ def ensure_publication_directory(
         os.chown(directory, -1, access.gid)
         os.chmod(directory, 0o750)
     except OSError as error:
-        raise _refused(
+        raise SnapshotError(
             "CONTENT_PUBLICATION_ACCESS_UNAVAILABLE",
             "content publication directory access cannot be prepared",
         ) from error
@@ -99,7 +92,7 @@ def prepare_publication_fd(fd: int, access: ContentPublicationAccess) -> None:
         ):
             raise OSError("content inode access differs from publication policy")
     except OSError as error:
-        raise _refused(
+        raise SnapshotError(
             "CONTENT_PUBLICATION_ACCESS_UNAVAILABLE",
             "content publication access cannot be prepared",
         ) from error
@@ -111,7 +104,7 @@ def assert_published_access(path: Path, access: ContentPublicationAccess) -> Non
     try:
         info = path.stat()
     except PermissionError as error:
-        raise _refused(
+        raise SnapshotError(
             "SOURCE_BYTES_FORBIDDEN", "content access is forbidden by storage"
         ) from error
     mode = stat.S_IMODE(info.st_mode)
@@ -122,7 +115,7 @@ def assert_published_access(path: Path, access: ContentPublicationAccess) -> Non
         or info.st_gid != access.gid
         or mode != expected_mode
     ):
-        raise _refused(
+        raise SnapshotError(
             "CONTENT_ACCESS_INSTALL_REQUIRED",
             "retained content access requires deployment owner installation",
         )
