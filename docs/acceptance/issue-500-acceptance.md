@@ -53,6 +53,14 @@ original verifier records an XBRL share-count conflict and a NO-GO candidate
 disposition. SCIA FY2025 source preflight stops at the first unproved
 `convertible_instruments` category.
 
+The SCIA FY2025 retained source was later replayed through the current
+share-claims owner. Its comparative EPS table reports zero options for 2025
+and 5,945 for 2024. The owner now scopes that table to the selected year and
+does not treat expired-plan or grant-authority language as outstanding award
+evidence. The focused owner suite passes 43 tests. SCIA remains NO-GO at
+`equity_awards` because a complete issuer-wide award absence witness has not
+been admitted. No #500 acceptance item changed.
+
 Exact-head Fundamental Service run `52549062165` on PR head
 `4335f7c019f2ff9c800ef35b887efac8fad823c5` failed 12 tests after 7,788 passed
 and 872 skipped. The common failure was a stale V64 deployment qualification
