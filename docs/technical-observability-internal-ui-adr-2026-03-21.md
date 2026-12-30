@@ -60,8 +60,8 @@ So the UI question is not whether to show these capabilities, but how to expose 
 ### Frontend architecture drivers
 
 - The repo currently uses a single-page workspace pattern plus explicit tabs inside detail panels.
-- `frontend/.agent/skills/composition-patterns` argues against boolean-mode sprawl and favors explicit variants and composition.
-- `frontend/.agent/skills/react-best-practices` favors clear fetch boundaries and avoiding unnecessary client-side complexity.
+- Vercel React composition patterns favor explicit variants and composition. [Original vendored guidance](https://github.com/sosodennis/value-investment-agent/blob/92b8b86f0bb57e328b9a6839faa249a3e6b0e866/frontend/.agent/skills/composition-patterns/SKILL.md)
+- Vercel React best practices favor clear fetch boundaries and simpler client code. [Original vendored guidance](https://github.com/sosodennis/value-investment-agent/blob/92b8b86f0bb57e328b9a6839faa249a3e6b0e866/frontend/.agent/skills/react-best-practices/SKILL.md)
 
 ## Decision
 
