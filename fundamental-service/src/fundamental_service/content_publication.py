@@ -7,12 +7,15 @@ import re
 import stat
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TypeAlias
+from typing import TYPE_CHECKING, TypeAlias
 
-from .source_errors import SnapshotError
+if TYPE_CHECKING:
+    from .snapshots import SnapshotError
 
 
 def _refused(code: str, message: str) -> SnapshotError:
+    from .snapshots import SnapshotError
+
     return SnapshotError(code, message)
 
 

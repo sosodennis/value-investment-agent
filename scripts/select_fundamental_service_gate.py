@@ -7,23 +7,13 @@ from pathlib import Path
 import sys
 
 
-SERVICE_PATH_PREFIXES = (
-    "fundamental-service/",
-    "finance-agent-core/src/shared/internal_services/",
-    "compose/verification/docker-compose.issue280-operations.yml",
-    "compose/verification/docker-compose.parser-actions.yml",
-)
-SERVICE_CONTRACT_PATHS = {
-    ".github/workflows/monorepo-contract-gates.yml",
-    "contracts/openapi.json",
-    "scripts/generate-contracts.sh",
-}
+GUIDANCE_PATHS = frozenset({"AGENTS.md", "docs/README.md", "docs/backend-guideline.md"})
 
 
 def fundamental_service_changed(paths: list[str]) -> bool:
-    return any(
-        path in SERVICE_CONTRACT_PATHS
-        or any(path.startswith(prefix) for prefix in SERVICE_PATH_PREFIXES)
+    return not paths or any(
+        path not in GUIDANCE_PATHS
+        and not (path.startswith("docs/research-paper/") and path.endswith(".md"))
         for path in paths
     )
 
@@ -32,7 +22,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--github-output", type=Path, required=True)
     args = parser.parse_args()
-    paths = [line.strip() for line in sys.stdin if line.strip()]
+    paths = [path for path in sys.stdin.read().split("\0") if path]
     value = str(fundamental_service_changed(paths)).lower()
     with args.github_output.open("a", encoding="utf-8") as output:
         output.write(f"fundamental_service={value}\n")

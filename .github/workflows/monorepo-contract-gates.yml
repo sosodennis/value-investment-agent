@@ -34,21 +34,12 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PUSH_BEFORE_SHA: ${{ github.event.before }}
-          EVENT_SHA: ${{ github.sha }}
         run: |
-          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
-            base_sha="${PR_BASE_SHA}"
-            head_sha="${PR_HEAD_SHA}"
-          elif [[ "${EVENT_NAME}" == "push" && ! "${PUSH_BEFORE_SHA}" =~ ^0+$ ]]; then
-            base_sha="${PUSH_BEFORE_SHA}"
-            head_sha="${EVENT_SHA}"
-          else
+          if [[ "${EVENT_NAME}" != "pull_request" ]]; then
             printf 'fundamental_service=true\n' >> "${GITHUB_OUTPUT}"
             exit 0
           fi
-          git diff --name-only --no-renames "${base_sha}" "${head_sha}" \
+          git diff --name-only --no-renames -z "${PR_BASE_SHA}" HEAD \
             | python3 scripts/select_fundamental_service_gate.py \
                 --github-output "${GITHUB_OUTPUT}"
 
@@ -123,6 +114,12 @@ jobs:
 
       - name: Install frozen Fundamental Service dependencies
         run: uv sync --frozen --extra dev --project fundamental-service
+
+      - name: Verify retained annual mapping qualification
+        run: >
+          uv run --frozen --project fundamental-service python -c
+          'from fundamental_service.retained_annual_mapping import retained_annual_mapping_policy;
+          retained_annual_mapping_policy()'
 
       - name: Check Fundamental Service lint
         run: uvx --from ruff==0.14.10 ruff check fundamental-service

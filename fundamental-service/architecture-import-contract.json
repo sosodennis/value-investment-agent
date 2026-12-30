@@ -6,6 +6,300 @@
       "reference": [
         {
           "kind": "from-child",
+          "line": 39,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 39,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.application",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 44,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 44,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.application.service",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 107,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 107,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.conditional_revision",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 49,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 49,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.enterprise_research_api",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 84,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 84,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.fiscal_release_runtime",
+      "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 45,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 45,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.issuer_operating_release",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 166,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 166,
+          "path": "fundamental-service/src/fundamental_service/app.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.app",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.valuation_preparation",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 3,
+          "path": "fundamental-service/src/fundamental_service/application/__init__.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 3,
+          "path": "fundamental-service/src/fundamental_service/application/__init__.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.application",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.application.service",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.application.service",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.conditional_revision",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 109,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 109,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.application.service",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.enterprise_research",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 115,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 115,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.application.service",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.enterprise_research_api",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 96,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 96,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.application.service",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.equity_award_evidence",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 135,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 135,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.application.service",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.issuer_operating_release",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 235,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 235,
+          "path": "fundamental-service/src/fundamental_service/application/service.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.application.service",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.valuation_preparation",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
           "line": 7,
           "path": "fundamental-service/src/fundamental_service/artifact_evidence.py"
         },
@@ -41,6 +335,90 @@
       "source_owner": "release-and-evidence",
       "target": "fundamental_service.replay",
       "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 27,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 27,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.automatic_data_release",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.automatic_market_authority",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.automatic_data_release",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.automatic_release_evidence",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 60,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 60,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.automatic_data_release",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.release_runner",
+      "target_owner": "application-and-composition"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 70,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 70,
+          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.automatic_data_release",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.source_plan_contracts",
+      "target_owner": "source-evidence"
     },
     {
       "cycle_edge_context": "runtime",
@@ -426,6 +804,90 @@
       "reference": [
         {
           "kind": "from-child",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.automatic_market_authority",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.current_preparation",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 26,
+          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 26,
+          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.automatic_market_authority",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.original_source_plan",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 32,
+          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 32,
+          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.automatic_market_authority",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.source_plan_contracts",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 26,
+          "path": "fundamental-service/src/fundamental_service/automatic_release_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 26,
+          "path": "fundamental-service/src/fundamental_service/automatic_release_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.automatic_release_evidence",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.release_runner",
+      "target_owner": "application-and-composition"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
           "line": 12,
           "path": "fundamental-service/src/fundamental_service/command_artifacts.py"
         },
@@ -489,6 +951,79 @@
       "reference": [
         {
           "kind": "from-child",
+          "line": 27,
+          "path": "fundamental-service/src/fundamental_service/conditional_revision.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 27,
+          "path": "fundamental-service/src/fundamental_service/conditional_revision.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.conditional_revision",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.valuation_preparation",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime-and-type-checking",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/content_publication.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/content_publication.py"
+        },
+        {
+          "kind": "from-child",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/content_publication.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 17,
+          "path": "fundamental-service/src/fundamental_service/content_publication.py"
+        }
+      ],
+      "removal_condition": "Separate the shared snapshot error from storage and verify the qualified successor.",
+      "source": "fundamental_service.content_publication",
+      "source_owner": "shared-contract-or-storage",
+      "target": "fundamental_service.snapshots",
+      "target_owner": "shared-contract-or-storage"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/current_preparation.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 15,
+          "path": "fundamental-service/src/fundamental_service/current_preparation.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.current_preparation",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.source_plan_contracts",
+      "target_owner": "source-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
           "line": 20,
           "path": "fundamental-service/src/fundamental_service/data_releases.py"
         },
@@ -524,6 +1059,153 @@
       "source_owner": "release-and-evidence",
       "target": "fundamental_service.publication_codec",
       "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 25,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 25,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.enterprise_research",
+      "source_owner": "valuation",
+      "target": "fundamental_service.enterprise_sensitivity",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 31,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 31,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.enterprise_research",
+      "source_owner": "valuation",
+      "target": "fundamental_service.operating_forecast",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 35,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 35,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.enterprise_research",
+      "source_owner": "valuation",
+      "target": "fundamental_service.valuation_preparation",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 11,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research_api.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 11,
+          "path": "fundamental-service/src/fundamental_service/enterprise_research_api.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.enterprise_research_api",
+      "source_owner": "valuation",
+      "target": "fundamental_service.enterprise_research",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 14,
+          "path": "fundamental-service/src/fundamental_service/enterprise_sensitivity.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 14,
+          "path": "fundamental-service/src/fundamental_service/enterprise_sensitivity.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.enterprise_sensitivity",
+      "source_owner": "valuation",
+      "target": "fundamental_service.operating_forecast",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 16,
+          "path": "fundamental-service/src/fundamental_service/equity_award_evidence.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 16,
+          "path": "fundamental-service/src/fundamental_service/equity_award_evidence.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.equity_award_evidence",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.equity_coverage",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 3297,
+          "path": "fundamental-service/src/fundamental_service/equity_coverage.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 3297,
+          "path": "fundamental-service/src/fundamental_service/equity_coverage.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.equity_coverage",
+      "source_owner": "accounting-and-mapping",
+      "target": "fundamental_service.app",
+      "target_owner": "application-and-composition"
     },
     {
       "cycle_edge_context": "runtime",
@@ -960,6 +1642,27 @@
       "reference": [
         {
           "kind": "from-child",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/fiscal_release_runtime.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/fiscal_release_runtime.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.fiscal_release_runtime",
+      "source_owner": "statement-and-fiscal",
+      "target": "fundamental_service.automatic_data_release",
+      "target_owner": "fundamental-owner-review"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
           "line": 1190,
           "path": "fundamental-service/src/fundamental_service/fiscal_releases.py"
         },
@@ -1326,6 +2029,48 @@
       "reference": [
         {
           "kind": "from-child",
+          "line": 31,
+          "path": "fundamental-service/src/fundamental_service/issuer_operating_release.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 31,
+          "path": "fundamental-service/src/fundamental_service/issuer_operating_release.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.issuer_operating_release",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.operating_forecast",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 37,
+          "path": "fundamental-service/src/fundamental_service/issuer_operating_release.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 37,
+          "path": "fundamental-service/src/fundamental_service/issuer_operating_release.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.issuer_operating_release",
+      "source_owner": "fundamental-owner-review",
+      "target": "fundamental_service.release_runner",
+      "target_owner": "application-and-composition"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
           "line": 10,
           "path": "fundamental-service/src/fundamental_service/issuer_release_evidence.py"
         },
@@ -1549,6 +2294,48 @@
       "source_owner": "shared-contract-or-storage",
       "target": "fundamental_service.replay",
       "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 33,
+          "path": "fundamental-service/src/fundamental_service/operating_forecast.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 33,
+          "path": "fundamental-service/src/fundamental_service/operating_forecast.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.operating_forecast",
+      "source_owner": "valuation",
+      "target": "fundamental_service.valuation_preparation",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 54,
+          "path": "fundamental-service/src/fundamental_service/original_source_plan.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 54,
+          "path": "fundamental-service/src/fundamental_service/original_source_plan.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.original_source_plan",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.source_plan_contracts",
+      "target_owner": "source-evidence"
     },
     {
       "cycle_edge_context": "runtime",
@@ -2007,6 +2794,48 @@
       "reference": [
         {
           "kind": "from-child",
+          "line": 79,
+          "path": "fundamental-service/src/fundamental_service/release_runner.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 79,
+          "path": "fundamental-service/src/fundamental_service/release_runner.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.release_runner",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.equity_award_evidence",
+      "target_owner": "accounting-and-mapping"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 143,
+          "path": "fundamental-service/src/fundamental_service/release_runner.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 143,
+          "path": "fundamental-service/src/fundamental_service/release_runner.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.release_runner",
+      "source_owner": "application-and-composition",
+      "target": "fundamental_service.valuation_preparation",
+      "target_owner": "valuation"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
           "line": 28,
           "path": "fundamental-service/src/fundamental_service/replay.py"
         },
@@ -2070,6 +2899,27 @@
       "reference": [
         {
           "kind": "from-child",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/snapshots.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 13,
+          "path": "fundamental-service/src/fundamental_service/snapshots.py"
+        }
+      ],
+      "removal_condition": "Separate the shared snapshot error from storage and verify the qualified successor.",
+      "source": "fundamental_service.snapshots",
+      "source_owner": "shared-contract-or-storage",
+      "target": "fundamental_service.content_publication",
+      "target_owner": "shared-contract-or-storage"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
           "line": 84,
           "path": "fundamental-service/src/fundamental_service/source_acquisition.py"
         },
@@ -2084,6 +2934,27 @@
       "source_owner": "source-evidence",
       "target": "fundamental_service.fiscal_source_validation",
       "target_owner": "statement-and-fiscal"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/source_plan_contracts.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 22,
+          "path": "fundamental-service/src/fundamental_service/source_plan_contracts.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.source_plan_contracts",
+      "source_owner": "source-evidence",
+      "target": "fundamental_service.equity_coverage",
+      "target_owner": "accounting-and-mapping"
     },
     {
       "cycle_edge_context": "runtime",
@@ -2273,6 +3144,27 @@
       "source_owner": "source-evidence",
       "target": "fundamental_service.data_releases",
       "target_owner": "release-and-evidence"
+    },
+    {
+      "cycle_edge_context": "runtime",
+      "issue": 696,
+      "reference": [
+        {
+          "kind": "from-child",
+          "line": 73,
+          "path": "fundamental-service/src/fundamental_service/valuation_preparation.py"
+        },
+        {
+          "kind": "from-module",
+          "line": 73,
+          "path": "fundamental-service/src/fundamental_service/valuation_preparation.py"
+        }
+      ],
+      "removal_condition": "Remove from the cycle in the CLI composition extraction after qualified replay.",
+      "source": "fundamental_service.valuation_preparation",
+      "source_owner": "valuation",
+      "target": "fundamental_service.equity_award_evidence",
+      "target_owner": "accounting-and-mapping"
     }
   ],
   "dynamic_import_inventory": [
@@ -2308,15 +3200,7 @@
       "path": "fundamental-service/src/fundamental_service/issuer_preparation_runner.py"
     }
   ],
-  "forbidden_edges": [
-    {
-      "issue": 696,
-      "owner": "accounting-and-mapping",
-      "removal_condition": "This composition inversion was removed by the empty-award review runner. Keep this edge absent.",
-      "source": "fundamental_service.equity_coverage",
-      "target": "fundamental_service.app"
-    }
-  ],
+  "forbidden_edges": [],
   "main_baseline_commit": "cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87",
   "main_baseline_cyclic_edges": 146,
   "main_baseline_edges": 2199,
@@ -2326,903 +3210,9 @@
   "method": "stdlib AST over fundamental-service/src/fundamental_service. Resolve local absolute and relative import statements to files in the package, then deduplicate source-target pairs.",
   "notes": [
     "Cycle-edge records are exact reviewed debt, not import suppressions. The check requires equality so both newly cyclic edges and stale records fail.",
-    "The verified empty-award CLI move removed the 20-module cycle component from the main baseline. Forty exact baseline cycle edges are recorded as completed removals.",
+    "The CLI composition and snapshot publication cycles remain active debt. Runtime extraction must ship with a retained annual execution successor.",
     "New acyclic edges remain visible in graph metrics. Add layer and private-facade rules only after owner APIs and the full module-to-owner map are verified.",
     "Dynamic imports are inventoried separately. The static AST graph does not prove their complete runtime target set."
   ],
-  "schema_version": 1,
-  "verified_cycle_edge_removals": [
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 39,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 39,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.app",
-      "source_owner": "application-and-composition",
-      "target": "fundamental_service.application",
-      "target_owner": "fundamental-owner-review"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 44,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 44,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.app",
-      "source_owner": "application-and-composition",
-      "target": "fundamental_service.application.service",
-      "target_owner": "fundamental-owner-review"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 107,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 107,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.app",
-      "source_owner": "application-and-composition",
-      "target": "fundamental_service.conditional_revision",
-      "target_owner": "fundamental-owner-review"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 49,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 49,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.app",
-      "source_owner": "application-and-composition",
-      "target": "fundamental_service.enterprise_research_api",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 84,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 84,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.app",
-      "source_owner": "application-and-composition",
-      "target": "fundamental_service.fiscal_release_runtime",
-      "target_owner": "statement-and-fiscal"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 45,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 45,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.app",
-      "source_owner": "application-and-composition",
-      "target": "fundamental_service.issuer_operating_release",
-      "target_owner": "fundamental-owner-review"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 166,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 166,
-          "path": "fundamental-service/src/fundamental_service/app.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.app",
-      "source_owner": "application-and-composition",
-      "target": "fundamental_service.valuation_preparation",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 3,
-          "path": "fundamental-service/src/fundamental_service/application/__init__.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 3,
-          "path": "fundamental-service/src/fundamental_service/application/__init__.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.application",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.application.service",
-      "target_owner": "fundamental-owner-review"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 15,
-          "path": "fundamental-service/src/fundamental_service/application/service.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 15,
-          "path": "fundamental-service/src/fundamental_service/application/service.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.application.service",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.conditional_revision",
-      "target_owner": "fundamental-owner-review"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 109,
-          "path": "fundamental-service/src/fundamental_service/application/service.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 109,
-          "path": "fundamental-service/src/fundamental_service/application/service.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.application.service",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.enterprise_research",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 115,
-          "path": "fundamental-service/src/fundamental_service/application/service.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 115,
-          "path": "fundamental-service/src/fundamental_service/application/service.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.application.service",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.enterprise_research_api",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 96,
-          "path": "fundamental-service/src/fundamental_service/application/service.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 96,
-          "path": "fundamental-service/src/fundamental_service/application/service.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.application.service",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.equity_award_evidence",
-      "target_owner": "accounting-and-mapping"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 135,
-          "path": "fundamental-service/src/fundamental_service/application/service.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 135,
-          "path": "fundamental-service/src/fundamental_service/application/service.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.application.service",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.issuer_operating_release",
-      "target_owner": "fundamental-owner-review"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 235,
-          "path": "fundamental-service/src/fundamental_service/application/service.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 235,
-          "path": "fundamental-service/src/fundamental_service/application/service.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.application.service",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.valuation_preparation",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 27,
-          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 27,
-          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.automatic_data_release",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.automatic_market_authority",
-      "target_owner": "fundamental-owner-review"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 22,
-          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 22,
-          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.automatic_data_release",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.automatic_release_evidence",
-      "target_owner": "fundamental-owner-review"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 60,
-          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 60,
-          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.automatic_data_release",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.release_runner",
-      "target_owner": "application-and-composition"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 70,
-          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 70,
-          "path": "fundamental-service/src/fundamental_service/automatic_data_release.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.automatic_data_release",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.source_plan_contracts",
-      "target_owner": "source-evidence"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 17,
-          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 17,
-          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.automatic_market_authority",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.current_preparation",
-      "target_owner": "fundamental-owner-review"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 26,
-          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 26,
-          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.automatic_market_authority",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.original_source_plan",
-      "target_owner": "source-evidence"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 32,
-          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 32,
-          "path": "fundamental-service/src/fundamental_service/automatic_market_authority.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.automatic_market_authority",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.source_plan_contracts",
-      "target_owner": "source-evidence"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 26,
-          "path": "fundamental-service/src/fundamental_service/automatic_release_evidence.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 26,
-          "path": "fundamental-service/src/fundamental_service/automatic_release_evidence.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.automatic_release_evidence",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.release_runner",
-      "target_owner": "application-and-composition"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 27,
-          "path": "fundamental-service/src/fundamental_service/conditional_revision.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 27,
-          "path": "fundamental-service/src/fundamental_service/conditional_revision.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.conditional_revision",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.valuation_preparation",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 15,
-          "path": "fundamental-service/src/fundamental_service/current_preparation.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 15,
-          "path": "fundamental-service/src/fundamental_service/current_preparation.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.current_preparation",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.source_plan_contracts",
-      "target_owner": "source-evidence"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 25,
-          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 25,
-          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.enterprise_research",
-      "source_owner": "valuation",
-      "target": "fundamental_service.enterprise_sensitivity",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 31,
-          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 31,
-          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.enterprise_research",
-      "source_owner": "valuation",
-      "target": "fundamental_service.operating_forecast",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 35,
-          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 35,
-          "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.enterprise_research",
-      "source_owner": "valuation",
-      "target": "fundamental_service.valuation_preparation",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 11,
-          "path": "fundamental-service/src/fundamental_service/enterprise_research_api.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 11,
-          "path": "fundamental-service/src/fundamental_service/enterprise_research_api.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.enterprise_research_api",
-      "source_owner": "valuation",
-      "target": "fundamental_service.enterprise_research",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 14,
-          "path": "fundamental-service/src/fundamental_service/enterprise_sensitivity.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 14,
-          "path": "fundamental-service/src/fundamental_service/enterprise_sensitivity.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.enterprise_sensitivity",
-      "source_owner": "valuation",
-      "target": "fundamental_service.operating_forecast",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 16,
-          "path": "fundamental-service/src/fundamental_service/equity_award_evidence.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 16,
-          "path": "fundamental-service/src/fundamental_service/equity_award_evidence.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.equity_award_evidence",
-      "source_owner": "accounting-and-mapping",
-      "target": "fundamental_service.equity_coverage",
-      "target_owner": "accounting-and-mapping"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 3297,
-          "path": "fundamental-service/src/fundamental_service/equity_coverage.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 3297,
-          "path": "fundamental-service/src/fundamental_service/equity_coverage.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.equity_coverage",
-      "source_owner": "accounting-and-mapping",
-      "target": "fundamental_service.app",
-      "target_owner": "application-and-composition"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 22,
-          "path": "fundamental-service/src/fundamental_service/fiscal_release_runtime.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 22,
-          "path": "fundamental-service/src/fundamental_service/fiscal_release_runtime.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.fiscal_release_runtime",
-      "source_owner": "statement-and-fiscal",
-      "target": "fundamental_service.automatic_data_release",
-      "target_owner": "fundamental-owner-review"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 31,
-          "path": "fundamental-service/src/fundamental_service/issuer_operating_release.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 31,
-          "path": "fundamental-service/src/fundamental_service/issuer_operating_release.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.issuer_operating_release",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.operating_forecast",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 37,
-          "path": "fundamental-service/src/fundamental_service/issuer_operating_release.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 37,
-          "path": "fundamental-service/src/fundamental_service/issuer_operating_release.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.issuer_operating_release",
-      "source_owner": "fundamental-owner-review",
-      "target": "fundamental_service.release_runner",
-      "target_owner": "application-and-composition"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 33,
-          "path": "fundamental-service/src/fundamental_service/operating_forecast.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 33,
-          "path": "fundamental-service/src/fundamental_service/operating_forecast.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.operating_forecast",
-      "source_owner": "valuation",
-      "target": "fundamental_service.valuation_preparation",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 54,
-          "path": "fundamental-service/src/fundamental_service/original_source_plan.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 54,
-          "path": "fundamental-service/src/fundamental_service/original_source_plan.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.original_source_plan",
-      "source_owner": "source-evidence",
-      "target": "fundamental_service.source_plan_contracts",
-      "target_owner": "source-evidence"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 79,
-          "path": "fundamental-service/src/fundamental_service/release_runner.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 79,
-          "path": "fundamental-service/src/fundamental_service/release_runner.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.release_runner",
-      "source_owner": "application-and-composition",
-      "target": "fundamental_service.equity_award_evidence",
-      "target_owner": "accounting-and-mapping"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 143,
-          "path": "fundamental-service/src/fundamental_service/release_runner.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 143,
-          "path": "fundamental-service/src/fundamental_service/release_runner.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.release_runner",
-      "source_owner": "application-and-composition",
-      "target": "fundamental_service.valuation_preparation",
-      "target_owner": "valuation"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 22,
-          "path": "fundamental-service/src/fundamental_service/source_plan_contracts.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 22,
-          "path": "fundamental-service/src/fundamental_service/source_plan_contracts.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.source_plan_contracts",
-      "source_owner": "source-evidence",
-      "target": "fundamental_service.equity_coverage",
-      "target_owner": "accounting-and-mapping"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 73,
-          "path": "fundamental-service/src/fundamental_service/valuation_preparation.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 73,
-          "path": "fundamental-service/src/fundamental_service/valuation_preparation.py"
-        }
-      ],
-      "removal_condition": "Removed by the #696 empty-award review CLI composition extraction. Preserve command behavior and signed evidence.",
-      "source": "fundamental_service.valuation_preparation",
-      "source_owner": "valuation",
-      "target": "fundamental_service.equity_award_evidence",
-      "target_owner": "accounting-and-mapping"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 13,
-          "path": "fundamental-service/src/fundamental_service/content_publication.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 13,
-          "path": "fundamental-service/src/fundamental_service/content_publication.py"
-        },
-        {
-          "kind": "from-child",
-          "line": 17,
-          "path": "fundamental-service/src/fundamental_service/content_publication.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 17,
-          "path": "fundamental-service/src/fundamental_service/content_publication.py"
-        }
-      ],
-      "removal_condition": "Removed by moving the common source-plane exception type to its lower-owned source_errors module. Preserve the SnapshotError public import and existing error codes.",
-      "source": "fundamental_service.content_publication",
-      "source_owner": "shared-contract-or-storage",
-      "target": "fundamental_service.snapshots",
-      "target_owner": "shared-contract-or-storage"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 13,
-          "path": "fundamental-service/src/fundamental_service/snapshots.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 13,
-          "path": "fundamental-service/src/fundamental_service/snapshots.py"
-        }
-      ],
-      "removal_condition": "Removed by moving the common source-plane exception type to its lower-owned source_errors module. Preserve the SnapshotError public import and existing error codes.",
-      "source": "fundamental_service.snapshots",
-      "source_owner": "shared-contract-or-storage",
-      "target": "fundamental_service.content_publication",
-      "target_owner": "shared-contract-or-storage"
-    }
-  ]
+  "schema_version": 1
 }

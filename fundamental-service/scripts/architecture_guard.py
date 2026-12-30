@@ -161,11 +161,31 @@ def check(
     type_only_components = _components(modules, type_only_edges)
     cycles = _cycle_edges(all_edges, components)
     contract = _load_contract(contract_path)
-    expected_cycles = {
-        (item["source"], item["target"])
-        for item in contract["active_legacy_cycle_edges"]
-    }
     failures = []
+    expected_cycles = set()
+    for item in contract["active_legacy_cycle_edges"]:
+        edge = (item["source"], item["target"])
+        label = f"{edge[0]} -> {edge[1]}"
+        if edge in expected_cycles:
+            failures.append(f"duplicate legacy cycle edge: {label}")
+        expected_cycles.add(edge)
+        if not item.get("issue") or any(
+            not item.get(field, "").strip()
+            for field in ("source_owner", "target_owner", "removal_condition")
+        ):
+            failures.append(f"unowned legacy cycle edge: {label}")
+        if edge in cycles:
+            context = "type-checking-only"
+            if edge in runtime_edges:
+                context = (
+                    "runtime-and-type-checking"
+                    if edge in type_only_edges
+                    else "runtime"
+                )
+            if item.get("cycle_edge_context") != context:
+                failures.append(
+                    f"legacy cycle edge context changed to {context}: {label}"
+                )
     if cycles != expected_cycles:
         for source, target in sorted(cycles - expected_cycles):
             failures.append(f"new cyclic import edge: {source} -> {target}")
@@ -187,7 +207,7 @@ def check(
         "cyclic_components": len(components),
         "cyclic_modules": sum(map(len, components)),
         "cyclic_edges": len(cycles),
-        "runtime_cyclic_edges": len(cycles & runtime_edges),
+        "runtime_cyclic_edges": len(_cycle_edges(runtime_edges, runtime_components)),
         "type_checking_only_cyclic_edges": len(cycles - runtime_edges),
         "cycle_edges_with_both_contexts": len(cycles & runtime_edges & type_only_edges),
         "runtime_cyclic_components": len(runtime_components),
@@ -245,6 +265,7 @@ def _self_test() -> None:
         contract_path.write_text(json.dumps(contract), encoding="utf-8")
         failures, _ = check(package, contract_path)
         assert any("stale legacy cycle edge" in item for item in failures), failures
+        assert any("unowned legacy cycle edge" in item for item in failures), failures
 
         contract["active_legacy_cycle_edges"] = []
         contract["forbidden_edges"] = [
