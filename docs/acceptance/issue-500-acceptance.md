@@ -779,7 +779,7 @@ standard-accounting, and composite-debt source closure. The official retained
 replay matches 500 mapping decisions (490 approved, 10 abstained), four
 publications, and 20 classifications. V24 adds no filing, mapping, release, or
 valuation authority. The V22 historical replay evidence is in
-[retained-execution-v22](issue-500-evidence/retained-execution-v22/README.md).
+[archived V22 qualification record](https://github.com/sosodennis/value-investment-agent/blob/9ee43fa17e41b1587d9298c9224c515fe5f54068/docs/acceptance/issue-500-evidence/retained-execution-v22/README.md).
 
 The current composite-debt/common-share owner changes exposed a stale
 deployment closure: exact-head run `50523879577` failed ten retained annual
