@@ -162,6 +162,36 @@ def test_unrelated_legacy_breakage_does_not_block(repo):
     assert "new-missing" in errors[0]
 
 
+def test_new_outgoing_links_in_changed_secondary_document_are_checked(repo):
+    write(repo, "docs/design.md", "# Design\n[Existing](prior-gap.md)\n")
+    base = commit(repo)
+    write(
+        repo,
+        "docs/design.md",
+        "# Design\n[Existing](prior-gap.md)\n[New](new-gap.md#contract)\n",
+    )
+    errors, _ = check(repo, base)
+    assert errors == ["docs/design.md: new-gap.md#contract: missing file"]
+
+
+def test_deleted_non_markdown_asset_is_checked_from_unchanged_document(repo):
+    write(repo, "docs/example.md", "[Fixture](example.json)\n")
+    write(repo, "docs/example.json", "{}\n")
+    base = commit(repo)
+    (repo / "docs/example.json").unlink()
+    errors, _ = check(repo, base)
+    assert errors == ["docs/example.md: example.json: missing file"]
+
+
+def test_removed_directory_is_checked_from_unchanged_document(repo):
+    write(repo, "docs/example.md", "[Fixtures](fixtures/)\n")
+    write(repo, "docs/fixtures/example.json", "{}\n")
+    base = commit(repo)
+    (repo / "docs/fixtures/example.json").unlink()
+    errors, _ = check(repo, base)
+    assert errors == ["docs/example.md: fixtures/: missing file"]
+
+
 def test_no_document_change_still_returns_success(repo):
     base = git(repo, "rev-parse", "HEAD")
     write(repo, "example-service/src/owner.py", "# Code-only change\n")
