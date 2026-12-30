@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 from collections import defaultdict
 from pathlib import Path
 
@@ -13,34 +14,47 @@ SKILL_NAME = re.compile(
 
 
 def check_skill_entries(root: Path) -> list[str]:
-    active_roots = [root / ".agents/skills", *root.glob("*/.agents/skills")]
+    entries = subprocess.run(
+        [
+            "git",
+            "ls-files",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "-z",
+            "--",
+            ":(glob)**/SKILL.md",
+        ],
+        cwd=root,
+        capture_output=True,
+        check=True,
+        encoding="utf-8",
+    ).stdout
     skills_by_name: dict[str, list[str]] = defaultdict(list)
     failures = []
-    for directory in sorted(active_roots):
-        for entry in sorted(directory.glob("*/SKILL.md")):
-            relative = entry.relative_to(root).as_posix()
-            sections = entry.read_text(encoding="utf-8").split("---", 2)
-            frontmatter = sections[1] if len(sections) == 3 and not sections[0] else ""
-            names = SKILL_NAME.findall(frontmatter)
-            if len(names) != 1:
-                failures.append(f"skill entry must declare one name: {relative}")
-                continue
-            skills_by_name[names[0]].append(relative)
+    for relative in sorted(set(entries.split("\0"))):
+        path = Path(relative)
+        entry = root / path
+        if not entry.is_file():
+            continue
+        if path.parts[-4:-2] == (".agent", "skills") or path.parts[-3:-2] == (
+            ".agent",
+        ):
+            failures.append(f"skill outside Codex discovery root: {relative}")
+            continue
+        if path.parts[-4:-2] != (".agents", "skills"):
+            continue
+        sections = entry.read_text(encoding="utf-8").split("---", 2)
+        frontmatter = sections[1] if len(sections) == 3 and not sections[0] else ""
+        names = SKILL_NAME.findall(frontmatter)
+        if len(names) != 1:
+            failures.append(f"skill entry must declare one name: {relative}")
+            continue
+        skills_by_name[names[0]].append(relative)
 
     for name, entries in sorted(skills_by_name.items()):
         if len(entries) > 1:
             failures.append(f"duplicate active skill {name}: {', '.join(entries)}")
-
-    for pattern in (
-        ".agent/*/SKILL.md",
-        ".agent/skills/*/SKILL.md",
-        "*/.agent/*/SKILL.md",
-        "*/.agent/skills/*/SKILL.md",
-    ):
-        for entry in sorted(root.glob(pattern)):
-            failures.append(
-                f"skill outside Codex discovery root: {entry.relative_to(root)}"
-            )
     return failures
 
 
@@ -116,6 +130,7 @@ def _self_test(root: Path) -> None:
     assert check(root) == [], check(root)
     with tempfile.TemporaryDirectory(prefix="architecture-guidance-") as temporary:
         minimal = Path(temporary)
+        subprocess.run(["git", "init", "--quiet", str(minimal)], check=True)
         for relative in (
             "docs/README.md",
             ".agents/skills/architecture-standard-enforcer/SKILL.md",
@@ -140,7 +155,7 @@ def _self_test(root: Path) -> None:
         assert any(
             "service-architecture-review" in failure for failure in failures
         ), failures
-        duplicate = minimal / "frontend/.agents/skills/alternate/SKILL.md"
+        duplicate = minimal / "frontend/widget/.agents/skills/alternate/SKILL.md"
         duplicate.parent.mkdir(parents=True)
         duplicate.write_text("---\nname: architecture-standard-enforcer\n---\n")
         failures = check_skill_entries(minimal)
