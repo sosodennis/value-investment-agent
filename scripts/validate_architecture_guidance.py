@@ -3,7 +3,45 @@
 from __future__ import annotations
 
 import argparse
+import re
+from collections import defaultdict
 from pathlib import Path
+
+SKILL_NAME = re.compile(
+    r"""^name:[ 	]*["']?([a-zA-Z0-9-]+)["']?[ 	]*$""", re.MULTILINE
+)
+
+
+def check_skill_entries(root: Path) -> list[str]:
+    active_roots = [root / ".agents/skills", *root.glob("*/.agents/skills")]
+    skills_by_name: dict[str, list[str]] = defaultdict(list)
+    failures = []
+    for directory in sorted(active_roots):
+        for entry in sorted(directory.glob("*/SKILL.md")):
+            relative = entry.relative_to(root).as_posix()
+            sections = entry.read_text(encoding="utf-8").split("---", 2)
+            frontmatter = sections[1] if len(sections) == 3 and not sections[0] else ""
+            names = SKILL_NAME.findall(frontmatter)
+            if len(names) != 1:
+                failures.append(f"skill entry must declare one name: {relative}")
+                continue
+            skills_by_name[names[0]].append(relative)
+
+    for name, entries in sorted(skills_by_name.items()):
+        if len(entries) > 1:
+            failures.append(f"duplicate active skill {name}: {', '.join(entries)}")
+
+    for pattern in (
+        ".agent/*/SKILL.md",
+        ".agent/skills/*/SKILL.md",
+        "*/.agent/*/SKILL.md",
+        "*/.agent/skills/*/SKILL.md",
+    ):
+        for entry in sorted(root.glob(pattern)):
+            failures.append(
+                f"skill outside Codex discovery root: {entry.relative_to(root)}"
+            )
+    return failures
 
 
 def check(root: Path) -> list[str]:
@@ -12,7 +50,7 @@ def check(root: Path) -> list[str]:
         "AGENTS.md",
         "docs/README.md",
         ".agents/skills/architecture-standard-enforcer/SKILL.md",
-        "finance-agent-core/.agent/architecture-modification-planner/SKILL.md",
+        ".agents/skills/architecture-modification-planner/SKILL.md",
         ".agents/skills/service-architecture-review/SKILL.md",
         "fundamental-service/docs/fundamental-enterprise-grade-target-state.md",
     )
@@ -29,9 +67,7 @@ def check(root: Path) -> list[str]:
     enforcer = (
         root / ".agents/skills/architecture-standard-enforcer/SKILL.md"
     ).read_text(encoding="utf-8")
-    planner_path = (
-        root / "finance-agent-core/.agent/architecture-modification-planner/SKILL.md"
-    )
+    planner_path = root / ".agents/skills/architecture-modification-planner/SKILL.md"
     planner = planner_path.read_text(encoding="utf-8")
     service_skill_path = root / ".agents/skills/service-architecture-review/SKILL.md"
     service_skill = service_skill_path.read_text(encoding="utf-8")
@@ -49,7 +85,7 @@ def check(root: Path) -> list[str]:
         ),
         (
             "service architecture skill",
-            "finance-agent-core/.agent/architecture-modification-planner/SKILL.md",
+            ".agents/skills/architecture-modification-planner/SKILL.md",
             service_skill,
         ),
         (
@@ -71,18 +107,7 @@ def check(root: Path) -> list[str]:
                 f"{owner} does not point to its canonical owner: {expected}"
             )
 
-    planner_paths = list(root.rglob("architecture-modification-planner/SKILL.md"))
-    if planner_paths != [planner_path]:
-        failures.append(
-            "repository must retain one canonical architecture-modification-planner skill"
-        )
-    enforcer_paths = list(root.rglob("architecture-standard-enforcer/SKILL.md"))
-    expected_enforcer = root / ".agents/skills/architecture-standard-enforcer/SKILL.md"
-    if enforcer_paths != [expected_enforcer]:
-        failures.append(
-            "repository must retain one canonical architecture-standard-enforcer skill"
-        )
-    return failures
+    return failures + check_skill_entries(root)
 
 
 def _self_test(root: Path) -> None:
@@ -94,16 +119,14 @@ def _self_test(root: Path) -> None:
         for relative in (
             "docs/README.md",
             ".agents/skills/architecture-standard-enforcer/SKILL.md",
-            "finance-agent-core/.agent/architecture-modification-planner/SKILL.md",
+            ".agents/skills/architecture-modification-planner/SKILL.md",
             ".agents/skills/service-architecture-review/SKILL.md",
             "fundamental-service/docs/fundamental-enterprise-grade-target-state.md",
         ):
+            source = root / relative
             path = minimal / relative
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(
-                "canonical architecture-standard-enforcer service-architecture-review ../.agents/skills/service-architecture-review/SKILL.md finance-agent-core/.agent/architecture-modification-planner/SKILL.md fundamental-service/docs/fundamental-enterprise-grade-target-state.md agent architecture independent services Internal service ownership and dependency direction\n",
-                encoding="utf-8",
-            )
+            path.write_bytes(source.read_bytes())
         (minimal / "AGENTS.md").write_text(
             "architecture-standard-enforcer service-architecture-review\n",
             encoding="utf-8",
@@ -116,6 +139,22 @@ def _self_test(root: Path) -> None:
         failures = check(minimal)
         assert any(
             "service-architecture-review" in failure for failure in failures
+        ), failures
+        duplicate = minimal / "frontend/.agents/skills/alternate/SKILL.md"
+        duplicate.parent.mkdir(parents=True)
+        duplicate.write_text("---\nname: architecture-standard-enforcer\n---\n")
+        failures = check_skill_entries(minimal)
+        assert any(
+            "duplicate active skill architecture-standard-enforcer" in failure
+            for failure in failures
+        ), failures
+        duplicate.unlink()
+        legacy = minimal / "frontend/.agent/skills/old/SKILL.md"
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text("---\nname: old\n---\n")
+        failures = check_skill_entries(minimal)
+        assert any(
+            "skill outside Codex discovery root" in failure for failure in failures
         ), failures
 
 
