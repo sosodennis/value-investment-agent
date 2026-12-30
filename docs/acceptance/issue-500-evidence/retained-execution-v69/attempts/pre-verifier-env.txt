@@ -1,0 +1,5 @@
+First V69 installed replay verification attempt
+
+The installed mapping and historical replays completed, but the chained verifier command was invoked without `ISSUE500_REPLAY_INPUT_LOCATOR` in its environment. `verify-v69.py` exited 1 with `AssertionError: ISSUE500_REPLAY_INPUT_LOCATOR is required for receipt verification`.
+
+The first corrected command mistakenly used a venv path relative to the installed worktree, which has no local `.venv`. It exited 127. The successful rerun supplied the exact replay locator and used the PR worktree venv by absolute path. Verification exited 0 with `PASS_CANDIDATE_AND_INSTALLED_LOADER`.
