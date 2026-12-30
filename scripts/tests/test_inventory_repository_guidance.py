@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from scripts.inventory_repository_guidance import build_inventory
+
 
 SCRIPT = Path(__file__).resolve().parents[1] / "inventory_repository_guidance.py"
 LEDGER = "docs/acceptance/issue-698/path-decisions.json"
@@ -18,7 +20,9 @@ def git(root, *args):
 
 
 @pytest.mark.parametrize("matches_target", [True, False])
-def test_inventory_binds_ledger_to_target_tree(tmp_path, matches_target):
+def test_strict_inventory_excludes_ledger_and_requires_committed_review(
+    tmp_path, matches_target
+):
     git(tmp_path, "init", "--quiet")
     git(tmp_path, "config", "user.email", "fixture@example.invalid")
     git(tmp_path, "config", "user.name", "Fixture")
@@ -69,10 +73,23 @@ def test_inventory_binds_ledger_to_target_tree(tmp_path, matches_target):
         text=True,
         check=False,
     )
-    rows = json.loads(report.read_text(encoding="utf-8"))["paths"]
-    ledger_row = next(row for row in rows if row["path"] == LEDGER)
-    expected_disposition = "retain" if matches_target else "needs_review"
-    assert ledger_row["disposition"] == expected_disposition
+    inventory = json.loads(report.read_text(encoding="utf-8"))
+    assert inventory["baseline_paths"] == inventory["current_paths"] == 1
+    assert inventory["excluded_metadata"] == [LEDGER]
+    assert [row["path"] for row in inventory["paths"]] == [f"scripts/{SCRIPT.name}"]
+    assert inventory["dispositions"] == {"retain": 1}
     assert result.returncode == (0 if matches_target else 1)
-    if matches_target:
-        assert ledger_row["blob"] == git(tmp_path, "rev-parse", f"HEAD:{LEDGER}")
+    if not matches_target:
+        assert "review does not match the target ledger" in result.stderr
+
+
+def test_build_inventory_reviews_other_paths_without_a_ledger_row():
+    path = "docs/acceptance/issue-698/qualification-audit.json"
+    baseline = {}
+    current = {LEDGER: "ledger-blob", path: "evidence-blob"}
+
+    rows = build_inventory(baseline, current, {})
+
+    assert [(row["path"], row["disposition"]) for row in rows] == [
+        (path, "needs_review")
+    ]

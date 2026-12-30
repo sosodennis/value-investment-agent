@@ -11,12 +11,12 @@ python3 scripts/inventory_repository_guidance.py \
   --base cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87 \
   --at HEAD \
   --review docs/acceptance/issue-698/path-decisions.json \
-  --output /tmp/repository-guidance-inventory.json
+  --output /tmp/repository-guidance-inventory.json --require-complete
 ```
 
-The report includes Markdown, other document formats, files under `docs` and skill roots, shared contracts, generated consumer artifacts, and guidance tooling. Use `--require-complete` for the final acceptance run. Each disposition refers to the exact tracked blob. Review a changed blob before carrying forward its last decision. For removal or migration, record the prior path and exact evidence. A migration also names the new tracked path.
+The report includes Markdown, other document formats, files under `docs` and skill roots, shared contracts, generated consumer artifacts, and guidance tooling. Each disposition refers to the exact tracked blob. Review a changed blob before carrying forward its last decision. For removal or migration, record the prior path and exact evidence. A migration also names the new tracked path.
 
-The report retains the decision ledger when the review input matches that file's exact blob in the target tree. This lets the ledger document its own retention without embedding its own hash. Use a clean checkout of the target commit for the final report.
+The report lists [the decision ledger](path-decisions.json) under `excluded_metadata`. Its own file is outside the disposition counts because it supplies the decisions. When the target tracks the ledger, `--require-complete` checks the supplied review's bytes against that Git blob. The strict run exits 0 when the bytes match and no reviewed paths are pending. Run it from a clean checkout of the target commit.
 
 The first batch records shared active skill entries and their bundle contents, workflow fixtures, and generated contracts. Skill bundles use their declared entry and tracked byte identities. The [pstack notice](../../../.agents/skills/poteto-mode/references/licenses/NOTICE.md) records the upstream works. Generated outputs follow the [contract index](../../../contracts/README.md) and their actual consumer or generator. The report uses `needs_review` for unreviewed paths, including acceptance evidence whose recovery consumers still need examination.
 
