@@ -131,6 +131,7 @@ class FundamentalEnterpriseResearchIntentV1(_StrictRequestModel):
     mapping_version: str = Field(min_length=1)
     history_window_years: Literal[3, 4, 5] | None = None
     capital_scenario: FundamentalConditionalShareScenarioIntentV1 | None = None
+    sensitivity_scenario_id: str | None = None
     working_capital_inputs: tuple[dict[str, JsonValue], ...] = ()
     scenarios: tuple[dict[str, JsonValue], ...] = Field(min_length=1, max_length=100)
 
@@ -154,6 +155,11 @@ class FundamentalEnterpriseResearchIntentV1(_StrictRequestModel):
             raise ValueError("enterprise research scenarios require scenario_id")
         if len(scenario_ids) != len(set(scenario_ids)):
             raise ValueError("enterprise research scenario identities must be unique")
+        if (
+            self.sensitivity_scenario_id is not None
+            and self.sensitivity_scenario_id not in scenario_ids
+        ):
+            raise ValueError("sensitivity requires a named request scenario")
         return self
 
 

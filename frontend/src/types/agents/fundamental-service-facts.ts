@@ -957,6 +957,75 @@ export const parseConditionalShareScenario = object<{
     unresolved_roles: array(nonEmpty),
 });
 
+const parseEnterpriseSensitivityCoordinate = object({
+    wacc_shock_bp: integer,
+    terminal_growth_shock_bp: integer,
+    wacc: decimal,
+    terminal_growth: decimal,
+});
+
+const parseEnterpriseSensitivityCell = union(
+    object({
+        status: literal('computed'),
+        coordinate: parseEnterpriseSensitivityCoordinate,
+        enterprise_value: decimal,
+        discounted_terminal_value: decimal,
+        terminal_dependence: union(
+            object({ status: literal('computed'), ratio: decimal }),
+            object({
+                status: literal('unavailable'),
+                reason: literal('nonpositive_enterprise_value', 'negative_discounted_terminal_value'),
+            }),
+        ),
+    }),
+    object({
+        status: literal('refused'),
+        coordinate: parseEnterpriseSensitivityCoordinate,
+        reason: nonEmpty,
+    }),
+);
+
+const parseEnterpriseSensitivityGridShape = object({
+    policy: literal('conditional-ev-wacc-growth-grid-v1'),
+    numerical_policy: nonEmpty,
+    scenario_id: nonEmpty,
+    input_digest: digest,
+    model_version: nonEmpty,
+    valuation_timestamp: timestamp,
+    currency: nonEmpty,
+    rate_unit: literal('fraction'),
+    shock_unit: literal('basis_points'),
+    terminal_dependence_policy: literal('signed-terminal-pv-over-positive-ev-v1'),
+    status: literal('computed', 'abstained'),
+    issue_codes: array(nonEmpty),
+    period_ordinals: array(integer),
+    forecast_timeline: optional(parseFundamentalForecastTimeline),
+    cells: array(parseEnterpriseSensitivityCell),
+});
+
+export function parseEnterpriseSensitivityGrid(value: unknown, context: string) {
+    const grid = parseEnterpriseSensitivityGridShape(value, context);
+    if (grid.status === 'abstained') {
+        if (grid.cells.length || grid.period_ordinals.length || grid.forecast_timeline || !grid.issue_codes.length) {
+            throw new TypeError(`${context} abstention must carry reasons and no cells or forecast periods.`);
+        }
+        return grid;
+    }
+    const coordinates = new Set(grid.cells.map(({ coordinate }) =>
+        `${coordinate.wacc_shock_bp}:${coordinate.terminal_growth_shock_bp}`));
+    if (grid.cells.length !== 9 || coordinates.size !== 9
+        || grid.cells.some(({ coordinate }) => ![-100, 0, 100].includes(coordinate.wacc_shock_bp)
+            || ![-50, 0, 50].includes(coordinate.terminal_growth_shock_bp))
+        || !grid.period_ordinals.length
+        || grid.period_ordinals.some((period, index) => period !== index + 1)) {
+        throw new TypeError(`${context} has invalid policy coordinates or forecast periods.`);
+    }
+    if (grid.forecast_timeline) {
+        assertSame(`${context}.forecast_timeline.periods`, grid.period_ordinals, grid.forecast_timeline.periods.map(({ ordinal }) => ordinal));
+    }
+    return grid;
+}
+
 function isConditionalEnterpriseNodeId(nodeId: string): boolean {
     if (['after_tax_debt', 'base_revenue', 'cost_of_equity', 'discounted_terminal_value', 'enterprise_value', 'terminal_value', 'wacc'].includes(nodeId)) return true;
     const match = /^(discounted_fcff|fcff|included_fcff|revenue)_([1-9][0-9]*)$/.exec(nodeId);
@@ -1040,6 +1109,17 @@ function assertConditionalEnterpriseValueScope(artifact: Contracts['FundamentalC
             if (scenario.enterprise_value != null || scenario.nodes.length > 0) throw new TypeError(`${context}.abstained scenario cannot carry values.`);
         } else {
             throw new TypeError(`${context}.scenario status is unsupported.`);
+        }
+    }
+    if (report.sensitivity !== undefined) {
+        const grid = parseEnterpriseSensitivityGrid(report.sensitivity, `${context}.report.sensitivity`);
+        assertSame(`${context}.sensitivity.input_digest`, grid.input_digest, report.input_digest);
+        assertSame(`${context}.sensitivity.model_version`, grid.model_version, artifact.model_version);
+        assertSame(`${context}.sensitivity.currency`, grid.currency, artifact.identity.currency);
+        assertSame(`${context}.sensitivity.valuation_timestamp`, grid.valuation_timestamp, report.valuation_timestamp);
+        if (!scenarioIds.has(grid.scenario_id)
+            || (grid.status === 'computed') !== computedScenarioIds.has(grid.scenario_id)) {
+            throw new TypeError(`${context} sensitivity status does not match its scenario.`);
         }
     }
     if (report.capital_scenario != null) {

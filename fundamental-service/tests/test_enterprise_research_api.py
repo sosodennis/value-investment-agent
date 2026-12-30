@@ -99,6 +99,7 @@ def test_authenticated_enterprise_research_returns_ev_without_equity_or_per_shar
     report = EnterpriseResearchReportV1.model_validate_json(json.dumps(result))
     assert service_result["output_digest"] == sha256_digest(report)
     assert result["scope"] == "conditional_enterprise_value_only"
+    assert "sensitivity" not in result
     assert result["identity"] == selected_snapshot.identity.model_dump(mode="json")
     assert result["identity_binding_snapshot_id"] == selected_snapshot.snapshot_id
     assert (
@@ -118,6 +119,100 @@ def test_authenticated_enterprise_research_returns_ev_without_equity_or_per_shar
     }
     assert result["input_digest"]
     assert "capital_claim_completeness" in result["unestablished_claims"]
+
+
+@pytest.mark.parametrize(
+    ("model_version", "numerical_policy"),
+    (
+        ("fcff_dcf-v2", "decimal-50-end-of-year-v1"),
+        ("fcff_dcf-v3", "decimal-50-dated-uniform-fcff-act365f-v1"),
+    ),
+)
+@pytest.mark.parametrize("selected", ("baseline", "undated", "missing"))
+def test_enterprise_sensitivity_uses_the_selected_scenario_and_preserves_abstention(
+    selected, model_version, numerical_policy
+):
+    selected_snapshot = snapshot()
+    facts = tuple(
+        fact.model_copy(
+            update={"captured_at": max(fact.captured_at, fact.available_at)}
+        )
+        for fact in operating_facts()
+    )
+    client = TestClient(
+        create_app(
+            snapshot_repository=SnapshotRepository(selected_snapshot),
+            fact_repository=CanonicalFacts(facts),
+        )
+    )
+    payload = research_input(selected_snapshot.snapshot_id)
+    payload["model_version"] = model_version
+    undated = scenario("undated")
+    policy = undated.market_policy.model_copy(
+        update={
+            "evidence": {
+                role: trace.model_copy(update={"available_at": None})
+                for role, trace in undated.market_policy.evidence.items()
+            }
+        }
+    )
+    payload["scenarios"].append(
+        undated.model_copy(update={"market_policy": policy}).model_dump(mode="json")
+    )
+    payload["sensitivity_scenario_id"] = selected
+
+    response = client.post(
+        "/v1/valuation/enterprise-research",
+        headers=auth_headers(),
+        json=make_internal_envelope(payload),
+    )
+
+    if selected == "missing":
+        assert response.status_code == 400, response.text
+        assert response.json()["error"]["code"] == "invalid_request"
+        return
+    assert response.status_code == 200, response.text
+    report = response.json()["result"]["report"]
+    grid = report["sensitivity"]
+    assert grid["scenario_id"] == selected
+    assert grid["input_digest"] == report["input_digest"]
+    assert grid["model_version"] == model_version
+    assert grid["currency"] == "USD"
+    assert grid["numerical_policy"] == report["numerical_policy"] == numerical_policy
+    if selected == "undated":
+        assert grid["status"] == "abstained"
+        assert "ENTERPRISE_SCENARIO_EVIDENCE_UNDATED" in grid["issue_codes"]
+        assert not grid["cells"]
+        return
+    assert grid["status"] == "computed"
+    assert grid["period_ordinals"] == [1, 2, 3, 4, 5]
+    forecast_timeline = report["operating_forecast"]["forecast"].get("timeline")
+    assert grid.get("forecast_timeline") == forecast_timeline
+    assert (forecast_timeline is not None) == (model_version == "fcff_dcf-v3")
+    assert grid["rate_unit"] == "fraction"
+    assert grid["shock_unit"] == "basis_points"
+    cells = {
+        (
+            row["coordinate"]["wacc_shock_bp"],
+            row["coordinate"]["terminal_growth_shock_bp"],
+        ): row
+        for row in grid["cells"]
+    }
+    assert len(cells) == len(grid["cells"]) == 9
+    assert set(cells) == {
+        (wacc, growth) for wacc in (-100, 0, 100) for growth in (-50, 0, 50)
+    }
+    base = report["results"][0]
+    nodes = {node["node_id"]: node["value"] for node in base["nodes"]}
+    center = cells[0, 0]
+    assert center["status"] == "computed"
+    assert Decimal(center["enterprise_value"]) == Decimal(base["enterprise_value"])
+    assert Decimal(center["discounted_terminal_value"]) == Decimal(
+        nodes["discounted_terminal_value"]
+    )
+    assert Decimal(center["coordinate"]["wacc"]) == Decimal(nodes["wacc"])
+    assert "capital_claim_completeness" in report["unestablished_claims"]
+    assert report["supported_history_threshold"] is None
 
 
 @pytest.mark.parametrize(

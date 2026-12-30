@@ -8489,6 +8489,17 @@
             "title": "Scenarios",
             "type": "array"
           },
+          "sensitivity_scenario_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sensitivity Scenario Id"
+          },
           "snapshot_id": {
             "minLength": 1,
             "title": "Snapshot Id",

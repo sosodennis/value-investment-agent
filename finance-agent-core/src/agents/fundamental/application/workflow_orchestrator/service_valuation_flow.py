@@ -1150,6 +1150,24 @@ def _conditional_enterprise_value_artifact_payload(
             retryable=False,
             status_code=502,
         )
+    sensitivity = report.get("sensitivity")
+    if request.sensitivity_scenario_id is not None or sensitivity is not None:
+        if (
+            request.sensitivity_scenario_id is None
+            or not isinstance(sensitivity, Mapping)
+            or sensitivity.get("scenario_id") != request.sensitivity_scenario_id
+            or sensitivity.get("input_digest") != report.get("input_digest")
+            or sensitivity.get("model_version") != model_version
+            or sensitivity.get("valuation_timestamp")
+            != report.get("valuation_timestamp")
+            or sensitivity.get("currency") != identity.get("currency")
+        ):
+            raise FundamentalServiceFailure(
+                "UPSTREAM_MALFORMED",
+                "conditional EV sensitivity differs from the requested scenario or report",
+                retryable=False,
+                status_code=502,
+            )
     capital_scenario = report.get("capital_scenario")
     capital_abstention = report.get("capital_scenario_abstention")
     capital_outcome = (
