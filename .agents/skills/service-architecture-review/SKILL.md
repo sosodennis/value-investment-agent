@@ -5,7 +5,7 @@ description: Review and plan internal architecture changes for an independently 
 
 # Service architecture review
 
-Use this skill for an independent service's module boundaries, dependency cycles, internal package moves, architecture fitness checks, or code and evidence cleanup. Read the service's existing canonical target contract before proposing a topology. For Fundamental, the normative contract is `fundamental-service/docs/fundamental-enterprise-grade-target-state.md`. Use the repository's `architecture-standard-enforcer` only for agent and shared-agent-graph changes. The generic planner lives at `finance-agent-core/.agent/architecture-modification-planner/SKILL.md` and turns findings into a phased, file-specific migration plan.
+Use this skill for an independent service's module boundaries, dependency cycles, internal package moves, architecture fitness checks, or code and evidence cleanup. Read the service's existing canonical target contract before proposing a topology. For Fundamental, the normative contract is `fundamental-service/docs/fundamental-enterprise-grade-target-state.md`. Use the repository's `architecture-standard-enforcer` only for agent and shared-agent-graph changes. The generic planner lives at `.agents/skills/architecture-modification-planner/SKILL.md` and turns findings into a phased, file-specific migration plan.
 
 ## Establish the current state
 

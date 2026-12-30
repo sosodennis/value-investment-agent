@@ -21,7 +21,7 @@ Keep the project-specific agent skills accurate as the finance-agent architectur
    - `agent-debug-review-playbook`: keep its boundary, failure, degradation, and validation diagnostics aligned with current agent behavior.
    - `architecture-standard-enforcer`: keep it as the single compliance entrypoint; update its workflow and canonical reference only for approved standard changes.
 3. Make the smallest updates that remove stale guidance. Keep each skill's responsibility distinct; do not copy the same architecture rules into multiple skills. Update descriptions or `agents/openai.yaml` only when routing or invocation metadata actually changed.
-4. Use `.agent/references/skill-change-request-template.md` for a proposed general hard-rule change. Do not create a new change request for a mechanical correction that directly follows an already-approved architecture decision.
+4. Use [skill change request template](../skill-governance-maintainer/references/skill-change-request-template.md) for a proposed general hard-rule change. Do not create a new change request for a mechanical correction that directly follows an already-approved architecture decision.
 5. Validate every changed skill with `quick_validate.py` when available. Also check referenced paths and links, search for stale paths or retired contracts, and run relevant repository checks if the skill change affects executable behavior. For documentation-only updates, state that code tests were not applicable.
 
 ## Completion report
