@@ -135,6 +135,24 @@ def profile(receipt):
     }
 
 
+def check_workflow_results(event, scope, shard, boundary, serial):
+    actual = (scope, shard, boundary, serial)
+    if event == "pull_request":
+        expected = ("success", "success", "success", "skipped")
+    elif event in {"push", "workflow_dispatch"}:
+        expected = ("success", "skipped", "skipped", "success")
+    else:
+        raise ValueError(f"unexpected workflow event: {event}")
+    if actual != expected:
+        names = ("scope", "shards", "caller and collection", "serial")
+        incomplete = [
+            f"{name}={found} (expected {required})"
+            for name, found, required in zip(names, actual, expected, strict=True)
+            if found != required
+        ]
+        raise ValueError(f"incomplete {event} verification: {', '.join(incomplete)}")
+
+
 def read_json(path):
     return path.read_text(encoding="utf-8") if path is not None else sys.stdin.read()
 
@@ -152,6 +170,9 @@ def main():
     audit.add_argument("--receipts", type=Path, required=True)
     audit.add_argument("--serial", type=Path)
     audit.add_argument("--collection", type=Path)
+    gate = commands.add_parser("gate")
+    for field in ("event", "scope", "shard", "boundary", "serial"):
+        gate.add_argument(field)
     args = parser.parse_args()
 
     try:
@@ -171,6 +192,10 @@ def main():
             print(json.dumps({"include": matrix}, separators=(",", ":")))
         elif args.command == "profile":
             print(json.dumps(profile(json.loads(read_json(args.receipt))), indent=2))
+        elif args.command == "gate":
+            check_workflow_results(
+                args.event, args.scope, args.shard, args.boundary, args.serial
+            )
         else:
             matrix = json.loads(read_json(args.matrix))["include"]
             plan = {row["shard"]: row["modules"] for row in matrix}
