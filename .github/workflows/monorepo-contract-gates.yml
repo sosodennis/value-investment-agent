@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       fundamental_service: ${{ steps.scope.outputs.fundamental_service }}
+      fundamental_matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,7 +28,8 @@ jobs:
       - name: Test Fundamental Service gate selection
         run: |
           python3 -m pip install pytest==8.4.2
-          python3 -m pytest scripts/tests/test_select_fundamental_service_gate.py -q
+          python3 -m pytest -q scripts/tests/test_select_fundamental_service_gate.py \
+            scripts/tests/test_fundamental_suite_shards.py
 
       - name: Select the full Fundamental Service gate
         id: scope
@@ -42,6 +44,16 @@ jobs:
           git diff --name-only --no-renames -z "${PR_BASE_SHA}" HEAD \
             | python3 scripts/select_fundamental_service_gate.py \
                 --github-output "${GITHUB_OUTPUT}"
+
+      - name: Plan module-weighted Fundamental Service shards
+        id: plan
+        if: >-
+          github.event_name == 'pull_request' &&
+          steps.scope.outputs.fundamental_service == 'true'
+        run: |
+          matrix="$(python3 scripts/fundamental_suite_shards.py plan \
+            --profile scripts/fundamental-suite-module-profile.json --shards 16)"
+          printf 'matrix=%s\n' "${matrix}" >> "${GITHUB_OUTPUT}"
 
   fundamental-architecture-gate:
     runs-on: ubuntu-latest
@@ -66,11 +78,13 @@ jobs:
       - name: Check Fundamental Service internal import graph
         run: python3 fundamental-service/scripts/architecture_guard.py
 
-  fundamental-service-contract-gate:
+  fundamental-service-serial:
     needs: fundamental-ci-scope
-    if: needs.fundamental-ci-scope.outputs.fundamental_service == 'true'
+    if: >-
+      github.event_name != 'pull_request' &&
+      needs.fundamental-ci-scope.outputs.fundamental_service == 'true'
     runs-on: ubuntu-latest
-    services:
+    services: &fundamental-postgres-services
       fundamental-postgres:
         image: postgres:16-alpine
         env:
@@ -115,16 +129,19 @@ jobs:
       - name: Install frozen Fundamental Service dependencies
         run: uv sync --frozen --extra dev --project fundamental-service
 
-      - name: Verify retained annual mapping qualification
+      - &fundamental-qualification
+        name: Verify retained annual mapping qualification
         run: >
           uv run --frozen --project fundamental-service python -c
           'from fundamental_service.retained_annual_mapping import retained_annual_mapping_policy;
           retained_annual_mapping_policy()'
 
-      - name: Check Fundamental Service lint
+      - &fundamental-lint
+        name: Check Fundamental Service lint
         run: uvx --from ruff==0.14.10 ruff check fundamental-service
 
-      - name: Check changed Fundamental Service formatting and types
+      - &fundamental-types
+        name: Check changed Fundamental Service formatting and types
         env:
           CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           MYPYPATH: finance-agent-core
@@ -152,13 +169,17 @@ jobs:
           fi
 
       - name: Run Fundamental Service contracts and PostgreSQL tests
-        env:
+        env: &fundamental-pytest-env
           FUNDAMENTAL_TEST_DATABASE_URL: postgresql+asyncpg://fundamental:fundamental@127.0.0.1:5432/fundamental_test
           FUNDAMENTAL_TEST_TRACKING_OFF_DATABASE_URL: postgresql+asyncpg://fundamental:fundamental@127.0.0.1:5433/fundamental_tracking_off_test
           PYTHONHASHSEED: "0"
-        run: uv run --frozen --extra dev --project fundamental-service pytest fundamental-service/tests -ra --durations=25
+        run: >-
+          uv run --frozen --extra dev --project fundamental-service python -m pytest
+          fundamental-service/tests -ra --durations=25 -p scripts.fundamental_pytest_receipt
+          --fundamental-suite-receipt "${RUNNER_TEMP}/fundamental-serial.json"
 
-      - name: Verify Fundamental Service and typed caller preparation boundary
+      - &fundamental-typed-caller
+        name: Verify Fundamental Service and typed caller preparation boundary
         env:
           PYTHONPATH: finance-agent-core:fundamental-service/tests
         run: >
@@ -169,6 +190,128 @@ jobs:
           scripts/tests/test_segment_client_boundary.py
           scripts/tests/test_cash_client_boundary.py
           scripts/tests/test_check_isolated_storage.py
+
+      - name: Upload Fundamental Service serial test receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fundamental-serial-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fundamental-serial.json
+          if-no-files-found: error
+
+  fundamental-service-shard:
+    name: Fundamental Service shard ${{ matrix.shard }}
+    needs: fundamental-ci-scope
+    if: needs.fundamental-ci-scope.outputs.fundamental_matrix != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.fundamental-ci-scope.outputs.fundamental_matrix) }}
+    services: *fundamental-postgres-services
+    env:
+      SHARD: ${{ matrix.shard }}
+      SHARD_MODULES: ${{ toJSON(matrix.modules) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install frozen Fundamental Service dependencies
+        run: uv sync --frozen --extra dev --project fundamental-service
+      - name: Verify PostgreSQL tracking modes
+        env:
+          TRACKING_ON: ${{ job.services.fundamental-postgres.id }}
+          TRACKING_OFF: ${{ job.services.fundamental-postgres-without-tracking.id }}
+        run: |
+          [[ "$(docker exec "${TRACKING_ON}" psql -U fundamental -d fundamental_test -Atc 'SHOW track_commit_timestamp')" == on ]]
+          [[ "$(docker exec "${TRACKING_OFF}" psql -U fundamental -d fundamental_tracking_off_test -Atc 'SHOW track_commit_timestamp')" == off ]]
+      - name: Run Fundamental Service shard
+        env: *fundamental-pytest-env
+        run: |
+          paths="$(jq -er '.[] | "fundamental-service/" + .' <<< "${SHARD_MODULES}")"
+          mapfile -t test_paths <<< "${paths}"
+          uv run --frozen --extra dev --project fundamental-service python -m pytest \
+            "${test_paths[@]}" -ra --durations=25 -p scripts.fundamental_pytest_receipt \
+            --fundamental-suite-shard "${SHARD}" \
+            --fundamental-suite-receipt "${RUNNER_TEMP}/fundamental-shard-${SHARD}.json"
+      - name: Upload shard receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fundamental-suite-${{ github.run_attempt }}-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/fundamental-shard-${{ matrix.shard }}.json
+          if-no-files-found: error
+
+  fundamental-service-boundary:
+    needs: fundamental-ci-scope
+    if: needs.fundamental-ci-scope.outputs.fundamental_matrix != ''
+    runs-on: ubuntu-latest
+    services: *fundamental-postgres-services
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install frozen Fundamental Service dependencies
+        run: uv sync --frozen --extra dev --project fundamental-service
+      - *fundamental-qualification
+      - *fundamental-lint
+      - *fundamental-types
+      - *fundamental-typed-caller
+      - name: Collect the complete Fundamental Service suite independently
+        env: *fundamental-pytest-env
+        run: >-
+          uv run --frozen --extra dev --project fundamental-service python -m pytest
+          fundamental-service/tests --collect-only -qq -p scripts.fundamental_pytest_receipt
+          --fundamental-suite-receipt "${RUNNER_TEMP}/fundamental-collection.json"
+      - name: Upload independent collection receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: fundamental-suite-${{ github.run_attempt }}-collection
+          path: ${{ runner.temp }}/fundamental-collection.json
+          if-no-files-found: error
+
+  fundamental-service-contract-gate:
+    needs:
+      - fundamental-ci-scope
+      - fundamental-service-shard
+      - fundamental-service-boundary
+      - fundamental-service-serial
+    if: >-
+      always() &&
+      (needs.fundamental-ci-scope.result != 'success' ||
+       needs.fundamental-ci-scope.outputs.fundamental_service == 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require the complete verification path for this event
+        env:
+          SCOPE_RESULT: ${{ needs.fundamental-ci-scope.result }}
+          SHARD_RESULT: ${{ needs.fundamental-service-shard.result }}
+          BOUNDARY_RESULT: ${{ needs.fundamental-service-boundary.result }}
+          SERIAL_RESULT: ${{ needs.fundamental-service-serial.result }}
+        run: >-
+          python3 scripts/fundamental_suite_shards.py gate "${GITHUB_EVENT_NAME}"
+          "${SCOPE_RESULT}" "${SHARD_RESULT}" "${BOUNDARY_RESULT}" "${SERIAL_RESULT}"
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          pattern: fundamental-suite-${{ github.run_attempt }}-*
+          path: test-receipts
+          merge-multiple: true
+      - name: Require every independently collected test exactly once
+        if: github.event_name == 'pull_request'
+        env:
+          TEST_MATRIX: ${{ needs.fundamental-ci-scope.outputs.fundamental_matrix }}
+        run: >-
+          python3 scripts/fundamental_suite_shards.py audit --receipts test-receipts
+          --collection test-receipts/fundamental-collection.json <<< "${TEST_MATRIX}"
 
   fundamental-service-release-gate:
     runs-on: ubuntu-latest
@@ -705,7 +848,11 @@ jobs:
             finance-agent-core/${{ env.CALIBRATION_PIPELINE_REPORT_PATH }}
           if-no-files-found: warn
 
+  # Let PR shards acquire the runner slots first. On push or dispatch the
+  # skipped shard matrix lets peer checks run alongside the serial suite.
   backend-lint-test:
+    needs: fundamental-service-shard
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -758,6 +905,8 @@ jobs:
           -q
 
   notification-postgres-integration:
+    needs: fundamental-service-shard
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -817,6 +966,8 @@ jobs:
         run: uv run pytest tests/test_statement_reader_postgres.py -q
 
   frontend-lint-type-test:
+    needs: fundamental-service-shard
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -890,6 +1041,8 @@ jobs:
           fi
 
   contract-codegen-check:
+    needs: fundamental-service-shard
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

@@ -6,6 +6,7 @@ import argparse
 import ast
 from collections import Counter
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -284,9 +285,10 @@ def _self_test() -> None:
     job_marker = "  fundamental-architecture-gate:\n"
     assert workflow.startswith("name:") and "on:\n  pull_request:\n" in workflow
     assert workflow.count(job_marker) == 1
-    job = workflow.split(job_marker, maxsplit=1)[1].split(
-        "\n  fundamental-service-contract-gate:", maxsplit=1
-    )[0]
+    job = workflow.split(job_marker, maxsplit=1)[1]
+    boundary = re.search(r"\n  [a-z0-9-]+:\n", job)
+    assert boundary is not None
+    job = job[: boundary.start()]
     assert "if:" not in job
     assert (
         "python3 fundamental-service/scripts/architecture_guard.py --self-test" in job
