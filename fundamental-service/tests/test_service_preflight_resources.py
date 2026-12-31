@@ -16,9 +16,8 @@ sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
 import acceptance_service_preflight as preflight
 
 
-@pytest.mark.parametrize("resource", ["taxonomy", "edgar", "xule", "dqc", "catalog"])
-@pytest.mark.parametrize("damage", ["missing", "corrupt"])
-def test_fresh_runtime_check_rejects_changed_sec_resources(tmp_path, resource, damage):
+@pytest.fixture
+def sec_resource_runtime(tmp_path):
     from fundamental_service.arelle_parser import _directory_hash
 
     assets = {}
@@ -74,16 +73,55 @@ def test_fresh_runtime_check_rejects_changed_sec_resources(tmp_path, resource, d
         )
     )
     env["FUNDAMENTAL_SEC_DQC_RULESET_CATALOG_PATH"] = str(catalog)
-    command = [sys.executable, "-c", preflight.CONTAINER_SEC_RESOURCES]
-    before = subprocess.run(command, env=env, capture_output=True, timeout=30)
-    assert before.returncode == 0, before.stderr.decode()
-    pins = json.loads(before.stdout)
-    assert pins["edgar_plugin_sha256"] == env["FUNDAMENTAL_SEC_EDGAR_PLUGIN_SHA256"]
+    return assets, env
+
+
+def test_fresh_runtime_reports_intact_sec_resource_pins(sec_resource_runtime):
+    _, env = sec_resource_runtime
+    result = subprocess.run(
+        [sys.executable, "-c", preflight.CONTAINER_SEC_RESOURCES],
+        env=env,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr.decode()
+    assert json.loads(result.stdout) == {
+        "taxonomy_cache_sha256": env["FUNDAMENTAL_SEC_TAXONOMY_CACHE_SHA256"],
+        "edgar_plugin_sha256": env["FUNDAMENTAL_SEC_EDGAR_PLUGIN_SHA256"],
+        "xule_plugin_sha256": env["FUNDAMENTAL_SEC_XULE_PLUGIN_SHA256"],
+        "dqc_ruleset_sha256": env["FUNDAMENTAL_SEC_DQC_RULESET_SHA256"],
+        "historical_dqc_sha256": None,
+    }
+
+
+@pytest.mark.parametrize(
+    ("resource", "reason"),
+    [
+        ("taxonomy", "pinned SEC taxonomy cache hash does not match"),
+        ("edgar", "pinned EDGAR validation plugin hash does not match"),
+        ("xule", "pinned XULE validation plugin hash does not match"),
+        ("dqc", "pinned DQC ruleset hash does not match"),
+        ("catalog", "pinned DQC taxonomy ruleset hash does not match"),
+    ],
+    ids=["taxonomy", "edgar", "xule", "dqc", "catalog"],
+)
+@pytest.mark.parametrize("damage", ["missing", "corrupt"])
+def test_fresh_runtime_check_rejects_changed_sec_resources(
+    sec_resource_runtime, resource, reason, damage
+):
+    assets, env = sec_resource_runtime
     if damage == "missing":
         assets[resource].unlink()
+        if resource == "dqc":
+            reason = "pinned DQC ruleset is unavailable"
     else:
-        assets[resource].write_bytes(b"changed after startup")
-    after = subprocess.run(command, env=env, capture_output=True, timeout=30)
-    assert after.returncode != 0
-    assert not after.stdout
-    assert b"pinned" in after.stderr
+        assets[resource].write_bytes(b"changed resource content")
+    result = subprocess.run(
+        [sys.executable, "-c", preflight.CONTAINER_SEC_RESOURCES],
+        env=env,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode != 0
+    assert not result.stdout
+    assert result.stderr.decode().splitlines()[-1] == f"ValueError: {reason}"
