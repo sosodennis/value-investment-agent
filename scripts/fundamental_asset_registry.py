@@ -488,18 +488,25 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             }
         )
     for path, decision in ledger.items():
-        if not BUNDLE.match(path) or path in blobs:
+        bundle = BUNDLE.match(path)
+        if not bundle or path in blobs:
             continue
-        # The ledger already pins the old blob. Verify the indexed recovery
-        # location when it names an immutable Git tree or blob.
+        record = packets.get(int(bundle[1]), {}).get("archive") or {}
         match = re.search(
             r"/(?:blob|tree)/([0-9a-f]{40})/([^ |]+)", decision["evidence"]
         )
-        locator = None
-        if match:
-            revision, archived_path = match.groups()
-            if archive_blobs(revision).get(archived_path) == decision["blob"]:
-                locator = {"revision": revision, "path": archived_path}
+        candidates = [match.groups()] if match else []
+        for key in ("archive_commit", "merged_bundle_copy"):
+            if record.get(key):
+                candidates.append((record[key], path))
+        locator = next(
+            (
+                {"revision": revision, "path": archived_path}
+                for revision, archived_path in candidates
+                if archive_blobs(revision).get(archived_path) == decision["blob"]
+            ),
+            None,
+        )
         replacement = decision.get("replacement")
         status, rationale = asset_status(
             loader=False,
@@ -524,6 +531,11 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 "ci_evidence": None,
                 "ledger_disposition": decision["disposition"],
                 "replacement_or_archive_locator": locator or replacement,
+                "declared_archive_locator": dict(
+                    zip(("revision", "path"), match.groups())
+                )
+                if match
+                else None,
                 "required_replay": "Keep the existing archive receipt and verify recovery before relocating it.",
                 "rationale": rationale,
             }
