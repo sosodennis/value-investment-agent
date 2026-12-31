@@ -20,7 +20,7 @@ def certificate():
     )
 
 
-def _assert_quarterly_accounting_successor(resource_root, v71, policy):
+def _assert_latest_successor_chain(resource_root, v71, policy):
     v72_raw = (
         resource_root / "retained-annual-mapping-31b-execution-500-v72.json"
     ).read_bytes()
@@ -37,7 +37,23 @@ def _assert_quarterly_accounting_successor(resource_root, v71, policy):
         for source, digest in v71["executing_sources"].items()
         if digest != v72["executing_sources"][source]
     } == {"quarterly_capital_fact_set.py", "quarterly_mapping.py"}
-    assert policy._executing_sources == v72["executing_sources"]
+    v73_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v73.json"
+    ).read_bytes()
+    v73 = json.loads(v73_raw)
+    assert hashlib.sha256(v73_raw).hexdigest() == (
+        retained._METADATA_BUDGET_V73_QUALIFICATION_SHA256
+    )
+    assert v73["qualification_id"] == "issue500-original31b-execution-v73"
+    assert v73["executing_sources"].keys() == v72["executing_sources"].keys() | {
+        "metadata_budget.py",
+    }
+    assert {
+        source
+        for source, digest in v72["executing_sources"].items()
+        if digest != v73["executing_sources"][source]
+    } == {"metadata.py"}
+    assert policy._executing_sources == v73["executing_sources"]
 
 
 def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current():
@@ -684,7 +700,7 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
         for source, digest in v70["executing_sources"].items()
         if digest != v71["executing_sources"][source]
     } == {"snapshots.py"}
-    _assert_quarterly_accounting_successor(resource_root, v71, policy)
+    _assert_latest_successor_chain(resource_root, v71, policy)
     assert set(inspect.signature(evaluate_automatic_mapping).parameters) == {
         "request",
         "contents",
@@ -701,6 +717,8 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
         "content_publication.py",
         "source_errors.py",
         "quarterly_accounting_contracts.py",
+        "metadata.py",
+        "metadata_budget.py",
     ],
 )
 def test_changed_executing_source_refuses_without_running_mapping(
@@ -1015,4 +1033,4 @@ def test_current_retained_policy_uses_verified_v68_share_claims_successor():
         for source, digest in v70["executing_sources"].items()
         if digest != v71["executing_sources"][source]
     } == {"snapshots.py"}
-    _assert_quarterly_accounting_successor(resource_root, v71, policy)
+    _assert_latest_successor_chain(resource_root, v71, policy)
