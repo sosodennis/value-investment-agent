@@ -32,6 +32,8 @@ GUIDANCE_TOOLS = frozenset(
         "scripts/docker/cleanup_retired_model_cache_volumes.py",
         "scripts/docker/retire-worktree-model-caches.sh",
         "scripts/inventory_repository_guidance.py",
+        "scripts/fundamental_asset_registry.py",
+        "scripts/tests/test_fundamental_asset_registry.py",
         "scripts/tests/test_inventory_repository_guidance.py",
         "scripts/validate_architecture_guidance.py",
     }
