@@ -4,23 +4,25 @@ from __future__ import annotations
 
 import argparse
 import ast
-from collections import Counter, defaultdict
-from fnmatch import fnmatchcase
-from functools import lru_cache
 import hashlib
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
 import tomllib
+from collections import Counter, defaultdict
+from fnmatch import fnmatchcase
+from functools import lru_cache
+from pathlib import Path
 
 from scripts.fundamental_asset_reference_audit import build_inventory
 from scripts.inventory_repository_guidance import (
     LEDGER,
-    build_inventory as review_paths,
+    archived_qualification_tree,
+    read_review,
 )
-from scripts.inventory_repository_guidance import read_review, tree as guidance_tree
+from scripts.inventory_repository_guidance import build_inventory as review_paths
+from scripts.inventory_repository_guidance import tree as guidance_tree
 
 PACKAGE = "fundamental-service/src/fundamental_service"
 RESOURCES = f"{PACKAGE}/resources"
@@ -68,9 +70,12 @@ def sha256(value: bytes) -> str:
 
 
 def assignment(node: ast.stmt) -> tuple[str, ast.expr] | None:
-    if isinstance(node, ast.Assign) and len(node.targets) == 1:
-        if isinstance(node.targets[0], ast.Name):
-            return node.targets[0].id, node.value
+    if (
+        isinstance(node, ast.Assign)
+        and len(node.targets) == 1
+        and isinstance(node.targets[0], ast.Name)
+    ):
+        return node.targets[0].id, node.value
     return None
 
 
@@ -268,22 +273,37 @@ def test_consumers(root: Path, paths: dict[str, str]) -> list[tuple[str, str]]:
         }
         for literal in path_literals:
             if literal.startswith(
-                ("fixtures/", f"{EVIDENCE}/retained-execution-")
-            ) or literal.startswith("retained-annual-mapping-31b"):
+                (
+                    "fixtures/",
+                    f"{EVIDENCE}/retained-execution-",
+                    "retained-annual-mapping-31b",
+                )
+            ):
                 result.append((literal, path))
     return sorted(result)
 
 
 def manifest_inputs(
-    root: Path, prefix: str, blobs: dict[str, str], resource: dict
+    root: Path,
+    prefix: str,
+    blobs: dict[str, str],
+    resource: dict,
+    archive_revision: str | None,
 ) -> list[dict]:
+    def read_packet(path: str) -> bytes:
+        if archive_revision:
+            return subprocess.check_output(
+                ["git", "show", f"{archive_revision}:{path}"], cwd=root
+            )
+        return (root / path).read_bytes()
+
     inputs = []
     manifest_path = f"{prefix}/replay-input-manifest.json"
     if manifest_path in blobs:
-        manifest = json.loads((root / manifest_path).read_bytes())
+        manifest = json.loads(read_packet(manifest_path))
         for entry in manifest["local_inputs"]:
             path = f"{prefix}/{entry['path']}"
-            digest = sha256((root / path).read_bytes()) if path in blobs else None
+            digest = sha256(read_packet(path)) if path in blobs else None
             inputs.append(
                 {
                     "path": path,
@@ -294,7 +314,7 @@ def manifest_inputs(
             )
     freeze_path = f"{prefix}/source-freeze.json"
     if freeze_path in blobs:
-        freeze = json.loads((root / freeze_path).read_bytes())
+        freeze = json.loads(read_packet(freeze_path))
         required = freeze.get("predecessor_resource_sha256")
         if required:
             inputs.append(
@@ -314,7 +334,53 @@ def manifest_inputs(
                     ),
                 }
             )
+    if archive_revision:
+        for item in inputs:
+            item["archive_revision"] = archive_revision
     return inputs
+
+
+def verifier_tool_reads(source: str) -> list[str]:
+    """Recognize the retained verifier's packet-local tool hash reads."""
+    module = ast.parse(source)
+    digest = ast.dump(
+        ast.parse("hashlib.sha256(path.read_bytes()).hexdigest()", mode="eval").body
+    )
+    path_hash = ast.dump(ast.parse('digest(ROOT / "tools" / name)', mode="eval").body)
+    if not any(
+        isinstance(node, ast.FunctionDef)
+        and node.name == "digest"
+        and len(node.body) == 1
+        and isinstance(node.body[0], ast.Return)
+        and ast.dump(node.body[0].value) == digest
+        for node in module.body
+    ):
+        return []
+    for node in module.body:
+        pair = assignment(node)
+        if pair is None or pair[0] != "qualification_tool_source_hashes":
+            continue
+        match pair[1]:
+            case ast.DictComp(
+                key=ast.Name(id="name"),
+                value=value,
+                generators=[
+                    ast.comprehension(
+                        target=ast.Name(id="name"),
+                        iter=ast.Tuple(elts=names),
+                        ifs=[],
+                        is_async=0,
+                    )
+                ],
+            ) if ast.dump(value) == path_hash:
+                return sorted(
+                    f"tools/{name.value}"
+                    for name in names
+                    if isinstance(name, ast.Constant)
+                    and isinstance(name.value, str)
+                    and Path(name.value).name == name.value
+                )
+    return []
 
 
 def qualification_packets(
@@ -322,6 +388,7 @@ def qualification_packets(
     blobs: dict[str, str],
     links: dict[str, dict],
     consumers: list[tuple[str, str]],
+    archived_blobs: dict[str, str],
 ) -> dict[int, dict]:
     archive = json.loads((root / ARCHIVE).read_bytes())
     audit = json.loads((root / DIGEST_AUDIT).read_bytes())
@@ -329,10 +396,15 @@ def qualification_packets(
     historical = audit["archived_verifier_reruns"]
     smoke = audit["registry_recovery_smoke"]["results"]
     exceptions = {
-        40: archive["qualification_retention_exceptions"]["v40"]["reason"],
-        49: "The historical verifier and installed-loader digests disagree.",
-        53: "The digest audit records trailing data in a historical summary. Keep that receipt and the current tested packet.",
+        int(version.removeprefix("v")): item["reason"]
+        for version, item in archive["qualification_retention_exceptions"].items()
     }
+    exceptions.update(
+        {
+            49: "The historical verifier and installed-loader digests disagree.",
+            53: "The digest audit records trailing data in a historical summary. Keep that receipt and the current tested packet.",
+        }
+    )
     packets = {}
     for resource in links.values():
         version_match = VERSION.fullmatch(resource["identity"])
@@ -346,6 +418,14 @@ def qualification_packets(
             archive_record = archive["archived_v20_packet"]
         if not packet_paths and not archive_record and version not in FIRST_BATCH:
             continue
+        packet_blobs = blobs
+        archive_revision = None
+        if not packet_paths and archive_record and version != 20:
+            packet_blobs = archived_blobs
+            packet_paths = [
+                path for path in packet_blobs if path.startswith(prefix + "/")
+            ]
+            archive_revision = archive_record["archive_commit"]
         verifier_paths = [
             path
             for path in packet_paths
@@ -366,6 +446,25 @@ def qualification_packets(
                 f"{prefix}/replay-input-manifest.json",
             }
         ]
+        if archive_revision:
+            path = archive_record["verifier"]
+            verifier_paths = [path]
+        verifiers = [
+            {"path": path, "blob": packet_blobs[path]} for path in verifier_paths
+        ]
+        for verifier in verifiers:
+            path = verifier["path"]
+            if archive_revision:
+                verifier["archive_revision"] = archive_revision
+                source = git(root, "show", f"{archive_revision}:{path}")
+            else:
+                source = (root / path).read_text()
+            tool_reads = [f"{prefix}/{tool}" for tool in verifier_tool_reads(source)]
+            if missing := set(tool_reads) - packet_blobs.keys():
+                raise ValueError(
+                    f"missing verifier tools for {path}: {sorted(missing)}"
+                )
+            verifier["tool_reads"] = tool_reads
         history = historical.get(f"qualification_v{version}")
         packets[version] = {
             "path": prefix,
@@ -374,14 +473,16 @@ def qualification_packets(
             "bundle_consumers": sorted(
                 {path for literal, path in consumers if literal == prefix}
             ),
-            "verifiers": [
-                {"path": path, "blob": blobs[path]} for path in verifier_paths
+            "verifiers": verifiers,
+            "receipts": [
+                {"path": path, "blob": packet_blobs[path]} for path in receipt_paths
             ],
-            "receipts": [{"path": path, "blob": blobs[path]} for path in receipt_paths],
             "archive": archive_record,
             "historical_replay": history,
             "recovery_smoke": smoke.get(str(version)),
-            "manifest_inputs": manifest_inputs(root, prefix, blobs, resource),
+            "manifest_inputs": manifest_inputs(
+                root, prefix, packet_blobs, resource, archive_revision
+            ),
             "first_unproved_judgment": exceptions.get(version),
             "required_replay": "Reproduce the original verifier and receipt before moving any packet.",
         }
@@ -398,30 +499,45 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     if git(root, "status", "--porcelain", "--untracked-files=no"):
         raise ValueError("generate the registry from a clean tracked checkout")
     blobs = git_blobs(root, target)
+    archived_blobs = archived_qualification_tree(root, target)
     ledger = read_review((root / LEDGER).read_bytes())
     dispositions = review_paths(
-        guidance_tree(root, guidance_baseline), guidance_tree(root, target), ledger
+        guidance_tree(root, guidance_baseline),
+        guidance_tree(root, target),
+        ledger,
+        archived=archived_blobs,
     )
     if any(row["disposition"] == "needs_review" for row in dispositions):
         raise ValueError("guidance ledger has pending paths")
     refs = qualification_resources(root, loader_links((root / LOADER).read_text()))
     by_resource = {ref["path"]: ref for ref in refs.values()}
     consumers = test_consumers(root, blobs)
-    packets = qualification_packets(root, blobs, refs, consumers)
+    packets = qualification_packets(root, blobs, refs, consumers, archived_blobs)
     patterns = package_patterns(root)
     audit = build_inventory(root, tracked_paths=list(blobs))
     assets = []
     manifest_consumers: dict[str, set[str]] = defaultdict(set)
+    verifier_consumers: dict[str, list[dict]] = defaultdict(list)
     for packet in packets.values():
         for entry in packet["manifest_inputs"]:
             if entry["matches"]:
                 manifest_consumers[entry["path"]].add(entry["manifest"])
+        for verifier in packet["verifiers"]:
+            for tool in verifier["tool_reads"]:
+                verifier_consumers[tool].append(
+                    {
+                        key: value
+                        for key, value in verifier.items()
+                        if key != "tool_reads"
+                    }
+                )
 
     @lru_cache
     def archive_blobs(revision: str) -> dict[str, str]:
         reachable = subprocess.run(
             ["git", "merge-base", "--is-ancestor", revision, target],
             cwd=root,
+            check=False,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
@@ -455,8 +571,12 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         if path in ledger and ledger[path]["disposition"] != "retain":
             raise ValueError(f"tracked asset contradicts path ledger: {path}")
         manifests = manifest_consumers[path]
+        verifier_reads = verifier_consumers[path]
         verified_paths = sorted(
-            test_paths | manifests | ({LOADER} if loader else set())
+            test_paths
+            | manifests
+            | {read["path"] for read in verifier_reads}
+            | ({LOADER} if loader else set())
         )
         assets.append(
             {
@@ -475,6 +595,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 "test_evidence": sorted(test_paths),
                 "package_data_evidence": PROJECT if packaged else None,
                 "manifest_evidence": sorted(manifests),
+                "verifier_evidence": verifier_reads,
                 "ci_evidence": WORKFLOW if loader or test_paths else None,
                 "ledger_disposition": ledger.get(path, {}).get("disposition"),
                 "replacement_or_archive_locator": None,
@@ -522,12 +643,16 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 "owner": decision["owner"],
                 "blob": decision["blob"],
                 "sha256": None,
-                "consumer_paths": [],
+                "consumer_paths": sorted(
+                    manifest_consumers[path]
+                    | {read["path"] for read in verifier_consumers[path]}
+                ),
                 "basename_discovery_paths": [],
                 "loader_evidence": None,
                 "test_evidence": [],
                 "package_data_evidence": None,
-                "manifest_evidence": [],
+                "manifest_evidence": sorted(manifest_consumers[path]),
+                "verifier_evidence": verifier_consumers[path],
                 "ci_evidence": None,
                 "ledger_disposition": decision["disposition"],
                 "replacement_or_archive_locator": locator or replacement,

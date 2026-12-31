@@ -576,6 +576,19 @@
       "verifier_exit": 0,
       "verification_summary_sha256": "bac16b7b947a73a57e5a278408b334032ab149dc90a12eeb0b6168c08f2f3a30",
       "candidate_source_commit": "7840ea3d959637bb619dc18771d19f60c0eba295"
+    },
+    "v70": {
+      "archive_commit": "15e1a11d87b6289db0dd7844b77b584e8cbdee4b",
+      "bytes": 1180707,
+      "candidate_source_commit": "b61e485e28d814542e486d99798ca3e14efe62bf",
+      "file_count": 40,
+      "git_tree_oid": "43d1d01a271378bca1d32830ec81f3268ce19bf1",
+      "installed_source_commit": "a267c7d9b103f2b58fca219bbea148c44445e165",
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v70/",
+      "private_replay_locator_sha256": "7f12e0ea46ada79ece8475c650225086e27404d4664b8988edb6386c93ddfecc",
+      "verification_summary_sha256": "0c836feac24c1af866fe04dd0794fb8aa1dd3bfea81a56e1521bc9b09a64ae27",
+      "verifier": "docs/acceptance/issue-500-evidence/retained-execution-v70/tools/verify-v70.py",
+      "verifier_exit": 0
     }
   },
   "recovered_v44_installed_loader": {
@@ -598,6 +611,19 @@
       "verification_summary_sha256": "fb27fc57160251770909ea9bd5396dfa03e45c4b9716fafbe9e91f09514b37a1",
       "candidate_source_commit": "17fb91e1eb1971fe62e5f908703c27b31302b251",
       "reason": "The original verifier reproduces its archived receipt. The full replay candidate revision is available from the quarterly mapping branch and lacks a durable archive reference."
+    },
+    "v69": {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v69/",
+      "packet_commit": "15e1a11d87b6289db0dd7844b77b584e8cbdee4b",
+      "verifier_exit": 0,
+      "verification_summary_sha256": "6c1fba89dc428f352f80bdcd1dd6cdfa47440442753143ddb343180de67e6886",
+      "candidate_source_commit": "6da698878c415b6233988a01d142cbc9f24318ea",
+      "installed_source_commit": "88ef7b6bab303263d3ca5d9fd1ad02e3ac2f82e4",
+      "candidate_replay_exit": 1,
+      "candidate_loader_expected_sha256": "7081d6c525f4d62de953dfeee1fedbf9a5134d733431eb45b5ffa0e4711e2499",
+      "candidate_loader_observed_sha256": "fd0a9308882cf18cc481e3d2db71a9910c0256d58d964907cf69001ee53113bf",
+      "private_replay_locator_sha256": "7f12e0ea46ada79ece8475c650225086e27404d4664b8988edb6386c93ddfecc",
+      "reason": "The original installed verifier reproduces the summary. Candidate replay refuses to replace code-identity.json because the candidate revision does not contain the pinned loader bytes. Keep the complete packet until those exact bytes have a durable recovery location."
     }
   }
 }

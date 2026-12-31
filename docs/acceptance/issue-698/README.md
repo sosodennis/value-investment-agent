@@ -63,7 +63,7 @@ The MSFT V22 verifier passes with the README from the original packet revision. 
 
 The archived verifier reruns in [the digest audit](qualification-audit.json) use each recorded candidate's Service source, the pinned loader bytes from the recorded loader revision, and the archived evidence and resources from the recorded resource tree. Extract those Git paths into a scratch directory, overlay the recorded loader and successor resource, and run the verifier with `PYTHONPATH=fundamental-service/src` from that directory. For V45, also overlay the V44 predecessor file from the resource tree. V42, V43, V45, and V46 regenerate their exact summaries. V45 verifies the V44 resource and predecessor outputs. The V44 installed loader was subsequently recovered from the historical image and verified against its own original receipt. These commands check archived files and receipts.
 
-The [archive index](../issue-500-evidence/archive-index.json) records the recovered V44 loader and the Git snapshots for V41, V47, V48, V50–V52, V60–V62, V67, and V68. Their original verifiers regenerated their exact summaries in scratch. Follow the [retained mapping recovery procedure](../../../fundamental-service/docs/retained-annual-mapping.md#archive-a-superseded-qualification).
+The [archive index](../issue-500-evidence/archive-index.json) records the recovered V44 loader and the Git snapshots under `archived_qualification_packets`. Their original verifiers regenerated their exact summaries in scratch. Follow the [retained mapping recovery procedure](../../../fundamental-service/docs/retained-annual-mapping.md#archive-a-superseded-qualification).
 
 ## Build the Fundamental asset registry
 
@@ -77,10 +77,15 @@ python3 -B -m scripts.fundamental_asset_registry \
 
 The report identifies the target Git tree and tool bytes. It verifies ledger
 agreement, loader SHA pins and executing-source closure digests. It records
-test references, package-data declarations, manifest edges and recoverable
-Git locations. A basename match remains discovery evidence. Assets whose
+test references, package-data declarations, manifest edges, and recoverable
+Git locations. Archived verifier tool reads include the verifier's Git
+revision and blob. A basename match remains discovery evidence. Assets whose
 consumers are unverified stay `unknown` and remain in place. A clean build
 requires the Git history, including the guidance baseline.
+
+The guidance ledger reads the indexed archive trees as well as the baseline
+and target. This keeps paths introduced after the baseline in the inventory
+when their packets move to Git history.
 
 The first batch documents V40, V45, V49, V53–V56, V64 and V69–V71. The
 [recovery smoke receipts](qualification-audit.json) record the source

@@ -181,6 +181,15 @@ Compare the Git subtree and summary SHA-256 with the index. The verifier
 must return the recorded exit code. This verifies recovery of a historical
 qualification and its recorded verdict.
 
+V70 restores from its complete Git packet. To regenerate its outputs, follow
+the README in the restored packet at the candidate and installed revisions.
+The verifier reads the freeze builder and the other tools pinned in its
+manifest. V69 stays in the checkout until its candidate loader bytes match
+the original code identity. The [archive index](../../docs/acceptance/issue-500-evidence/archive-index.json)
+records both dispositions and the local locator digest. V71 keeps its own
+predecessor copies. The current loader still checks the packaged V69 and V70
+resources.
+
 ### Recover the V44 installed loader
 
 The archive index records the exact V44 loader recovered from the historical

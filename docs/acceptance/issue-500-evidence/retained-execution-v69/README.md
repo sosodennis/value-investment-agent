@@ -41,6 +41,12 @@ The machine-readable result is in
 installed code identities, replay outputs, inputs and source closure are
 retained alongside it.
 
+The [archive index](../archive-index.json) records the retention decision.
+The original verifier reproduces this summary from the installed source.
+A fresh candidate replay stops at the code identity check because the
+recorded candidate commit contains different loader bytes. The packet stays
+in the checkout until the originally pinned loader bytes can be restored.
+
 ## Replay commands and results
 
 Candidate replay used the PR worktree at candidate commit

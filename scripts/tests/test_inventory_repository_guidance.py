@@ -8,8 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from scripts.inventory_repository_guidance import build_inventory
-
+from scripts.inventory_repository_guidance import (
+    archived_qualification_tree,
+    build_inventory,
+)
 
 SCRIPT = Path(__file__).resolve().parents[1] / "inventory_repository_guidance.py"
 LEDGER = "docs/acceptance/issue-698/path-decisions.json"
@@ -93,3 +95,61 @@ def test_build_inventory_reviews_other_paths_without_a_ledger_row():
     assert [(row["path"], row["disposition"]) for row in rows] == [
         (path, "needs_review")
     ]
+
+
+def test_archive_keeps_paths_added_after_baseline_in_the_inventory(tmp_path):
+    prefix = "docs/acceptance/issue-500-evidence/retained-execution-v70"
+    path = f"{prefix}/README.md"
+    git(tmp_path, "init", "--quiet")
+    git(tmp_path, "config", "user.email", "fixture@example.invalid")
+    git(tmp_path, "config", "user.name", "Fixture")
+    (tmp_path / prefix).mkdir(parents=True)
+    (tmp_path / path).write_text("qualification")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "--quiet", "-m", "Introduce qualification")
+    revision = git(tmp_path, "rev-parse", "HEAD")
+    blob = git(tmp_path, "rev-parse", f"HEAD:{path}")
+    subtree = git(tmp_path, "rev-parse", f"HEAD:{prefix}")
+    index = {
+        "archived_qualification_packets": {
+            "v70": {
+                "path": prefix + "/",
+                "archive_commit": revision,
+                "git_tree_oid": subtree,
+            }
+        }
+    }
+    index_path = "docs/acceptance/issue-500-evidence/archive-index.json"
+    git(tmp_path, "rm", path)
+    (tmp_path / index_path).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / index_path).write_text(json.dumps(index))
+    git(tmp_path, "add", index_path)
+    git(tmp_path, "commit", "--quiet", "-m", "Archive qualification")
+    target = git(tmp_path, "rev-parse", "HEAD")
+    archived = archived_qualification_tree(tmp_path, target)
+    assert archived == {path: blob}
+    assert (
+        build_inventory({}, {}, {}, archived=archived)[0]["disposition"]
+        == "needs_review"
+    )
+    decision = {
+        "blob": blob,
+        "owner": "Qualification owner",
+        "evidence": revision,
+        "reason": "Archived at the verified Git revision.",
+        "disposition": "remove",
+    }
+    assert (
+        build_inventory({}, {}, {path: decision}, archived=archived)[0]["disposition"]
+        == "remove"
+    )
+    with pytest.raises(ValueError, match="stale review"):
+        build_inventory(
+            {}, {}, {path: {**decision, "blob": "wrong"}}, archived=archived
+        )
+
+    index["archived_qualification_packets"]["v70"]["git_tree_oid"] = "wrong"
+    (tmp_path / index_path).write_text(json.dumps(index))
+    git(tmp_path, "commit", "-qam", "Break archive tree pin")
+    with pytest.raises(ValueError, match="archive tree mismatch"):
+        archived_qualification_tree(tmp_path, git(tmp_path, "rev-parse", "HEAD"))
