@@ -1,48 +1,5 @@
 {
-  "active_legacy_cycle_edges": [
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 30,
-          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 30,
-          "path": "fundamental-service/src/fundamental_service/automatic_mapping.py"
-        }
-      ],
-      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
-      "source": "fundamental_service.automatic_mapping",
-      "source_owner": "accounting-and-mapping",
-      "target": "fundamental_service.automatic_mapping_evidence",
-      "target_owner": "accounting-and-mapping"
-    },
-    {
-      "cycle_edge_context": "type-checking-only",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 26,
-          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 26,
-          "path": "fundamental-service/src/fundamental_service/automatic_mapping_evidence.py"
-        }
-      ],
-      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
-      "source": "fundamental_service.automatic_mapping_evidence",
-      "source_owner": "accounting-and-mapping",
-      "target": "fundamental_service.automatic_mapping",
-      "target_owner": "accounting-and-mapping"
-    }
-  ],
+  "active_legacy_cycle_edges": [],
   "dynamic_import_inventory": [
     {
       "consumer": "Dispatch the existing python -m command when executed as __main__. The accounting import never loads the runner.",
@@ -140,6 +97,10 @@
     {
       "source": "fundamental_service.mapping_computation",
       "target": "fundamental_service.automatic_mapping"
+    },
+    {
+      "source": "fundamental_service.automatic_mapping_evidence",
+      "target": "fundamental_service.automatic_mapping"
     }
   ],
   "main_baseline_commit": "cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87",
@@ -151,7 +112,7 @@
   "method": "stdlib AST over fundamental-service/src/fundamental_service. Resolve local absolute and relative import statements to files in the package, then deduplicate source-target pairs.",
   "notes": [
     "Cycle-edge records are exact reviewed debt, not import suppressions. The check requires equality so both newly cyclic edges and stale records fail.",
-    "The CLI composition and snapshot publication cycles remain active debt. Runtime extraction must ship with a retained annual execution successor.",
+    "Keep the import graph acyclic. Requalify retained annual execution when a change affects its executing-source closure.",
     "New acyclic edges remain visible in graph metrics. Add layer and private-facade rules only after owner APIs and the full module-to-owner map are verified.",
     "Dynamic imports are inventoried separately. The static AST graph does not prove their complete runtime target set."
   ],

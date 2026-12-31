@@ -6,24 +6,41 @@ import hashlib
 from collections import OrderedDict
 from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import TYPE_CHECKING
+
+from pydantic import Field, model_validator
 
 from .arelle_parser import ArelleParseReportV1
 from .artifact_evidence import retained_artifact_operation
-from .data_releases import DataReleaseError
+from .contracts import IdentityV1, SecIntegrityEvidenceV1
+from .data_releases import ArtifactRefV1, DataReleaseError, ReleaseModel
 from .issuer_identity import IdentityResolutionError, validate_original_filing_identity
 from .issuer_release_evidence import verify_original_bytes, verify_original_integrity
 from .mapping_input_storage import MappingInputReader
 from .mapping_input_identity import MappingInputDigests
-from .original_issuer import OriginalIssuerEvidenceChecks
+from .original_issuer import OriginalIssuerEvidenceChecks, OriginalIssuerEvidenceV1
 from .parser_action_evidence import require_parser_action_evidence
 from .parser_action_identity import ParserBuildChecks
 from .replay import ArtifactRecordV1
 from .serialization import sha256_digest
 from .taxonomy_evidence import TaxonomyArchiveChecks, require_original_taxonomy
 
-if TYPE_CHECKING:
-    from .automatic_mapping import AutomaticMappingSourceV1
+
+class AutomaticMappingSourceV1(ReleaseModel):
+    source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
+    evaluator_id: str = Field(min_length=1)
+    original: OriginalIssuerEvidenceV1
+    integrity: SecIntegrityEvidenceV1
+    evidence_refs: tuple[ArtifactRefV1, ...] = Field(min_length=1)
+    security_identity: IdentityV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def evidence_is_canonical(self) -> AutomaticMappingSourceV1:
+        ids = tuple(ref.artifact_id for ref in self.evidence_refs)
+        if ids != tuple(sorted(set(ids))):
+            raise ValueError("automatic mapping evidence must be ordered and unique")
+        return self
 
 
 class _MappingArtifactReadScope:
