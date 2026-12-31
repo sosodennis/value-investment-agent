@@ -52,7 +52,7 @@ jobs:
           steps.scope.outputs.fundamental_service == 'true'
         run: |
           matrix="$(python3 scripts/fundamental_suite_shards.py plan \
-            --profile scripts/fundamental-suite-module-profile.json --shards 12)"
+            --profile scripts/fundamental-suite-module-profile.json --shards 16)"
           printf 'matrix=%s\n' "${matrix}" >> "${GITHUB_OUTPUT}"
 
   fundamental-architecture-gate:
@@ -851,7 +851,7 @@ jobs:
   # Give Service shards the first runner slots. Peer checks start after
   # independent collection and continue while the shards run.
   backend-lint-test:
-    needs: fundamental-service-boundary
+    needs: fundamental-service-contract-gate
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     defaults:
@@ -905,7 +905,7 @@ jobs:
           -q
 
   notification-postgres-integration:
-    needs: fundamental-service-boundary
+    needs: fundamental-service-contract-gate
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     services:
@@ -966,7 +966,7 @@ jobs:
         run: uv run pytest tests/test_statement_reader_postgres.py -q
 
   frontend-lint-type-test:
-    needs: fundamental-service-boundary
+    needs: fundamental-service-contract-gate
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     defaults:
@@ -1041,7 +1041,7 @@ jobs:
           fi
 
   contract-codegen-check:
-    needs: fundamental-service-boundary
+    needs: fundamental-service-contract-gate
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
