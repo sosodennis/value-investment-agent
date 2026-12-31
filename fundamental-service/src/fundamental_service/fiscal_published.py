@@ -18,6 +18,7 @@ from .fiscal_read_contracts import (
     FiscalSourceDocumentV1,
     FiscalSourceInspectionV1,
 )
+from .fiscal_read_projection import assemble_fiscal_result
 from .fiscal_release_contracts import (
     FiscalReleaseEnvelopeV2,
     FiscalReleaseManifestV2,
@@ -159,7 +160,6 @@ def prepare_published_fiscal_snapshot(
     deadline_at: datetime,
 ) -> ArtifactPublicationV1:
     """Explicitly index an already published release; never validate or refresh its sources."""
-    from .fiscal_releases import assemble_fiscal_result
 
     def budget() -> float:
         return _budget(deadline_at)

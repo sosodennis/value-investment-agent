@@ -104,3 +104,30 @@ def test_fiscal_preparation_and_projection_cannot_import_each_other(
         in failure
         for failure in failures
     )
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "from .fiscal_releases import assemble_fiscal_result",
+        "from . import fiscal_releases",
+    ],
+)
+def test_fiscal_snapshot_cannot_import_the_release_service(tmp_path, statement):
+    import runpy
+
+    root = Path(__file__).resolve().parents[1]
+    graph_guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+    package = tmp_path / "fundamental_service"
+    package.mkdir()
+    (package / "fiscal_releases.py").touch()
+    (package / "fiscal_published.py").write_text(f"def prepare():\n    {statement}\n")
+
+    failures, _ = graph_guard["check"](
+        package, root / "architecture-import-contract.json"
+    )
+    assert any(
+        "forbidden import edge: fundamental_service.fiscal_published -> "
+        "fundamental_service.fiscal_releases" in failure
+        for failure in failures
+    )
