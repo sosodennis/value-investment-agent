@@ -159,3 +159,31 @@ def test_fiscal_validation_cannot_depend_on_acquisition_use_case(tmp_path, state
         "fundamental_service.source_acquisition" in failure
         for failure in failures
     )
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "from .fiscal_parser_evidence import fiscal_source_closure_contract_digest",
+        "from . import fiscal_parser_evidence",
+    ],
+)
+def test_fiscal_source_closure_cannot_import_parser_evidence(tmp_path, statement):
+    import runpy
+
+    root = Path(__file__).resolve().parents[1]
+    graph_guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+    package = tmp_path / "fundamental_service"
+    package.mkdir()
+    (package / "fiscal_parser_evidence.py").touch()
+    (package / "fiscal_source_closure.py").write_text(
+        f"def complete_source_graph():\n    {statement}\n"
+    )
+    failures, _ = graph_guard["check"](
+        package, root / "architecture-import-contract.json"
+    )
+    assert any(
+        "forbidden import edge: fundamental_service.fiscal_source_closure -> "
+        "fundamental_service.fiscal_parser_evidence" in failure
+        for failure in failures
+    )

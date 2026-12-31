@@ -39,7 +39,6 @@ from .fiscal_candidate_contracts import (
     _TrustedCandidateCorrectness,
 )
 from .fiscal_discovery import FiscalDiscovery, FiscalDiscoveryEvidenceV1
-from .fiscal_parser_evidence import fiscal_source_closure_contract_digest
 from .fiscal_preparation_ports import (
     CurrentFiscalCandidate,
     FiscalCandidateMaterialization as FiscalCandidateMaterialization,
@@ -66,6 +65,7 @@ from .fiscal_source_closure import (
     FiscalSourceContentReadSet,
     FiscalSourceRead,
     fiscal_closure_value_digest,
+    fiscal_source_closure_contract_digest,
 )
 from .fiscal_statement_contracts import (
     FiscalBasisFilingV1,

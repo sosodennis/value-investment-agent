@@ -10,6 +10,9 @@ from .arelle_parser import ArelleParseReportV1, ArelleValidationProfileV1
 from .artifact_evidence import EvidenceArtifactReader
 from .contracts import SecIngestionRejectionEvidenceV1
 from .data_releases import ArtifactRefV1
+from .fiscal_source_closure import (
+    fiscal_source_closure_contract_digest as fiscal_source_closure_contract_digest,
+)
 from .parser_action_contracts import (
     ParserActionDeliveryV2,
     ParserActionInputV3,
@@ -43,33 +46,6 @@ from .snapshots import ContentAddressedStore, SnapshotError
 
 def _invalid(message: str) -> SnapshotError:
     return SnapshotError("FISCAL_PARSER_ACTION_INVALID", message)
-
-
-def fiscal_source_closure_contract_digest() -> str:
-    from .fiscal_source_closure import _FISCAL_CLOSURE_RESOURCE_POLICY
-
-    root = Path(__file__).parent
-    return sha256_digest(
-        (
-            _FISCAL_CLOSURE_RESOURCE_POLICY,
-            tuple(
-                (name, hashlib.sha256((root / name).read_bytes()).hexdigest())
-                for name in (
-                    "fiscal_parser_evidence.py",
-                    "fiscal_source_validation.py",
-                    "fiscal_validation_contracts.py",
-                    "fiscal_source_closure.py",
-                    "fiscal_discovery.py",
-                    "fiscal_classification_source.py",
-                    "fiscal_source_preparation.py",
-                    "parser_action_contracts.py",
-                    "parser_action_evidence.py",
-                    "parser_action_identity.py",
-                    "ingestion.py",
-                )
-            ),
-        )
-    )
 
 
 def bind_fiscal_retained_inputs(

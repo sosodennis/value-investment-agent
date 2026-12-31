@@ -7,6 +7,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import partial
+from pathlib import Path
 from typing import Protocol
 
 from .artifact_evidence import (
@@ -120,6 +121,31 @@ _FISCAL_CLOSURE_RESOURCE_POLICY = (
     ("source_canonical_body_bytes", _MAXIMUM_SOURCE_BODY_BYTES),
     ("operation_distinct_source_canonical_bytes", _MAXIMUM_OPERATION_SOURCE_BYTES),
 )
+
+
+def fiscal_source_closure_contract_digest() -> str:
+    root = Path(__file__).parent
+    return sha256_digest(
+        (
+            _FISCAL_CLOSURE_RESOURCE_POLICY,
+            tuple(
+                (name, hashlib.sha256((root / name).read_bytes()).hexdigest())
+                for name in (
+                    "fiscal_parser_evidence.py",
+                    "fiscal_source_validation.py",
+                    "fiscal_validation_contracts.py",
+                    "fiscal_source_closure.py",
+                    "fiscal_discovery.py",
+                    "fiscal_classification_source.py",
+                    "fiscal_source_preparation.py",
+                    "parser_action_contracts.py",
+                    "parser_action_evidence.py",
+                    "parser_action_identity.py",
+                    "ingestion.py",
+                )
+            ),
+        )
+    )
 
 
 class FiscalClosureReadBudget:
@@ -683,8 +709,6 @@ class _FiscalSourceArtifactRead(FiscalArtifactRead):
         return raw
 
     def _complete_source_graph(self, role: str) -> None:
-        from .fiscal_parser_evidence import fiscal_source_closure_contract_digest
-
         root = self.get(self._source_root)
         if self._source_root not in self._bodies:
             raise _invalid("typed source completion requires its actual root body")
