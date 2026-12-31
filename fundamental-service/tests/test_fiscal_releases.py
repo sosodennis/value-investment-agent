@@ -162,6 +162,7 @@ def test_registry_candidate_display_release_canary_activate_both_frequencies_and
         candidate_ref=current.candidate.reference, decision_ref=current.reference
     )
     from fundamental_service.fiscal_candidate_preparation import _CANDIDATE_OPERATION
+    from fundamental_service.fiscal_published import PublishedFiscalStatementReader
     from fundamental_service.fiscal_source_closure import (
         FiscalClosureReadBudget,
         _CLOSURE_BUDGET,
@@ -209,19 +210,23 @@ def test_registry_candidate_display_release_canary_activate_both_frequencies_and
     )
     assert active.revision == 1
     manifest = display.env.metadata.get_data_release_manifest(receipt.manifest_digest)
+    snapshot_reader = PublishedFiscalStatementReader(
+        display.env.metadata, display.env.store.as_read_only()
+    )
     results = []
     for frequency in ("quarter", "ttm"):
+        request = FiscalReadRequestV2(
+            manifest_digest=receipt.manifest_digest,
+            scope=manifest.scope,
+            cutoff_at=manifest.cutoff_at,
+            frequency=frequency,
+        )
         result = operation(
             "read-" + frequency,
-            lambda limit: reader.read(
-                FiscalReadRequestV2(
-                    manifest_digest=receipt.manifest_digest,
-                    scope=manifest.scope,
-                    cutoff_at=manifest.cutoff_at,
-                    frequency=frequency,
-                ),
-                deadline_at=limit,
-            ),
+            lambda limit: reader.read(request, deadline_at=limit),
+        )
+        assert canonical_bytes(result) == canonical_bytes(
+            snapshot_reader.read(request, deadline_at=deadline())
         )
         assert result.binding.columns.frequency == frequency
         assert len(result.rows) == 25
@@ -1117,6 +1122,30 @@ def test_protected_workflow_publish_and_exact_order_refusal(
         artifacts=display.env.store,
         metadata=display.env.metadata,
     )
+    stale_installation = installation.model_copy(
+        update={"verification_suite_digest": "a" * 64}
+    )
+    stale_order = order.model_copy(
+        update={
+            "installation_digest": sha256_digest(
+                stale_installation.model_dump(mode="json")
+            ),
+            "configuration_digest": release_workflow_configuration_digest(
+                stale_installation
+            ),
+        }
+    )
+    path.write_bytes(canonical_bytes(stale_order))
+    stale_runtime = FiscalReleaseRuntime(
+        installation=stale_installation,
+        candidates=display.runtime.candidates,
+        artifacts=display.env.store,
+        metadata=display.env.metadata,
+    )
+    with pytest.raises(ValueError, match="workflow suite differs from installed build"):
+        stale_runtime.apply(order.order_id, deadline_at=deadline())
+    path.write_bytes(canonical_bytes(order))
+
     from contextlib import contextmanager
     from fundamental_service.metadata import _ScopeActor
 
@@ -1148,6 +1177,8 @@ def test_protected_workflow_publish_and_exact_order_refusal(
     assert receipt.wrote and receipt is not yielded[0]
     assert [step for step, _ in trace] == ["yield", "terminal", "unlock"]
     assert len({actor for _, actor in trace}) == 1
+    stored = display.env.metadata.get_data_release_verification(receipt.manifest_digest)
+    assert stored.signed.verification_suite_digest == automatic_release_suite_digest()
 
     path.write_bytes(canonical_bytes(order.model_copy(update={"audience": "wrong"})))
     with pytest.raises(ValueError, match="binding"):
