@@ -52,7 +52,7 @@ jobs:
           steps.scope.outputs.fundamental_service == 'true'
         run: |
           matrix="$(python3 scripts/fundamental_suite_shards.py plan \
-            --profile scripts/fundamental-suite-module-profile.json --shards 14)"
+            --profile scripts/fundamental-suite-module-profile.json --shards 16)"
           printf 'matrix=%s\n' "${matrix}" >> "${GITHUB_OUTPUT}"
 
   fundamental-architecture-gate:
@@ -241,7 +241,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fundamental-shard-${{ github.run_attempt }}-${{ matrix.shard }}
+          name: fundamental-suite-${{ github.run_attempt }}-shard-${{ matrix.shard }}
           path: ${{ runner.temp }}/fundamental-shard-${{ matrix.shard }}.json
           if-no-files-found: error
 
@@ -273,7 +273,7 @@ jobs:
       - name: Upload independent collection receipt
         uses: actions/upload-artifact@v4
         with:
-          name: fundamental-collection-${{ github.run_attempt }}
+          name: fundamental-suite-${{ github.run_attempt }}-collection
           path: ${{ runner.temp }}/fundamental-collection.json
           if-no-files-found: error
 
@@ -302,14 +302,9 @@ jobs:
       - uses: actions/download-artifact@v4
         if: github.event_name == 'pull_request'
         with:
-          pattern: fundamental-shard-${{ github.run_attempt }}-*
+          pattern: fundamental-suite-${{ github.run_attempt }}-*
           path: test-receipts
           merge-multiple: true
-      - uses: actions/download-artifact@v4
-        if: github.event_name == 'pull_request'
-        with:
-          name: fundamental-collection-${{ github.run_attempt }}
-          path: test-receipts
       - name: Require every independently collected test exactly once
         if: github.event_name == 'pull_request'
         env:
