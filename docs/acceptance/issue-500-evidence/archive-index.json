@@ -370,6 +370,10 @@
   },
   "retained_current_packet": [
     {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v71/",
+      "reason": "Keep the complete V71 packet for recovery at its recorded revisions. V72 verifies pinned V71 output copies and the installed loader reads the packaged V71 resource."
+    },
+    {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v21/",
       "reason": "Current V21 retained annual closure qualification after the automatic award coverage owner repair."
     },

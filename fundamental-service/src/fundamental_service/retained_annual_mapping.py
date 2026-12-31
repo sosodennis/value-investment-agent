@@ -242,6 +242,9 @@ _CLI_COMPOSITION_V70_QUALIFICATION_SHA256 = (
 _SOURCE_ERROR_V71_QUALIFICATION_SHA256 = (
     "93da4f89e174aa1e99c3736a8c907ce0f01b09827c443398aae37a504c0f7cc3"
 )
+_QUARTERLY_ACCOUNTING_V72_QUALIFICATION_SHA256 = (
+    "ffd0484e6f4d48c85c7041f5080cdd8eeb83a348559700f1de570aa8177e3fd5"
+)
 _APPROVED = object()
 
 
@@ -343,6 +346,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue500-original31b-execution-v69",
         "issue500-original31b-execution-v70",
         "issue500-original31b-execution-v71",
+        "issue500-original31b-execution-v72",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -1656,10 +1660,32 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         or sha256_digest(v71.executing_sources) != v71.executing_closure_digest
     ):
         raise _unavailable()
+    v72_path = path.with_name("retained-annual-mapping-31b-execution-500-v72.json")
+    v72_raw = v72_path.read_bytes()
+    if (
+        hashlib.sha256(v72_raw).hexdigest()
+        != _QUARTERLY_ACCOUNTING_V72_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v72 = RetainedAnnualExecutionQualificationV1.model_validate_json(v72_raw)
+    if (
+        v72.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v72.qualification_id != "issue500-original31b-execution-v72"
+        or set(v72.executing_sources)
+        != set(v71.executing_sources) | {"quarterly_accounting_contracts.py"}
+        or {
+            name
+            for name, digest in v71.executing_sources.items()
+            if v72.executing_sources[name] != digest
+        }
+        != {"quarterly_capital_fact_set.py", "quarterly_mapping.py"}
+        or sha256_digest(v72.executing_sources) != v72.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=v71.executing_sources,
+        executing_sources=v72.executing_sources,
     )
     policy._require_current()
     return policy

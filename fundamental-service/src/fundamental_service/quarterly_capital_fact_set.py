@@ -6,7 +6,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from typing import Literal, TypeAlias
+from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, model_validator
@@ -28,34 +28,24 @@ from .contracts import (
     StrictModel,
 )
 from .facts import CanonicalMappingV1, FactCandidateV1
-from .q3_preferred_stock_mapping import Q3_PREFERRED_PERIOD_END
 from .q3_asset_perimeter_mapping import QuarterlyAssetPerimeterDecisionV1
 from .q3_noncontrolling_interest_mapping import (
     QuarterlyNoncontrollingInterestMappingDecisionV1,
 )
-from .quarterly_mapping import (
-    QuarterlyCashMappingDecisionV1,
-    QuarterlyCommonSharesMappingDecisionV1,
-    QuarterlyCurrentDebtMappingDecisionV1,
-    QuarterlyHeldForSaleAssetMappingDecisionV1,
-    QuarterlyOperatingLeaseMappingDecisionV1,
+from .q3_common_stock_mapping import QuarterlyCommonSharesMappingDecisionV1
+from .q3_lease_mapping import QuarterlyOperatingLeaseMappingDecisionV1
+from .q3_preferred_stock_mapping import (
+    Q3_PREFERRED_PERIOD_END,
     QuarterlyPreferredStockMappingDecisionV1,
+)
+from .quarterly_accounting_contracts import (
+    QuarterlyCurrentDebtMappingDecisionV1,
+    QuarterlyMappingDecisionV1 as QuarterlyMappingDecisionV1,
 )
 from .sec_rebuild import parsed_facts_to_candidates
 from .serialization import sha256_digest
 from .snapshots import SnapshotError
 from .valuation_requirements import valuation_requirements_profile
-
-
-QuarterlyMappingDecisionV1: TypeAlias = (
-    QuarterlyCashMappingDecisionV1
-    | QuarterlyCommonSharesMappingDecisionV1
-    | QuarterlyCurrentDebtMappingDecisionV1
-    | QuarterlyHeldForSaleAssetMappingDecisionV1
-    | QuarterlyOperatingLeaseMappingDecisionV1
-    | QuarterlyNoncontrollingInterestMappingDecisionV1
-    | QuarterlyPreferredStockMappingDecisionV1
-)
 
 
 class QuarterlyCapitalFactSetError(ValueError):

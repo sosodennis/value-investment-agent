@@ -17,6 +17,9 @@ VERIFIER_PATH = (
 QUARTERLY_MAPPING_PATH = (
     ROOT / "fundamental-service/src/fundamental_service/quarterly_mapping.py"
 )
+QUARTERLY_ACCOUNTING_CONTRACTS_PATH = QUARTERLY_MAPPING_PATH.with_name(
+    "quarterly_accounting_contracts.py"
+)
 CAPITAL_OWNER_RECEIPT_PATH = (
     ROOT
     / "docs/acceptance/issue-500-evidence/cvr-q3-capital-owner-current-head-2026-12-28.json"
@@ -72,7 +75,11 @@ def test_q3_runtime_source_hashes_cover_quarterly_mapping_owner_modules() -> Non
         ast.literal_eval(_assignment_value(CURRENT_RUNNER_PATH, "SOURCE_FILE_PATHS"))
     )
     assert runner_sources <= current_runner_sources
-    assert _q3_owner_modules(QUARTERLY_MAPPING_PATH) <= current_runner_sources
+    assert (
+        _q3_owner_modules(QUARTERLY_MAPPING_PATH)
+        | _q3_owner_modules(QUARTERLY_ACCOUNTING_CONTRACTS_PATH)
+        | {QUARTERLY_ACCOUNTING_CONTRACTS_PATH.name}
+    ) <= current_runner_sources
     assert "quarterly_capital_fact_set.py" in current_runner_sources
     assert "registered_noncontrolling_equity.py" in current_runner_sources
 

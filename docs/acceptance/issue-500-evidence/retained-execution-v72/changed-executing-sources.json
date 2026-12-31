@@ -1,0 +1,17 @@
+{
+  "quarterly_accounting_contracts.py": {
+    "after": "e973dbe37b87db286cd57ddc15f861c5341e23747a7a8dcbd76cd6b601159083",
+    "before": null,
+    "before_exists": false
+  },
+  "quarterly_capital_fact_set.py": {
+    "after": "9533e4d94738c240856fea501bc2db37cb7ce5ff3d4586fbad6dc4b7be744291",
+    "before": "eb214299181e9c86af99c7636ec386c23eca3d0f730e7304f1e416e04ca2471d",
+    "before_exists": true
+  },
+  "quarterly_mapping.py": {
+    "after": "b420bdfa95699e75c6ebeeffeb00425bac4e950e4a46045831d3f657a512e230",
+    "before": "75d3fe87e7c6643b89984a14be2d69d695ef568eaf9bf232df5f7640e342b717",
+    "before_exists": true
+  }
+}
