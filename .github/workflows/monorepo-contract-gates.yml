@@ -54,7 +54,7 @@ jobs:
           steps.scope.outputs.fundamental_service == 'true'
         run: |
           matrix="$(python3 scripts/fundamental_suite_shards.py plan \
-            --profile scripts/fundamental-suite-module-profile.json --shards 16)"
+            --profile scripts/fundamental-suite-module-profile.json --shards 12)"
           printf 'matrix=%s\n' "${matrix}" >> "${GITHUB_OUTPUT}"
 
   fundamental-architecture-gate:
