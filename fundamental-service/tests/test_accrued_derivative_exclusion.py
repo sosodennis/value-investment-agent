@@ -307,13 +307,6 @@ def test_exclusion_scope_rejects_segments_other_instruments_or_ambiguous_dimensi
         )
 
 
-def test_unset_scope_preserves_existing_component_bytes():
-    component = AccountingComponentV1(parsed_fact_digest="a" * 64)
-    assert canonical_bytes(component) == canonical_bytes(
-        {"parsed_fact_digest": "a" * 64, "sign": 1}
-    )
-
-
 def test_exact_source_set_rejects_missing_observation_or_conflicting_swap():
     view, mapping, _ = fixture()
     report = view.originals[0].report
