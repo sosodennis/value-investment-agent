@@ -6,7 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
-from fundamental_suite_shards import check_shards, make_plan
+from fundamental_suite_shards import check_shards, check_workflow_results, make_plan
 
 
 HEAVY = "tests/test_heavy.py"
@@ -128,3 +128,19 @@ def test_same_stale_identity_cannot_pass_current_run(trial):
             serial,
             expected_identity=["different-sha", "run-id", "attempt"],
         )
+
+
+@pytest.mark.parametrize("event", ["pull_request", "push", "workflow_dispatch"])
+def test_workflow_requires_the_expected_complete_path_for_each_event(event):
+    job_results = (
+        ("success", "success", "success", "skipped")
+        if event == "pull_request"
+        else ("success", "skipped", "skipped", "success")
+    )
+    check_workflow_results(event, *job_results)
+    for index, final_status in enumerate(job_results):
+        if final_status == "success":
+            incomplete = list(job_results)
+            incomplete[index] = "cancelled"
+            with pytest.raises(ValueError, match="incomplete"):
+                check_workflow_results(event, *incomplete)

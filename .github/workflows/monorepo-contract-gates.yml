@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       fundamental_service: ${{ steps.scope.outputs.fundamental_service }}
-      fundamental_trial_matrix: ${{ steps.plan.outputs.matrix }}
+      fundamental_matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,8 +49,6 @@ jobs:
         id: plan
         if: >-
           github.event_name == 'pull_request' &&
-          (github.head_ref == 'codex/issue-676-service-speed' ||
-           startsWith(github.head_ref, 'codex/issue-676-runtime-bench-')) &&
           steps.scope.outputs.fundamental_service == 'true'
         run: |
           matrix="$(python3 scripts/fundamental_suite_shards.py plan \
@@ -80,9 +78,11 @@ jobs:
       - name: Check Fundamental Service internal import graph
         run: python3 fundamental-service/scripts/architecture_guard.py
 
-  fundamental-service-contract-gate:
+  fundamental-service-serial:
     needs: fundamental-ci-scope
-    if: needs.fundamental-ci-scope.outputs.fundamental_service == 'true'
+    if: >-
+      github.event_name != 'pull_request' &&
+      needs.fundamental-ci-scope.outputs.fundamental_service == 'true'
     runs-on: ubuntu-latest
     services: &fundamental-postgres-services
       fundamental-postgres:
@@ -136,10 +136,12 @@ jobs:
           'from fundamental_service.retained_annual_mapping import retained_annual_mapping_policy;
           retained_annual_mapping_policy()'
 
-      - name: Check Fundamental Service lint
+      - &fundamental-lint
+        name: Check Fundamental Service lint
         run: uvx --from ruff==0.14.10 ruff check fundamental-service
 
-      - name: Check changed Fundamental Service formatting and types
+      - &fundamental-types
+        name: Check changed Fundamental Service formatting and types
         env:
           CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           MYPYPATH: finance-agent-core
@@ -197,14 +199,14 @@ jobs:
           path: ${{ runner.temp }}/fundamental-serial.json
           if-no-files-found: error
 
-  fundamental-service-trial-shard:
-    name: Fundamental Service trial shard ${{ matrix.shard }}
+  fundamental-service-shard:
+    name: Fundamental Service shard ${{ matrix.shard }}
     needs: fundamental-ci-scope
-    if: needs.fundamental-ci-scope.outputs.fundamental_trial_matrix != ''
+    if: needs.fundamental-ci-scope.outputs.fundamental_matrix != ''
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.fundamental-ci-scope.outputs.fundamental_trial_matrix) }}
+      matrix: ${{ fromJSON(needs.fundamental-ci-scope.outputs.fundamental_matrix) }}
     services: *fundamental-postgres-services
     env:
       SHARD: ${{ matrix.shard }}
@@ -243,13 +245,15 @@ jobs:
           path: ${{ runner.temp }}/fundamental-shard-${{ matrix.shard }}.json
           if-no-files-found: error
 
-  fundamental-service-trial-boundary:
+  fundamental-service-boundary:
     needs: fundamental-ci-scope
-    if: needs.fundamental-ci-scope.outputs.fundamental_trial_matrix != ''
+    if: needs.fundamental-ci-scope.outputs.fundamental_matrix != ''
     runs-on: ubuntu-latest
     services: *fundamental-postgres-services
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -257,6 +261,8 @@ jobs:
       - name: Install frozen Fundamental Service dependencies
         run: uv sync --frozen --extra dev --project fundamental-service
       - *fundamental-qualification
+      - *fundamental-lint
+      - *fundamental-types
       - *fundamental-typed-caller
       - name: Collect the complete Fundamental Service suite independently
         env: *fundamental-pytest-env
@@ -271,61 +277,46 @@ jobs:
           path: ${{ runner.temp }}/fundamental-collection.json
           if-no-files-found: error
 
-  fundamental-service-trial-gate:
+  fundamental-service-contract-gate:
     needs:
       - fundamental-ci-scope
-      - fundamental-service-trial-shard
-      - fundamental-service-trial-boundary
-    if: always() && needs.fundamental-ci-scope.outputs.fundamental_trial_matrix != ''
+      - fundamental-service-shard
+      - fundamental-service-boundary
+      - fundamental-service-serial
+    if: >-
+      always() &&
+      (needs.fundamental-ci-scope.result != 'success' ||
+       needs.fundamental-ci-scope.outputs.fundamental_service == 'true')
     runs-on: ubuntu-latest
     steps:
-      - name: Require successful shards and caller boundary
-        env:
-          SHARD_RESULT: ${{ needs.fundamental-service-trial-shard.result }}
-          CALLER_RESULT: ${{ needs.fundamental-service-trial-boundary.result }}
-        run: |
-          [[ "${SHARD_RESULT}" == success && "${CALLER_RESULT}" == success ]]
       - uses: actions/checkout@v4
+      - name: Require the complete verification path for this event
+        env:
+          SCOPE_RESULT: ${{ needs.fundamental-ci-scope.result }}
+          SHARD_RESULT: ${{ needs.fundamental-service-shard.result }}
+          BOUNDARY_RESULT: ${{ needs.fundamental-service-boundary.result }}
+          SERIAL_RESULT: ${{ needs.fundamental-service-serial.result }}
+        run: >-
+          python3 scripts/fundamental_suite_shards.py gate "${GITHUB_EVENT_NAME}"
+          "${SCOPE_RESULT}" "${SHARD_RESULT}" "${BOUNDARY_RESULT}" "${SERIAL_RESULT}"
       - uses: actions/download-artifact@v4
+        if: github.event_name == 'pull_request'
         with:
           pattern: fundamental-shard-${{ github.run_attempt }}-*
           path: test-receipts
           merge-multiple: true
       - uses: actions/download-artifact@v4
+        if: github.event_name == 'pull_request'
         with:
           name: fundamental-collection-${{ github.run_attempt }}
           path: test-receipts
-      - name: Require one complete receipt from every shard
+      - name: Require every independently collected test exactly once
+        if: github.event_name == 'pull_request'
         env:
-          TEST_MATRIX: ${{ needs.fundamental-ci-scope.outputs.fundamental_trial_matrix }}
+          TEST_MATRIX: ${{ needs.fundamental-ci-scope.outputs.fundamental_matrix }}
         run: >-
           python3 scripts/fundamental_suite_shards.py audit --receipts test-receipts
           --collection test-receipts/fundamental-collection.json <<< "${TEST_MATRIX}"
-
-  fundamental-service-trial-parity:
-    needs:
-      - fundamental-service-contract-gate
-      - fundamental-ci-scope
-      - fundamental-service-trial-gate
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: fundamental-shard-${{ github.run_attempt }}-*
-          path: test-receipts
-          merge-multiple: true
-      - uses: actions/download-artifact@v4
-        with:
-          name: fundamental-serial-${{ github.run_attempt }}
-          path: test-receipts
-      - name: Compare each test with the same-run serial receipt
-        env:
-          TEST_MATRIX: ${{ needs.fundamental-ci-scope.outputs.fundamental_trial_matrix }}
-        run: >-
-          python3 scripts/fundamental_suite_shards.py audit
-          --receipts test-receipts --serial test-receipts/fundamental-serial.json
-          <<< "${TEST_MATRIX}"
 
   fundamental-service-release-gate:
     runs-on: ubuntu-latest
