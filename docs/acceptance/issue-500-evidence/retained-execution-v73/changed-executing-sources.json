@@ -1,0 +1,12 @@
+{
+  "metadata.py": {
+    "after": "5856b05739a4a811a3ed10068fb5e646e3fd60170d88c9d5d53713e3cef3c1b5",
+    "before": "a741b4b38c46e1e944cdcd117ef058c088cadca823f58f1cfa1d5e4801aaebc5",
+    "before_exists": true
+  },
+  "metadata_budget.py": {
+    "after": "4edc7d4ff69e0ca5c2a07ee40555dd4a4412b0836c338d49ff00eb8851e85857",
+    "before": null,
+    "before_exists": false
+  }
+}

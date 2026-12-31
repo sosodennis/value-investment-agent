@@ -135,11 +135,11 @@ four publications and twenty classifications. The [V14 evidence bundle](https://
 records its source maps and commands. V14 is a historical predecessor, not the
 current loaded policy.
 
-The installed V72 loader qualifies the quarterly accounting contract move.
-The [V72 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v72/README.md)
-records the source closure and both replays. V71 remains its direct
-predecessor. The loader checks the packaged V71 resource and the V72
-verifier checks the pinned V71 replay outputs.
+The installed V73 loader qualifies the metadata deadline scope used by
+fiscal admission history. The [V73 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v73/README.md)
+records the 91 executing sources and both replays. V72 is the direct
+predecessor. The loader checks the packaged V72 resource, and the V73
+verifier reads the original V72 replay outputs from the checkout.
 
 ## Archive a superseded qualification
 

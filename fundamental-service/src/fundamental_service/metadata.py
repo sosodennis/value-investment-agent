@@ -70,6 +70,12 @@ from .facts import (
     canonical_fact_digest,
     resolve_canonical_facts,
 )
+from .metadata_budget import (
+    _MetadataBudget,
+    _check_metadata_budget,
+    _metadata_budget,
+    metadata_operation_budget,
+)
 from .original_issuer import IssuerOperatingSourceV1
 from .policies import ModelSpecV1, PolicyRecordV1
 from .replay import (
@@ -96,45 +102,6 @@ class RegisteredContentV1(StrictModel):
 class RetainedContentMetadataV1(StrictModel):
     contents: tuple[RegisteredContentV1, ...]
     artifacts: tuple[ArtifactRecordV1, ...]
-
-
-@dataclass(frozen=True)
-class _MetadataBudget:
-    remaining: Callable[[], float]
-    expired: Callable[[], SnapshotError]
-
-    def check(self) -> float:
-        remaining = self.remaining()
-        if remaining <= 0:
-            raise self.expired()
-        return remaining
-
-
-_metadata_budget: ContextVar[_MetadataBudget | None] = ContextVar(
-    "metadata_operation_budget", default=None
-)
-
-
-@contextmanager
-def metadata_operation_budget(
-    remaining: Callable[[], float], expired: Callable[[], SnapshotError]
-) -> Iterator[None]:
-    """Apply a caller deadline to metadata work submitted within this scope."""
-    parent = _metadata_budget.get()
-
-    def remaining_with_parent() -> float:
-        return min(parent.check(), remaining()) if parent is not None else remaining()
-
-    token = _metadata_budget.set(_MetadataBudget(remaining_with_parent, expired))
-    try:
-        yield
-    finally:
-        _metadata_budget.reset(token)
-
-
-def _check_metadata_budget() -> None:
-    if (budget := _metadata_budget.get()) is not None:
-        budget.check()
 
 
 def _async_database_url(database_url: str) -> str:
