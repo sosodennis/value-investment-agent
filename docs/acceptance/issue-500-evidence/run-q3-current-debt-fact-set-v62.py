@@ -57,6 +57,7 @@ SOURCE_FILE_PATHS = (
     "q3_lease_mapping.py",
     "q3_noncontrolling_interest_mapping.py",
     "q3_preferred_stock_mapping.py",
+    "quarterly_accounting_contracts.py",
     "quarterly_capital_fact_set.py",
     "quarterly_mapping.py",
     "registered_noncontrolling_equity.py",

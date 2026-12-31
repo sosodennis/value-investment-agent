@@ -135,9 +135,11 @@ four publications and twenty classifications. The [V14 evidence bundle](https://
 records its source maps and commands. V14 is a historical predecessor, not the
 current loaded policy.
 
-The installed V71 loader qualifies the source error migration from V70.
-The [V71 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v71/README.md)
-records the current closure and candidate and installed-loader replays.
+The installed V72 loader qualifies the quarterly accounting contract move.
+The [V72 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v72/README.md)
+records the source closure and both replays. V71 remains its direct
+predecessor. The loader checks the packaged V71 resource and the V72
+verifier checks the pinned V71 replay outputs.
 
 ## Archive a superseded qualification
 
