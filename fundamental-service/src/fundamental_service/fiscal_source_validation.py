@@ -3,11 +3,13 @@ from __future__ import annotations
 import hashlib
 from copy import deepcopy
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import partial
 from importlib.metadata import version
-from typing import TYPE_CHECKING, Literal
+from pathlib import Path
+from typing import Literal, Protocol
 
 from .arelle_parser import (
     ArelleParseReportV1,
@@ -33,7 +35,11 @@ from .fiscal_source_closure import (
     FiscalSourceValidationRead,
     FiscalSourceContentReadSet,
 )
-from .fiscal_source_contracts import FiscalOriginalSourceV1, evaluate_fiscal_issuer
+from .fiscal_source_contracts import (
+    FiscalFilingV1,
+    FiscalOriginalSourceV1,
+    evaluate_fiscal_issuer,
+)
 from .fiscal_validation_contracts import (
     FiscalValidationCompleteRefusedV1,
     FiscalValidationIncompleteV1,
@@ -45,7 +51,7 @@ from .fiscal_validation_contracts import (
     FiscalOriginalValidationEvidenceV1,
     ResolvedFiscalValidationRequestV1,
 )
-from .ingestion import read_sec_xbrl_archive, read_sec_xbrl_member
+from .ingestion import SecIngestionService, read_sec_xbrl_archive, read_sec_xbrl_member
 from .operations import ServiceError
 from .parser_action_identity import IncompleteParserClosure, ParserBuildChecks
 from .regulatory_validation import bind_dqc_filing_context
@@ -62,17 +68,65 @@ from .sec_capture import (
     SecResponseReceiptV1,
     sec_response_artifact_id,
 )
-from .sec_source import SecSourceError
+from .sec_source import SecSourceCapturePort, SecSourceError
 from .sec_taxonomy_namespace import package_us_gaap_namespace
 from .serialization import canonical_bytes
-from .snapshots import CapturedSource, SnapshotError
+from .snapshots import CapturedSource, ContentAddressedStore, SnapshotError
 
-if TYPE_CHECKING:
-    from .source_acquisition import SecAcquisitionUseCase, _OriginalPackage
+
+class _FiscalOriginalPackage(Protocol):
+    @property
+    def index_source(self) -> CapturedSource: ...
+    @property
+    def submission_source(self) -> CapturedSource: ...
+    @property
+    def xbrl_entrypoint(self) -> str: ...
+    @property
+    def dts_filenames(self) -> tuple[str, ...]: ...
+    @property
+    def archive_filename(self) -> str: ...
+    @property
+    def inline_documents(self) -> tuple[str, ...]: ...
+
+
+class _FiscalValidationSettings(Protocol):
+    @property
+    def taxonomy_cache_dir(self) -> Path: ...
+    @property
+    def taxonomy_manifest_id(self) -> str: ...
+    @property
+    def taxonomy_cache_sha256(self) -> str: ...
+    @property
+    def supported_filing_years(self) -> tuple[int, ...]: ...
+    @property
+    def supported_filing_forms(self) -> tuple[str, ...]: ...
+
+
+class _FiscalValidationAcquisition(Protocol):
+    @property
+    def adapter(self) -> SecSourceCapturePort: ...
+    @property
+    def content_store(self) -> ContentAddressedStore: ...
+    @property
+    def ingestion(self) -> SecIngestionService: ...
+    @property
+    def settings(self) -> _FiscalValidationSettings: ...
+
+    def _profile_for_id(self, profile_id: str) -> ArelleValidationProfileV1: ...
+
+    def _capture_lock(self, key: str) -> AbstractContextManager[None]: ...
+
+    def _capture_fiscal_package(
+        self,
+        *,
+        adapter: SecSourceCapturePort,
+        filing: FiscalFilingV1,
+        deadline_at: datetime,
+    ) -> _FiscalOriginalPackage: ...
 
 
 def resolve_fiscal_validation_profile(
-    acquisition: SecAcquisitionUseCase, namespace: str
+    acquisition: _FiscalValidationAcquisition, namespace: str
 ) -> ArelleValidationProfileV1:
     """Resolve the configured physical profile and full ruleset for a GAAP namespace."""
     profile = acquisition._profile_for_id(
@@ -137,6 +191,12 @@ class _FiscalEvidencePublications:
     def read(self, artifact_id: str) -> bytes:
         self.budget()
         raw = self.store.read(artifact_id)
+        self.budget()
+        return raw
+
+    def read_content(self, content_hash: str, *, media_type: str) -> bytes:
+        self.budget()
+        raw = self.store.read_content(content_hash, media_type=media_type)
         self.budget()
         return raw
 
@@ -272,7 +332,7 @@ class _RetainedCaptureReader:
 class SecFiscalSourceValidation:
     def __init__(
         self,
-        acquisition: SecAcquisitionUseCase,
+        acquisition: _FiscalValidationAcquisition,
         *,
         pin: FiscalValidationPinV1,
         store: FiscalDiscoveryStore,
@@ -282,7 +342,7 @@ class SecFiscalSourceValidation:
         self.store = store
 
     def _profile(
-        self, package: _OriginalPackage, archive_source: CapturedSource
+        self, package: _FiscalOriginalPackage, archive_source: CapturedSource
     ) -> tuple[str, ArelleValidationProfileV1]:
         members = read_sec_xbrl_archive(
             archive_source.content,

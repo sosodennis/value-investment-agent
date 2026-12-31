@@ -131,3 +131,31 @@ def test_fiscal_snapshot_cannot_import_the_release_service(tmp_path, statement):
         "fundamental_service.fiscal_releases" in failure
         for failure in failures
     )
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "from .source_acquisition import SecAcquisitionUseCase",
+        "from . import source_acquisition",
+    ],
+)
+def test_fiscal_validation_cannot_depend_on_acquisition_use_case(tmp_path, statement):
+    import runpy
+
+    root = Path(__file__).resolve().parents[1]
+    graph_guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+    package = tmp_path / "fundamental_service"
+    package.mkdir()
+    (package / "source_acquisition.py").touch()
+    (package / "fiscal_source_validation.py").write_text(
+        f"from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    {statement}\n"
+    )
+    failures, _ = graph_guard["check"](
+        package, root / "architecture-import-contract.json"
+    )
+    assert any(
+        "forbidden import edge: fundamental_service.fiscal_source_validation -> "
+        "fundamental_service.source_acquisition" in failure
+        for failure in failures
+    )

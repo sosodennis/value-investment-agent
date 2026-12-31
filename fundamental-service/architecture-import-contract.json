@@ -1090,27 +1090,6 @@
       "target_owner": "source-evidence"
     },
     {
-      "cycle_edge_context": "type-checking-only",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 71,
-          "path": "fundamental-service/src/fundamental_service/fiscal_source_validation.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 71,
-          "path": "fundamental-service/src/fundamental_service/fiscal_source_validation.py"
-        }
-      ],
-      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
-      "source": "fundamental_service.fiscal_source_validation",
-      "source_owner": "statement-and-fiscal",
-      "target": "fundamental_service.source_acquisition",
-      "target_owner": "source-evidence"
-    },
-    {
       "cycle_edge_context": "runtime",
       "issue": 696,
       "reference": [
@@ -1934,27 +1913,6 @@
       "reference": [
         {
           "kind": "from-child",
-          "line": 84,
-          "path": "fundamental-service/src/fundamental_service/source_acquisition.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 84,
-          "path": "fundamental-service/src/fundamental_service/source_acquisition.py"
-        }
-      ],
-      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
-      "source": "fundamental_service.source_acquisition",
-      "source_owner": "source-evidence",
-      "target": "fundamental_service.fiscal_source_validation",
-      "target_owner": "statement-and-fiscal"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
           "line": 15,
           "path": "fundamental-service/src/fundamental_service/statement_cash.py"
         },
@@ -2208,6 +2166,10 @@
     {
       "source": "fundamental_service.fiscal_published",
       "target": "fundamental_service.fiscal_releases"
+    },
+    {
+      "source": "fundamental_service.fiscal_source_validation",
+      "target": "fundamental_service.source_acquisition"
     }
   ],
   "main_baseline_commit": "cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87",
