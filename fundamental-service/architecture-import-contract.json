@@ -698,27 +698,6 @@
       "reference": [
         {
           "kind": "from-child",
-          "line": 84,
-          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 84,
-          "path": "fundamental-service/src/fundamental_service/fiscal_parser_evidence.py"
-        }
-      ],
-      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
-      "source": "fundamental_service.fiscal_parser_evidence",
-      "source_owner": "statement-and-fiscal",
-      "target": "fundamental_service.ingestion",
-      "target_owner": "source-evidence"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
           "line": 8,
           "path": "fundamental-service/src/fundamental_service/fiscal_release_contracts.py"
         },
@@ -973,27 +952,6 @@
       "source_owner": "statement-and-fiscal",
       "target": "fundamental_service.sec_capture",
       "target_owner": "source-evidence"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 41,
-          "path": "fundamental-service/src/fundamental_service/ingestion.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 41,
-          "path": "fundamental-service/src/fundamental_service/ingestion.py"
-        }
-      ],
-      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
-      "source": "fundamental_service.ingestion",
-      "source_owner": "source-evidence",
-      "target": "fundamental_service.fiscal_parser_evidence",
-      "target_owner": "statement-and-fiscal"
     },
     {
       "cycle_edge_context": "runtime",
@@ -1891,6 +1849,10 @@
     {
       "source": "fundamental_service.fiscal_source_closure",
       "target": "fundamental_service.fiscal_parser_evidence"
+    },
+    {
+      "source": "fundamental_service.fiscal_parser_evidence",
+      "target": "fundamental_service.ingestion"
     }
   ],
   "main_baseline_commit": "cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87",
