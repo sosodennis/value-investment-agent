@@ -1850,58 +1850,6 @@
       "reference": [
         {
           "kind": "from-child",
-          "line": 36,
-          "path": "fundamental-service/src/fundamental_service/quarterly_capital_fact_set.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 36,
-          "path": "fundamental-service/src/fundamental_service/quarterly_capital_fact_set.py"
-        }
-      ],
-      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
-      "source": "fundamental_service.quarterly_capital_fact_set",
-      "source_owner": "quarterly-accounting",
-      "target": "fundamental_service.quarterly_mapping",
-      "target_owner": "quarterly-accounting"
-    },
-    {
-      "cycle_edge_context": "runtime-and-type-checking",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 90,
-          "path": "fundamental-service/src/fundamental_service/quarterly_mapping.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 90,
-          "path": "fundamental-service/src/fundamental_service/quarterly_mapping.py"
-        },
-        {
-          "kind": "from-child",
-          "line": 1785,
-          "path": "fundamental-service/src/fundamental_service/quarterly_mapping.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 1785,
-          "path": "fundamental-service/src/fundamental_service/quarterly_mapping.py"
-        }
-      ],
-      "removal_condition": "Remove when this direct dependency moves behind the agreed typed capability facade. Update this exact edge record only in the slice that removes the import and passes owner and retained-replay checks.",
-      "source": "fundamental_service.quarterly_mapping",
-      "source_owner": "quarterly-accounting",
-      "target": "fundamental_service.quarterly_capital_fact_set",
-      "target_owner": "quarterly-accounting"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
           "line": 12,
           "path": "fundamental-service/src/fundamental_service/registered_revenue.py"
         },
@@ -2328,6 +2276,10 @@
     {
       "source": "fundamental_service.content_publication",
       "target": "fundamental_service.snapshots"
+    },
+    {
+      "source": "fundamental_service.quarterly_capital_fact_set",
+      "target": "fundamental_service.quarterly_mapping"
     }
   ],
   "main_baseline_commit": "cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87",

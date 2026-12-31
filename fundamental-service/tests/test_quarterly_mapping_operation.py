@@ -55,7 +55,6 @@ from fundamental_service.quarterly_mapping import (
     QuarterlyAssetPerimeterMappingPreparationRequestV1,
     QuarterlySourceReceiptRefV1,
     _read_receipt,
-    prepare_quarterly_capital_fact_set,
 )
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_capture import (
@@ -489,7 +488,23 @@ def test_public_quarterly_capital_fact_set_route_has_typed_openapi_contract():
     ].endswith("QuarterlyCapitalFactSetV1_")
 
 
-def test_fact_set_preparation_resolves_canonical_retained_decision_artifact(
+def test_quarterly_decision_contract_preserves_legacy_class_and_union_identity():
+    from fundamental_service import quarterly_accounting_contracts
+    from fundamental_service import quarterly_capital_fact_set
+
+    assert (
+        QuarterlyCurrentDebtMappingDecisionV1
+        is quarterly_accounting_contracts.QuarterlyCurrentDebtMappingDecisionV1
+        is quarterly_capital_fact_set.QuarterlyCurrentDebtMappingDecisionV1
+    )
+    assert (
+        quarterly_mapping.QuarterlyMappingDecisionArtifactV1
+        is quarterly_capital_fact_set.QuarterlyMappingDecisionV1
+        is quarterly_accounting_contracts.QuarterlyMappingDecisionV1
+    )
+
+
+def test_public_fact_set_preparation_resolves_canonical_retained_decision_artifacts(
     monkeypatch,
 ):
     request_body = _cash_request()
@@ -679,7 +694,40 @@ def test_fact_set_preparation_resolves_canonical_retained_decision_artifact(
             lambda *_args, **_kwargs: checked,
         )
 
-        result = prepare_quarterly_capital_fact_set(request, artifacts=artifacts)
+        use_case = object.__new__(SecAcquisitionUseCase)
+        use_case.authorized_organizations = frozenset({"organization-test"})
+        use_case.capture_store = artifacts
+        use_case.metadata = _AuditMetadata()
+        client = TestClient(create_app(sec_acquisition=use_case))
+        route = "/v1/data/quarterly-capital-fact-sets"
+        response = client.post(
+            route,
+            headers=auth_headers(),
+            json=make_internal_envelope(request.model_dump(mode="json")),
+        )
+        assert response.status_code == 200, response.text
+        result = QuarterlyCapitalFactSetV1.model_validate_json(
+            json.dumps(response.json()["result"])
+        )
+        result_id = f"quarterly-capital-fact-set-v1:{sha256_digest(result)}"
+        assert artifacts.read(result_id) == canonical_bytes(result)
+
+        mismatched = request.model_copy(update={"source_revision": "2" * 40})
+        refused = client.post(
+            route,
+            headers=auth_headers(),
+            json=make_internal_envelope(mismatched.model_dump(mode="json")),
+        )
+        assert refused.status_code == 500
+        assert refused.json()["error"]["code"] == "internal_failure"
+        with pytest.raises(SnapshotError) as error:
+            quarterly_mapping.prepare_quarterly_capital_fact_set(
+                mismatched, artifacts=artifacts
+            )
+        assert error.value.code == "QUARTERLY_MAPPING_DECISION_IDENTITY_MISMATCH"
+        assert [audit["outcome"] for audit in use_case.metadata.audits] == [
+            "quarterly-capital-fact-set-partial"
+        ]
 
     assert result.status == "partial"
     assert result.decision_artifact_ids == tuple(
@@ -687,6 +735,7 @@ def test_fact_set_preparation_resolves_canonical_retained_decision_artifact(
     )
     assert result.facts[0].normalized_field == "cash_and_equivalents"
     assert result.facts[0].value == 633933
+    assert result.facts[0].unit == "iso4217:USD"
     assert result.parser_report_artifact_hash == report_hash
     assert result.non_operating_asset_perimeter_status == "bounded"
     assert result.non_operating_assets_carrying_amount_lower_bound == Decimal(0)
