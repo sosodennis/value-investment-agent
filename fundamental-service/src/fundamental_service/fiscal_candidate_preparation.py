@@ -8,13 +8,13 @@ from collections.abc import Callable
 from contextlib import AbstractContextManager, ExitStack, nullcontext
 from contextvars import Context, ContextVar, Token
 from copy import deepcopy
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
 from threading import get_ident
 from types import TracebackType
-from typing import TYPE_CHECKING, Literal, Protocol
+from typing import Literal
 from uuid import uuid4
 
 from cryptography.exceptions import InvalidSignature
@@ -40,26 +40,28 @@ from .fiscal_authority_contracts import CurrentFiscalAuthorityV1
 from .fiscal_candidate_contracts import (
     Digest,
     FiscalCandidateBodyV3,
-    FiscalCandidateContentV2,
     FiscalCandidatePreparationExecutionV2,
     FiscalPrepareCandidateCommandV2,
-    FiscalSourceDocumentObservation,
     FiscalStatementCandidateV3,
     VerifiedClassifiedCandidateSource,
     VerifiedFiscalActivity,
     VerifiedFiscalCandidateSource,
     _TrustedCandidateCorrectness,
 )
+from .fiscal_preparation_ports import (
+    CurrentFiscalCandidate as CurrentFiscalCandidate,
+    FiscalCandidateMaterialization,
+    FiscalCandidateMaterializer,
+    FiscalCandidateRead as FiscalCandidateRead,
+    FiscalMaterializationRead,
+)
 from .fiscal_source_closure import (
     _CLOSURE_BUDGET,
     FiscalArtifactRead,
-    FiscalArtifactReadSet,
     FiscalClosureReadBudget,
-    FiscalSourceContentReadSet,
     _bind_owned_closure_budget,
     fiscal_closure_read_operation,
 )
-from .fiscal_statement_contracts import FiscalProjectionResultV1
 from .fiscal_statement_mapping import (
     fiscal_display_profile_digest,
     fiscal_mapping_policy_digest,
@@ -81,13 +83,6 @@ from .replay import (
 from .serialization import canonical_bytes, sha256_digest
 from .snapshots import SnapshotError
 
-if TYPE_CHECKING:
-    from .fiscal_projection_builder import (
-        FiscalCandidateMaterialization,
-        FiscalProjectionBuilder,
-        _MaterializationRead,
-    )
-
 _ROLE = "fiscal-statement-candidate-v3"
 _INTENT = "fiscal-candidate-intent-v2"
 _SIGNING = "fiscal-candidate-signing-intent-v3"
@@ -101,6 +96,7 @@ def fiscal_preparation_executable_digest() -> str:
             for name in (
                 "fiscal_candidate_preparation.py",
                 "fiscal_preparation_runtime.py",
+                "fiscal_preparation_ports.py",
                 "fiscal_projection_builder.py",
                 "fiscal_projection_storage.py",
                 "fiscal_candidate_contracts.py",
@@ -134,26 +130,6 @@ class FiscalCandidateSigningIntentV3(StrictModel):
     )
     intent_ref: ArtifactRefV1
     body_digest: Digest
-
-
-@dataclass(frozen=True)
-class CurrentFiscalCandidate:
-    reference: ArtifactRefV1
-    candidate: FiscalStatementCandidateV3
-    projection: FiscalProjectionResultV1
-    preparation: VerifiedFiscalActivity
-    source_evidence: tuple[VerifiedFiscalCandidateSource, ...]
-    candidate_publication: ArtifactPublicationV1
-    consumed_metadata: tuple[ArtifactRecordV1, ...]
-    history_heads: tuple[FiscalHistoryHeadV1, ...]
-    observed_at: datetime
-    source_documents: tuple[FiscalSourceDocumentObservation, ...]
-    artifact_readset: FiscalArtifactReadSet
-    content_readsets: tuple[FiscalSourceContentReadSet, ...]
-
-    @property
-    def content(self) -> FiscalCandidateContentV2:
-        return self.candidate.body.content
 
 
 def _invalid(message: str) -> SnapshotError:
@@ -213,7 +189,7 @@ class FiscalCandidatePreparation:
     def __init__(
         self,
         *,
-        builder: FiscalProjectionBuilder,
+        builder: FiscalCandidateMaterializer,
         artifacts: EvidenceArtifactStore,
         read_artifacts: EvidenceArtifactStore,
         history: FiscalAdmissionHistoryReaderPort,
@@ -258,7 +234,9 @@ class FiscalCandidatePreparation:
         return (deadline_at - now).total_seconds()
 
     def _intent(
-        self, builder: FiscalProjectionBuilder, command: FiscalPrepareCandidateCommandV2
+        self,
+        builder: FiscalCandidateMaterializer,
+        command: FiscalPrepareCandidateCommandV2,
     ) -> FiscalCandidateIntentV2:
         return FiscalCandidateIntentV2(
             command=command,
@@ -375,7 +353,7 @@ class FiscalCandidatePreparation:
 
     def _finish(
         self,
-        builder: FiscalProjectionBuilder,
+        builder: FiscalCandidateMaterializer,
         signed: FiscalStatementCandidateV3,
         publication: ArtifactPublicationV1,
         materialized: FiscalCandidateMaterialization,
@@ -606,7 +584,7 @@ class FiscalCandidatePreparation:
 
     def _prepare_locked(
         self,
-        builder: FiscalProjectionBuilder,
+        builder: FiscalCandidateMaterializer,
         command: FiscalPrepareCandidateCommandV2,
         deadline_at: datetime,
         *,
@@ -640,7 +618,7 @@ class FiscalCandidatePreparation:
         marker = reader.current(command.artifact_id(_SIGNING))
         reader.expect(command.artifact_id(_ROLE), existing)
         reader.expect(command.artifact_id(_SIGNING), marker)
-        materialization: _MaterializationRead
+        materialization: FiscalMaterializationRead
         if existing is not None:
             signed = self._load(reader, _ref(existing, _ROLE))
             if signed.body.command != command:
@@ -844,10 +822,6 @@ class FiscalCandidatePreparation:
         )
 
 
-class FiscalCandidateRead(Protocol):
-    def current(self) -> CurrentFiscalCandidate: ...
-
-
 _CANDIDATE_OPERATION: ContextVar[_FiscalCandidateSession | None] = ContextVar(
     "fiscal_candidate_operation", default=None
 )
@@ -886,7 +860,7 @@ class _FiscalCandidateSession:
         self._scope, self._children = ExitStack(), ExitStack()
         self._token: Token[_FiscalCandidateSession | None] | None = None
         self._result: CurrentFiscalCandidate | None = None
-        self._materialization: _MaterializationRead | None = None
+        self._materialization: FiscalMaterializationRead | None = None
         self._resources: _ParserResourceOperation | None = None
         self._signed: FiscalStatementCandidateV3 | None = None
         self._publication: ArtifactPublicationV1 | None = None
@@ -951,7 +925,7 @@ class _FiscalCandidateSession:
 
     def _open_materialization(
         self, trusted: _TrustedCandidateCorrectness
-    ) -> AbstractContextManager[_MaterializationRead]:
+    ) -> AbstractContextManager[FiscalMaterializationRead]:
         return self._owner._builder._open_current_materialization(
             trusted, deadline_at=self._deadline_at
         )
@@ -1108,7 +1082,7 @@ class _FiscalCandidateReplaySession(_FiscalCandidateSession):
 
     def _open_materialization(
         self, trusted: _TrustedCandidateCorrectness
-    ) -> AbstractContextManager[_MaterializationRead]:
+    ) -> AbstractContextManager[FiscalMaterializationRead]:
         body = trusted.candidate.body
         return self._owner._builder._open_materialization(
             body.content.discovery_ref,

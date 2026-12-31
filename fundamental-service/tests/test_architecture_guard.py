@@ -69,3 +69,38 @@ def test_source_plan_policy_cannot_depend_on_runtime_composition(
     source.parent.mkdir(parents=True)
     source.write_text(statement + "\n")
     assert any("imports runtime composition" in failure for failure in check(tmp_path))
+
+
+@pytest.mark.parametrize(
+    ("source", "target"),
+    [
+        ("fiscal_candidate_preparation", "fiscal_projection_builder"),
+        ("fiscal_projection_builder", "fiscal_candidate_preparation"),
+    ],
+)
+@pytest.mark.parametrize(
+    "statement", ["from .{target} import SomeType", "from . import {target}"]
+)
+def test_fiscal_preparation_and_projection_cannot_import_each_other(
+    tmp_path, source, target, statement
+):
+    import runpy
+
+    root = Path(__file__).resolve().parents[1]
+    graph_guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+    package = tmp_path / "fundamental_service"
+    package.mkdir()
+    (package / f"{target}.py").touch()
+    (package / f"{source}.py").write_text(
+        "from typing import TYPE_CHECKING\n"
+        f"if TYPE_CHECKING:\n    {statement.format(target=target)}\n"
+    )
+
+    failures, _ = graph_guard["check"](
+        package, root / "architecture-import-contract.json"
+    )
+    assert any(
+        f"forbidden import edge: fundamental_service.{source} -> fundamental_service.{target}"
+        in failure
+        for failure in failures
+    )

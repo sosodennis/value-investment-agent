@@ -36,12 +36,13 @@ from .fiscal_authority_contracts import CurrentFiscalAuthorityV1
 from .fiscal_candidate_contracts import VerifiedClassifiedCandidateSource
 from .fiscal_candidate_preparation import (
     CurrentFiscalCandidate,
-    FiscalCandidateOperation,
     FiscalCandidateRead,
     _candidate_actor,
-    _FiscalCandidateSession,
-    _ReleaseCandidateLifetime,
     _unretained_read_operation,
+)
+from .fiscal_preparation_ports import (
+    FiscalCandidateReaderPort as FiscalCandidateReaderPort,
+    FiscalDisplayCandidateRead,
 )
 from .fiscal_display_contracts import (
     CurrentFiscalDisplay,
@@ -77,30 +78,6 @@ _INTENT = "fiscal-display-intent-v2"
 _SIGNING = "fiscal-display-signing-v3"
 
 
-class FiscalCandidateReaderPort(Protocol):
-    def current_configuration_digest(self) -> str: ...
-
-    def replay_candidate(
-        self, reference: ArtifactRefV1, *, deadline_at: datetime
-    ) -> CurrentFiscalCandidate: ...
-
-    def open_candidate(
-        self, reference: ArtifactRefV1, *, deadline_at: datetime
-    ) -> FiscalCandidateOperation: ...
-
-    def _open_release_candidate(
-        self,
-        reference: ArtifactRefV1,
-        *,
-        deadline_at: datetime,
-        budget: FiscalClosureReadBudget,
-    ) -> _ReleaseCandidateLifetime: ...
-
-    def _open_display_candidate(
-        self, reference: ArtifactRefV1, *, deadline_at: datetime
-    ) -> _FiscalCandidateSession: ...
-
-
 class FiscalClosedDisplayRead(Protocol):
     def current(self) -> CurrentFiscalDisplay: ...
     def complete(self) -> CurrentFiscalDisplay: ...
@@ -124,6 +101,7 @@ def fiscal_display_executable_digest() -> str:
                 "fiscal_display_admission.py",
                 "fiscal_display_runtime.py",
                 "fiscal_display_runner.py",
+                "fiscal_preparation_ports.py",
                 "fiscal_source_closure.py",
             )
         )
@@ -706,7 +684,7 @@ class FiscalDisplayAdmission:
                 partial(self._budget, deadline_at), self._expired
             ),
         ):
-            candidate: _FiscalCandidateSession | None = None
+            candidate: FiscalDisplayCandidateRead | None = None
             try:
                 value = (
                     FiscalDecideDisplayCommandV3.model_validate_json(
@@ -813,7 +791,7 @@ class FiscalDisplayAdmission:
         self,
         request: FiscalDisplayRequestV2,
         *,
-        candidate: _FiscalCandidateSession,
+        candidate: FiscalDisplayCandidateRead,
         expected_head: FiscalHistoryHeadV1 | None,
         deadline_at: datetime,
     ) -> _DisplayDecisionOutcome:
@@ -910,7 +888,7 @@ class FiscalDisplayAdmission:
         self,
         command: FiscalDecideDisplayCommandV3,
         *,
-        candidate: _FiscalCandidateSession,
+        candidate: FiscalDisplayCandidateRead,
         expected_head: FiscalHistoryHeadV1 | None,
         deadline_at: datetime,
     ) -> _DisplayDecisionOutcome:

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from threading import get_ident
-from typing import TYPE_CHECKING, Literal, Protocol
+from typing import Literal, Protocol
 
 from pydantic import AwareDatetime, ConfigDict, Field
 
@@ -40,6 +40,15 @@ from .fiscal_candidate_contracts import (
 )
 from .fiscal_discovery import FiscalDiscovery, FiscalDiscoveryEvidenceV1
 from .fiscal_parser_evidence import fiscal_source_closure_contract_digest
+from .fiscal_preparation_ports import (
+    CurrentFiscalCandidate,
+    FiscalCandidateMaterialization as FiscalCandidateMaterialization,
+    FiscalCandidatePreparationPort,
+    FiscalCandidateReadOperation,
+    FiscalDisplayCandidateRead,
+    FiscalReleaseCandidateRead,
+    _ActualDerivationInput,
+)
 from .fiscal_projection_storage import (
     INPUT_STORAGE_ROLE,
     RESULT_STORAGE_ROLE,
@@ -66,7 +75,6 @@ from .fiscal_statement_contracts import (
     FiscalObservationV1,
     FiscalPeriodTargetV1,
     FiscalProjectionInputV1,
-    FiscalProjectionResultV1,
     FiscalRevisionBasisProofV1,
     FiscalTtmWindowV1,
     ReportedQuarterV1,
@@ -101,18 +109,9 @@ from .fiscal_validation_contracts import (
     FiscalValidationPinV1,
     ResolvedFiscalValidationRequestV1,
 )
-from .replay import ArtifactRecordV1
 from .serialization import canonical_bytes, sha256_digest
 from .snapshots import ContentAddressedStore, SnapshotError
 
-if TYPE_CHECKING:
-    from .fiscal_candidate_preparation import (
-        CurrentFiscalCandidate,
-        FiscalCandidateOperation,
-        FiscalCandidatePreparation,
-        _FiscalCandidateSession,
-        _ReleaseCandidateLifetime,
-    )
 from .statement_contracts import StatementScopeV1
 
 
@@ -163,27 +162,6 @@ class FiscalCoverageBasisEvidenceV1(StrictModel):
     cutoff_at: AwareDatetime
     source_set_digest: Digest
     mapping_refs: tuple[ArtifactRefV1, ...]
-
-
-@dataclass(frozen=True)
-class FiscalCandidateMaterialization:
-    content: FiscalCandidateContentV2
-    projection: FiscalProjectionResultV1
-    consumed_metadata: tuple[ArtifactRecordV1, ...]
-    source_evidence: tuple[VerifiedFiscalCandidateSource, ...]
-    source_documents: tuple[FiscalSourceDocumentObservation, ...]
-    correctness: FiscalPreparedCorrectnessV1
-    artifact_readset: FiscalArtifactReadSet
-    content_readsets: tuple[FiscalSourceContentReadSet, ...]
-
-
-@dataclass(frozen=True)
-class _ActualDerivationInput:
-    owner: _MaterializationRead
-    reader: FiscalArtifactRead
-    image: FiscalCandidateMaterialization
-    artifact_readset: FiscalArtifactReadSet
-    content_readsets: tuple[FiscalSourceContentReadSet, ...]
 
 
 def _invalid(message: str) -> SnapshotError:
@@ -483,7 +461,7 @@ class FiscalProjectionBuilder:
         pin: FiscalValidationPinV1,
         mapping_approvals: FiscalMappingVerifier | None,
         mapping_publications: FiscalMappingApprovalOwner | None = None,
-        preparation: FiscalCandidatePreparation | None = None,
+        preparation: FiscalCandidatePreparationPort | None = None,
         classifications: FiscalCandidateClassificationPort | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
@@ -535,6 +513,7 @@ class FiscalProjectionBuilder:
                         "fiscal_candidate_contracts.py",
                         "fiscal_admission_authority.py",
                         "fiscal_projection_builder.py",
+                        "fiscal_preparation_ports.py",
                         "fiscal_projection_storage.py",
                         "fiscal_discovery.py",
                         "fiscal_classification_source.py",
@@ -1156,7 +1135,7 @@ class FiscalProjectionBuilder:
 
     def open_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
-    ) -> FiscalCandidateOperation:
+    ) -> FiscalCandidateReadOperation:
         if self.preparation is None:
             raise SnapshotError(
                 "FISCAL_CANDIDATE_PREPARATION_UNCONFIGURED",
@@ -1166,7 +1145,7 @@ class FiscalProjectionBuilder:
 
     def _open_display_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
-    ) -> _FiscalCandidateSession:
+    ) -> FiscalDisplayCandidateRead:
         if self.preparation is None:
             raise _invalid("candidate reader is not configured")
         return self.preparation._open_display_candidate(
@@ -1179,7 +1158,7 @@ class FiscalProjectionBuilder:
         *,
         deadline_at: datetime,
         budget: FiscalClosureReadBudget,
-    ) -> _ReleaseCandidateLifetime:
+    ) -> FiscalReleaseCandidateRead:
         if self.preparation is None:
             raise _invalid("candidate reader is not configured")
         return self.preparation._open_release_candidate(
