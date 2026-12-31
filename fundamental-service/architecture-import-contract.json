@@ -484,37 +484,6 @@
       "target_owner": "release-and-evidence"
     },
     {
-      "cycle_edge_context": "runtime-and-type-checking",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
-          "line": 13,
-          "path": "fundamental-service/src/fundamental_service/content_publication.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 13,
-          "path": "fundamental-service/src/fundamental_service/content_publication.py"
-        },
-        {
-          "kind": "from-child",
-          "line": 17,
-          "path": "fundamental-service/src/fundamental_service/content_publication.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 17,
-          "path": "fundamental-service/src/fundamental_service/content_publication.py"
-        }
-      ],
-      "removal_condition": "Separate the shared snapshot error from storage and verify the qualified successor.",
-      "source": "fundamental_service.content_publication",
-      "source_owner": "shared-contract-or-storage",
-      "target": "fundamental_service.snapshots",
-      "target_owner": "shared-contract-or-storage"
-    },
-    {
       "cycle_edge_context": "runtime",
       "issue": 696,
       "reference": [
@@ -2101,27 +2070,6 @@
       "reference": [
         {
           "kind": "from-child",
-          "line": 13,
-          "path": "fundamental-service/src/fundamental_service/snapshots.py"
-        },
-        {
-          "kind": "from-module",
-          "line": 13,
-          "path": "fundamental-service/src/fundamental_service/snapshots.py"
-        }
-      ],
-      "removal_condition": "Separate the shared snapshot error from storage and verify the qualified successor.",
-      "source": "fundamental_service.snapshots",
-      "source_owner": "shared-contract-or-storage",
-      "target": "fundamental_service.content_publication",
-      "target_owner": "shared-contract-or-storage"
-    },
-    {
-      "cycle_edge_context": "runtime",
-      "issue": 696,
-      "reference": [
-        {
-          "kind": "from-child",
           "line": 84,
           "path": "fundamental-service/src/fundamental_service/source_acquisition.py"
         },
@@ -2376,6 +2324,10 @@
     {
       "source": "fundamental_service.equity_coverage",
       "target": "fundamental_service.empty_award_coverage_runner"
+    },
+    {
+      "source": "fundamental_service.content_publication",
+      "target": "fundamental_service.snapshots"
     }
   ],
   "main_baseline_commit": "cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87",

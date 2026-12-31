@@ -1,5 +1,7 @@
 import os
 import stat
+import subprocess
+import sys
 import asyncio
 import hashlib
 from pathlib import Path
@@ -17,6 +19,40 @@ from fundamental_service.metadata import (
     PostgresContentStore,
     PostgresMetadataStore,
 )
+
+
+def test_publication_refusal_does_not_load_snapshot_implementation():
+    check = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-c",
+            """
+import os
+import sys
+
+from fundamental_service.content_publication import configured_content_publication_access
+
+os.environ["FUNDAMENTAL_SERVICE_CONTENT_READER_GID"] = "invalid"
+try:
+    configured_content_publication_access()
+except RuntimeError as error:
+    assert error.code == "CONTENT_PUBLICATION_ACCESS_UNAVAILABLE"
+    assert str(error) == error.message == "content reader group must be a numeric deployment GID"
+    assert error.retryable is False
+    assert error.evidence_ref is None
+    assert "fundamental_service.snapshots" not in sys.modules
+    from fundamental_service.snapshots import SnapshotError
+    assert type(error) is SnapshotError
+else:
+    raise AssertionError("expected a publication refusal")
+""",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert check.returncode == 0, check.stderr
 
 
 def _content_stat(info: os.stat_result) -> tuple[int, ...]:

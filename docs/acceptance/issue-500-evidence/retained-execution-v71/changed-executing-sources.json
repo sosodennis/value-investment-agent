@@ -1,0 +1,17 @@
+{
+  "content_publication.py": {
+    "after": "3cf8e48d7641475c84e08a9371c0c6bb82f9b7fe622b5449b1df90171186b73f",
+    "before": null,
+    "before_exists": false
+  },
+  "snapshots.py": {
+    "after": "685ab1bfaf6df340e8bdf2461f1d876c8606d6a142ffd4b91e752658e30b65ca",
+    "before": "efbe5c845372df92dbac765ee3b0f8b398d7944fe4be89ab4aeebd25243e52bc",
+    "before_exists": true
+  },
+  "source_errors.py": {
+    "after": "a1ad6ba98dec03a96a209a198ec223e37600ac89c9b21f988ff904b0c4ef8551",
+    "before": null,
+    "before_exists": false
+  }
+}
