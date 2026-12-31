@@ -1,0 +1,585 @@
+"""Join Fundamental asset discovery to pinned loader and retention evidence."""
+
+from __future__ import annotations
+
+import argparse
+import ast
+from collections import Counter, defaultdict
+from fnmatch import fnmatchcase
+from functools import lru_cache
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tomllib
+
+from scripts.fundamental_asset_reference_audit import build_inventory
+from scripts.inventory_repository_guidance import (
+    LEDGER,
+    build_inventory as review_paths,
+)
+from scripts.inventory_repository_guidance import read_review, tree as guidance_tree
+
+PACKAGE = "fundamental-service/src/fundamental_service"
+RESOURCES = f"{PACKAGE}/resources"
+LOADER = f"{PACKAGE}/retained_annual_mapping.py"
+PROJECT = "fundamental-service/pyproject.toml"
+AUDIT = "scripts/fundamental_asset_reference_audit.py"
+WORKFLOW = ".github/workflows/monorepo-contract-gates.yml"
+EVIDENCE = "docs/acceptance/issue-500-evidence"
+ARCHIVE = f"{EVIDENCE}/archive-index.json"
+DIGEST_AUDIT = "docs/acceptance/issue-698/qualification-audit.json"
+BUNDLE = re.compile(rf"^{EVIDENCE}/retained-execution-v(\d+)(?:/|$)")
+VERSION = re.compile(r"^issue500-original31b-execution-v(\d+)$")
+PIN = re.compile(r"[a-f0-9]{64}")
+AUDITED_CATEGORIES = {"package-resource", "test-fixture", "retained-qualification"}
+FIRST_BATCH = {40, 45, 49, 53, 54, 55, 56, 64, 69, 70, 71}
+
+
+def git(root: Path, *args: str) -> str:
+    return subprocess.check_output(["git", *args], cwd=root, encoding="utf-8")
+
+
+def git_blobs(root: Path, revision: str) -> dict[str, str]:
+    result = {}
+    for entry in git(root, "ls-tree", "-rz", "--full-tree", revision).split("\0"):
+        if entry:
+            header, path = entry.split("\t", 1)
+            _, kind, digest = header.split()
+            if kind == "blob":
+                result[path] = digest
+    return result
+
+
+def canonical_json(value: object) -> bytes:
+    return json.dumps(
+        value,
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode()
+
+
+def sha256(value: bytes) -> str:
+    return hashlib.sha256(value).hexdigest()
+
+
+def assignment(node: ast.stmt) -> tuple[str, ast.expr] | None:
+    if isinstance(node, ast.Assign) and len(node.targets) == 1:
+        if isinstance(node.targets[0], ast.Name):
+            return node.targets[0].id, node.value
+    return None
+
+
+def strings(node: ast.AST) -> list[str]:
+    return [
+        item.value
+        for item in ast.walk(node)
+        if isinstance(item, ast.Constant) and isinstance(item.value, str)
+    ]
+
+
+def owner_attribute(node: ast.AST, attribute: str) -> str | None:
+    if (
+        isinstance(node, ast.Attribute)
+        and node.attr == attribute
+        and isinstance(node.value, ast.Name)
+    ):
+        return node.value.id
+    return None
+
+
+def loader_links(source: str) -> dict[str, dict]:
+    """Read the loader's straight-line resource reads, hash pins and closure edges."""
+    module = ast.parse(source)
+    pins = {
+        pair[0]: pair[1].value
+        for node in module.body
+        if (pair := assignment(node))
+        and isinstance(pair[1], ast.Constant)
+        and isinstance(pair[1].value, str)
+        and PIN.fullmatch(pair[1].value)
+    }
+    function = next(
+        node
+        for node in module.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "retained_annual_mapping_policy"
+    )
+    paths: dict[str, str] = {}
+    raw: dict[str, dict] = {}
+    parsed: dict[str, str] = {}
+    result: dict[str, dict] = {}
+    for node in function.body:
+        pair = assignment(node)
+        if pair:
+            name, expression = pair
+            literals = [
+                value.removeprefix("resources/")
+                for value in strings(expression)
+                if re.fullmatch(
+                    r"(?:resources/)?retained-annual-mapping-31b[\w-]*\.json", value
+                )
+            ]
+            if literals:
+                paths[name] = literals.pop()
+            if isinstance(expression, ast.Call) and isinstance(
+                expression.func, ast.Attribute
+            ):
+                method = expression.func.attr
+                if method == "read_bytes":
+                    if isinstance(expression.func.value, ast.Name):
+                        paths[name] = paths[expression.func.value.id]
+                    filename = paths[name]
+                    raw[name] = result[filename] = {
+                        "line": node.lineno,
+                        "predecessors": [],
+                    }
+                elif method == "model_validate_json" and isinstance(
+                    expression.args[0], ast.Name
+                ):
+                    parsed[name] = paths[expression.args[0].id]
+            continue
+        if not isinstance(node, ast.If):
+            continue
+        for check in ast.walk(node.test):
+            if not isinstance(check, ast.Compare) or len(check.comparators) != 1:
+                continue
+            pin = check.comparators[0]
+            if isinstance(pin, ast.Name) and pin.id in pins:
+                for call in ast.walk(check.left):
+                    if (
+                        isinstance(call, ast.Call)
+                        and isinstance(call.func, ast.Attribute)
+                        and call.func.attr == "sha256"
+                        and len(call.args) == 1
+                        and isinstance(call.args[0], ast.Name)
+                        and call.args[0].id in raw
+                    ):
+                        raw[call.args[0].id].update(
+                            pin=pin.id, pinned_sha256=pins[pin.id], pin_line=node.lineno
+                        )
+        own = {
+            owner
+            for item in ast.walk(node.test)
+            if (owner := owner_attribute(item, "executing_closure_digest")) in parsed
+        }
+        dependencies = {
+            owner
+            for item in ast.walk(node.test)
+            if (owner := owner_attribute(item, "executing_sources")) in parsed
+        }
+        for current in own:
+            result[parsed[current]]["predecessors"] = sorted(
+                {parsed[other] for other in dependencies - {current}}
+            )
+    if not result or any("pin" not in ref for ref in result.values()):
+        raise ValueError("loader resource read has no verified SHA pin")
+    return result
+
+
+def qualification_resources(root: Path, links: dict[str, dict]) -> dict[str, dict]:
+    result = {}
+    for filename, reference in links.items():
+        path = f"{RESOURCES}/{filename}"
+        content = (root / path).read_bytes()
+        digest = sha256(content)
+        if digest != reference["pinned_sha256"]:
+            raise ValueError(f"loader pin mismatch: {path}")
+        resource = json.loads(content)
+        sources = resource["executing_sources"]
+        if sha256(canonical_json(sources)) != resource["executing_closure_digest"]:
+            raise ValueError(f"executing-source closure mismatch: {path}")
+        predecessors = reference["predecessors"]
+        if set(predecessors) - result.keys():
+            raise ValueError(f"missing or forward predecessor: {path}: {predecessors}")
+        result[filename] = {
+            "path": path,
+            "sha256": digest,
+            "identity": resource.get("qualification_id") or resource["approval_id"],
+            "executing_sources": sources,
+            "executing_closure_digest": resource["executing_closure_digest"],
+            "original_certificate_sha256": resource.get("original_certificate_sha256"),
+            "qualification_input_digest": resource.get("qualification_input_digest"),
+            "qualification_output_digest": resource.get("qualification_output_digest"),
+            "predecessors": [
+                {"path": result[name]["path"], "sha256": result[name]["sha256"]}
+                for name in predecessors
+            ],
+            "loader_read_line": reference["line"],
+            "loader_pin": reference["pin"],
+            "loader_pin_line": reference["pin_line"],
+        }
+    return result
+
+
+def package_patterns(root: Path) -> list[str]:
+    pyproject = tomllib.loads((root / PROJECT).read_text())
+    return pyproject["tool"]["setuptools"]["package-data"]["fundamental_service"]
+
+
+def package_data_matches(path: str, patterns: list[str]) -> bool:
+    return any(
+        path.count("/") == pattern.count("/") and fnmatchcase(path, pattern)
+        for pattern in patterns
+    )
+
+
+def asset_status(
+    *, loader: bool, test: bool, retained: bool, archived: bool, packaged: bool
+) -> tuple[str, str]:
+    if loader:
+        return "live/runtime", "The installed loader reads and verifies this resource."
+    if retained:
+        return (
+            "replay/qualification",
+            "Keep the retained qualification packet and its receipt.",
+        )
+    if test:
+        return "test", "A test declares the exact asset path."
+    if archived:
+        return (
+            "evidence",
+            "Keep the historical evidence at its ledger and Git archive locator.",
+        )
+    if packaged:
+        return "unknown", "Shipped as package data. The runtime consumer is unverified."
+    return "unknown", "Keep the asset while its exact consumers are unverified."
+
+
+def test_consumers(root: Path, paths: dict[str, str]) -> list[tuple[str, str]]:
+    result = []
+    for path in paths:
+        if not path.startswith("fundamental-service/tests/") or not path.endswith(
+            ".py"
+        ):
+            continue
+        source = ast.parse((root / path).read_text())
+        path_literals = {
+            node.right.value
+            for node in ast.walk(source)
+            if isinstance(node, ast.BinOp)
+            and isinstance(node.op, ast.Div)
+            and isinstance(node.right, ast.Constant)
+            and isinstance(node.right.value, str)
+        }
+        for literal in path_literals:
+            if literal.startswith(
+                ("fixtures/", f"{EVIDENCE}/retained-execution-")
+            ) or literal.startswith("retained-annual-mapping-31b"):
+                result.append((literal, path))
+    return sorted(result)
+
+
+def manifest_inputs(
+    root: Path, prefix: str, blobs: dict[str, str], resource: dict
+) -> list[dict]:
+    inputs = []
+    manifest_path = f"{prefix}/replay-input-manifest.json"
+    if manifest_path in blobs:
+        manifest = json.loads((root / manifest_path).read_bytes())
+        for entry in manifest["local_inputs"]:
+            path = f"{prefix}/{entry['path']}"
+            digest = sha256((root / path).read_bytes()) if path in blobs else None
+            inputs.append(
+                {
+                    "path": path,
+                    "manifest": manifest_path,
+                    "expected_sha256": entry["sha256"],
+                    "matches": digest == entry["sha256"],
+                }
+            )
+    freeze_path = f"{prefix}/source-freeze.json"
+    if freeze_path in blobs:
+        freeze = json.loads((root / freeze_path).read_bytes())
+        required = freeze.get("predecessor_resource_sha256")
+        if required:
+            inputs.append(
+                {
+                    "manifest": freeze_path,
+                    "expected_sha256": required,
+                    "path": next(
+                        (
+                            p["path"]
+                            for p in resource["predecessors"]
+                            if p["sha256"] == required
+                        ),
+                        None,
+                    ),
+                    "matches": any(
+                        p["sha256"] == required for p in resource["predecessors"]
+                    ),
+                }
+            )
+    return inputs
+
+
+def qualification_packets(
+    root: Path,
+    blobs: dict[str, str],
+    links: dict[str, dict],
+    consumers: list[tuple[str, str]],
+) -> dict[int, dict]:
+    archive = json.loads((root / ARCHIVE).read_bytes())
+    audit = json.loads((root / DIGEST_AUDIT).read_bytes())
+    archived = archive["archived_qualification_packets"]
+    historical = audit["archived_verifier_reruns"]
+    smoke = audit["registry_recovery_smoke"]["results"]
+    exceptions = {
+        40: archive["qualification_retention_exceptions"]["v40"]["reason"],
+        49: "The historical verifier and installed-loader digests disagree.",
+        53: "The digest audit records trailing data in a historical summary. Keep that receipt and the current tested packet.",
+    }
+    packets = {}
+    for resource in links.values():
+        version_match = VERSION.fullmatch(resource["identity"])
+        if not version_match:
+            continue
+        version = int(version_match[1])
+        prefix = f"{EVIDENCE}/retained-execution-v{version}"
+        packet_paths = [path for path in blobs if path.startswith(prefix + "/")]
+        archive_record = archived.get(f"v{version}")
+        if version == 20:
+            archive_record = archive["archived_v20_packet"]
+        if not packet_paths and not archive_record and version not in FIRST_BATCH:
+            continue
+        verifier_paths = [
+            path
+            for path in packet_paths
+            if path
+            in {
+                f"{prefix}/tools/verify-v{version}.py",
+                f"{prefix}/verify-v{version}-bundle.py",
+            }
+        ]
+        receipt_paths = [
+            path
+            for path in packet_paths
+            if path
+            in {
+                f"{prefix}/verification-summary.json",
+                f"{prefix}/command-receipts.txt",
+                f"{prefix}/README.md",
+                f"{prefix}/replay-input-manifest.json",
+            }
+        ]
+        history = historical.get(f"qualification_v{version}")
+        packets[version] = {
+            "path": prefix,
+            "resource": resource["path"],
+            "reviewed_in_first_batch": version in FIRST_BATCH,
+            "bundle_consumers": sorted(
+                {path for literal, path in consumers if literal == prefix}
+            ),
+            "verifiers": [
+                {"path": path, "blob": blobs[path]} for path in verifier_paths
+            ],
+            "receipts": [{"path": path, "blob": blobs[path]} for path in receipt_paths],
+            "archive": archive_record,
+            "historical_replay": history,
+            "recovery_smoke": smoke.get(str(version)),
+            "manifest_inputs": manifest_inputs(root, prefix, blobs, resource),
+            "first_unproved_judgment": exceptions.get(version),
+            "required_replay": "Reproduce the original verifier and receipt before moving any packet.",
+        }
+        if version == 40:
+            packets[version]["historical_replay"] = archive[
+                "qualification_retention_exceptions"
+            ]["v40"]
+    return packets
+
+
+def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
+    target = git(root, "rev-parse", "HEAD").strip()
+    baseline = git(root, "rev-parse", "--verify", f"{baseline}^{{commit}}").strip()
+    if git(root, "status", "--porcelain", "--untracked-files=no"):
+        raise ValueError("generate the registry from a clean tracked checkout")
+    blobs = git_blobs(root, target)
+    ledger = read_review((root / LEDGER).read_bytes())
+    dispositions = review_paths(
+        guidance_tree(root, guidance_baseline), guidance_tree(root, target), ledger
+    )
+    if any(row["disposition"] == "needs_review" for row in dispositions):
+        raise ValueError("guidance ledger has pending paths")
+    refs = qualification_resources(root, loader_links((root / LOADER).read_text()))
+    by_resource = {ref["path"]: ref for ref in refs.values()}
+    consumers = test_consumers(root, blobs)
+    packets = qualification_packets(root, blobs, refs, consumers)
+    patterns = package_patterns(root)
+    audit = build_inventory(root, tracked_paths=list(blobs))
+    assets = []
+    manifest_consumers: dict[str, set[str]] = defaultdict(set)
+    for packet in packets.values():
+        for entry in packet["manifest_inputs"]:
+            if entry["matches"]:
+                manifest_consumers[entry["path"]].add(entry["manifest"])
+
+    @lru_cache
+    def archive_blobs(revision: str) -> dict[str, str]:
+        reachable = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", revision, target],
+            cwd=root,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return git_blobs(root, revision) if reachable.returncode == 0 else {}
+
+    for candidate in audit["assets"]:
+        if candidate["category"] not in AUDITED_CATEGORIES:
+            continue
+        path = candidate["path"]
+        package_path = path.removeprefix(PACKAGE + "/")
+        packaged = path.startswith(PACKAGE + "/") and package_data_matches(
+            package_path, patterns
+        )
+        bundle = BUNDLE.match(path)
+        packet = packets.get(int(bundle[1]), {}) if bundle else {}
+        test_paths = {
+            consumer
+            for literal, consumer in consumers
+            if path == f"fundamental-service/tests/{literal}"
+            or path == f"{RESOURCES}/{literal}"
+        }
+        test_paths.update(packet.get("bundle_consumers", []))
+        loader = by_resource.get(path)
+        status, rationale = asset_status(
+            loader=bool(loader),
+            test=bool(test_paths),
+            retained=bool(packet),
+            archived=False,
+            packaged=packaged,
+        )
+        if path in ledger and ledger[path]["disposition"] != "retain":
+            raise ValueError(f"tracked asset contradicts path ledger: {path}")
+        manifests = manifest_consumers[path]
+        verified_paths = sorted(
+            test_paths | manifests | ({LOADER} if loader else set())
+        )
+        assets.append(
+            {
+                "path": path,
+                "status": status,
+                "owner": ledger[path]["owner"]
+                if path in ledger
+                else "Fundamental Service",
+                "blob": blobs[path],
+                "sha256": candidate["sha256"],
+                "consumer_paths": verified_paths,
+                "basename_discovery_paths": sorted(
+                    {ref["path"] for ref in candidate["direct_references"]}
+                ),
+                "loader_evidence": LOADER if loader else None,
+                "test_evidence": sorted(test_paths),
+                "package_data_evidence": PROJECT if packaged else None,
+                "manifest_evidence": sorted(manifests),
+                "ci_evidence": WORKFLOW if loader or test_paths else None,
+                "ledger_disposition": ledger.get(path, {}).get("disposition"),
+                "replacement_or_archive_locator": None,
+                "required_replay": packet.get("required_replay")
+                or (
+                    "Verify the installed loader and qualification before moving this resource."
+                    if loader
+                    else None
+                ),
+                "rationale": rationale,
+            }
+        )
+    for path, decision in ledger.items():
+        if not BUNDLE.match(path) or path in blobs:
+            continue
+        # The ledger already pins the old blob. Verify the indexed recovery
+        # location when it names an immutable Git tree or blob.
+        match = re.search(
+            r"/(?:blob|tree)/([0-9a-f]{40})/([^ |]+)", decision["evidence"]
+        )
+        locator = None
+        if match:
+            revision, archived_path = match.groups()
+            if archive_blobs(revision).get(archived_path) == decision["blob"]:
+                locator = {"revision": revision, "path": archived_path}
+        replacement = decision.get("replacement")
+        status, rationale = asset_status(
+            loader=False,
+            test=False,
+            retained=False,
+            archived=bool(locator or replacement),
+            packaged=False,
+        )
+        assets.append(
+            {
+                "path": path,
+                "status": status,
+                "owner": decision["owner"],
+                "blob": decision["blob"],
+                "sha256": None,
+                "consumer_paths": [],
+                "basename_discovery_paths": [],
+                "loader_evidence": None,
+                "test_evidence": [],
+                "package_data_evidence": None,
+                "manifest_evidence": [],
+                "ci_evidence": None,
+                "ledger_disposition": decision["disposition"],
+                "replacement_or_archive_locator": locator or replacement,
+                "required_replay": "Keep the existing archive receipt and verify recovery before relocating it.",
+                "rationale": rationale,
+            }
+        )
+    assets.sort(key=lambda row: row["path"])
+    if len(assets) != len({row["path"] for row in assets}):
+        raise ValueError("asset paths must be unique")
+    registry = {
+        "protocol": "fundamental-asset-registry-v1",
+        "baseline_commit": baseline,
+        "target_commit": target,
+        "tool_sha256": {
+            path: sha256((root / path).read_bytes())
+            for path in (
+                AUDIT,
+                "scripts/fundamental_asset_registry.py",
+                "scripts/inventory_repository_guidance.py",
+            )
+        },
+        "input_blobs": {
+            path: blobs[path]
+            for path in (LOADER, PROJECT, ARCHIVE, LEDGER, DIGEST_AUDIT, WORKFLOW)
+        },
+        "guidance_ledger": {"path": LEDGER, "paths": len(dispositions), "pending": 0},
+        "dynamic_loader_discovery": audit["dynamic_import_inventory"],
+        "package_data_patterns": patterns,
+        "status_counts": dict(Counter(row["status"] for row in assets)),
+        "assets": assets,
+        "loader_resources": list(refs.values()),
+        "qualification_packets": packets,
+    }
+    registry["inventory_sha256"] = sha256(canonical_json(registry))
+    return registry
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--baseline", default="HEAD")
+    parser.add_argument(
+        "--guidance-baseline", default="cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87"
+    )
+    parser.add_argument("--output", required=True, type=Path)
+    args = parser.parse_args()
+    try:
+        root = Path(__file__).resolve().parents[1]
+        registry = build_registry(root, args.baseline, args.guidance_baseline)
+    except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    args.output.write_bytes(canonical_json(registry) + b"\n")
+    print(
+        f"{len(registry['assets'])} assets, {len(registry['loader_resources'])} loader resources. "
+        f"Inventory SHA-256 {registry['inventory_sha256']}."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

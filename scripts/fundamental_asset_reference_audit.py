@@ -96,9 +96,11 @@ def _asset_class(path: str) -> str | None:
     return None
 
 
-def build_inventory(root: Path) -> dict[str, Any]:
+def build_inventory(
+    root: Path, *, tracked_paths: list[str] | None = None
+) -> dict[str, Any]:
     root = root.resolve()
-    tracked = _tracked_files(root)
+    tracked = _tracked_files(root) if tracked_paths is None else tracked_paths
     candidates = [path for path in tracked if _asset_class(path) is not None]
     by_basename: dict[str, list[str]] = defaultdict(list)
     for path in candidates:

@@ -4155,5 +4155,193 @@
         ]
       }
     }
+  },
+  "registry_recovery_smoke": {
+    "packet_revision": "80979c93a69445864453b047f97b7d74ae3f5ed2",
+    "scope": "Original receipt verification from fixed Git snapshots. This does not rerun filing parsing or the candidate and installed mapping executions.",
+    "results": {
+      "40": {
+        "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v40-y_5grjrm",
+        "installed_source_commit": "db1a760ec0e9a1c734afe465f8080825a3f8bd95",
+        "command": [
+          "SERVICE_PYTHON",
+          "-B",
+          "docs/acceptance/issue-500-evidence/retained-execution-v40/tools/verify-v40.py"
+        ],
+        "exit": 0,
+        "stdout_sha256": "7415c996ba557f0e74871bfd58a3a675ddbc598c8d984ec891d496b3a0724247",
+        "summary_sha256": "fb27fc57160251770909ea9bd5396dfa03e45c4b9716fafbe9e91f09514b37a1",
+        "summary_matches_byte_for_byte": false,
+        "summary_json_matches": true,
+        "summary_prefix_matches": true,
+        "stderr_tail": []
+      },
+      "45": {
+        "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v45-nh28oxp8",
+        "installed_source_commit": "28e3452e03052ac70b28fa4154eb9fbd99151186",
+        "command": [
+          "SERVICE_PYTHON",
+          "-B",
+          "docs/acceptance/issue-500-evidence/retained-execution-v45/tools/verify-v45.py"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4965eebf09e5e403a70a01b87c72b686b096b2a523b9105daf61e89ec2c48f20",
+        "summary_sha256": "bc34e4b0a316b2095268dad67958421aaa208db2ecbeb22a5e53d02b20949e03",
+        "summary_matches_byte_for_byte": false,
+        "summary_json_matches": true,
+        "summary_prefix_matches": true,
+        "stderr_tail": [],
+        "v44_resource_overlay": "c1ba06758a9f8fe4e49f5d4514cf89875b8ff11c"
+      },
+      "49": {
+        "verifier_run": false,
+        "first_unproved_judgment": "Matching historical verifier and installed loader bytes.",
+        "expected_verifier_sha256": "47d7aeed96731d4ed336d9e06368f064b2342709af7188e645117e08ae2bdf78",
+        "tracked_verifier_sha256": "d28db62d8c689676adb48708cec2dfdb8741174402fb4db2dc3d94ae7a510a4b",
+        "expected_loader_sha256": "3d8471029fcbebe4f2c5a83395683f20b54eda64af225fa9e33fd1bcdc300395",
+        "examined_loader_sha256": {
+          "10aa9d57ba71feed11d4bc711e2d3c88c9f9ad4e": "5422665efb62249fa42a7f68e5511f1a13dda9464f3f53246e033525fa15ec9d",
+          "e1cfd8381efae2d86f8c5252112a57a3f9d265aa": "5422665efb62249fa42a7f68e5511f1a13dda9464f3f53246e033525fa15ec9d",
+          "1941c42b256cd800ec6b3bde2fa33839ce040568": "db2bc6b6b0e9c9a862377d6f8018adc0fe76905fd8f8fd486c9c99a57e136fdc",
+          "c81b5c95fe13d472011260f2aed257a08441ca9d": "22bd625b70a04d7d972c89bc7b1cb292094ceb685cd81d4cf15cd8042b8a1ce3",
+          "df3ace9c4afff0a15b24c20dc4e6cc6f45588e63": "f15b0dbc7f2bd24a568ca895940ed1a0b010bc1ef6e2d3d672d942c795cc0f2b"
+        }
+      },
+      "53": {
+        "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v53-42prypfg",
+        "installed_source_commit": "12c9221ffaefa9e42978fb7c90cb4f7a831c6086",
+        "command": [
+          "SERVICE_PYTHON",
+          "-B",
+          "docs/acceptance/issue-500-evidence/retained-execution-v53/tools/verify-v53.py"
+        ],
+        "exit": 0,
+        "stdout_sha256": "bfcf96d3d35dbb86dd998dfe966293927ad56ee87d4d408be9821beeb5c0a571",
+        "summary_sha256": "dcb8f715a5e88a405cfc76984a56b821f3c9b525b594a674aefd5407c814ca3c",
+        "summary_matches_byte_for_byte": false,
+        "summary_json_matches": true,
+        "summary_prefix_matches": true,
+        "stderr_tail": [],
+        "source_overlay": "9c23a194696e733a06719919d9538e88cc4b6e55",
+        "initial_attempt": {
+          "exit": 1,
+          "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v53-6330wv5n",
+          "first_failed_assertion": "current_sources == frozen_sources",
+          "source": "installed source only"
+        }
+      },
+      "54": {
+        "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v54-nlgabez7",
+        "installed_source_commit": "b8d959d5ac29f0105c458e21672fa435dfcd2ed5",
+        "command": [
+          "SERVICE_PYTHON",
+          "-B",
+          "docs/acceptance/issue-500-evidence/retained-execution-v54/tools/verify-v54.py"
+        ],
+        "exit": 0,
+        "stdout_sha256": "4f5fdd34bd6d914d4a01c4176d50ad6eeab654291d16aadad07c102934270ce8",
+        "summary_sha256": "5053b49177caf711caca1c1f7d6b77202174f8685e861eba2d44084c9f98878a",
+        "summary_matches_byte_for_byte": false,
+        "summary_json_matches": true,
+        "summary_prefix_matches": true,
+        "stderr_tail": []
+      },
+      "55": {
+        "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v55-c0vzti9p",
+        "installed_source_commit": "e692edeff2999dbac53c6e966cde9e014faef39e",
+        "command": [
+          "SERVICE_PYTHON",
+          "-B",
+          "docs/acceptance/issue-500-evidence/retained-execution-v55/tools/verify-v55.py"
+        ],
+        "exit": 0,
+        "stdout_sha256": "a2f9bc934913cc0ab07b723ad59077933b97922ed82e3f0c9cca61ac598b8bb3",
+        "summary_sha256": "f222a7fa00605389585ccb7a17693425c06a3e474225f5f8162edaef3d4b5b0e",
+        "summary_matches_byte_for_byte": false,
+        "summary_json_matches": true,
+        "summary_prefix_matches": true,
+        "stderr_tail": []
+      },
+      "56": {
+        "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v56-watnbrrk",
+        "installed_source_commit": "d10dc19341229d6ee7872b65121ca8440fa7d4ea",
+        "command": [
+          "SERVICE_PYTHON",
+          "-B",
+          "docs/acceptance/issue-500-evidence/retained-execution-v56/tools/verify-v56.py"
+        ],
+        "exit": 0,
+        "stdout_sha256": "667cd5f3cbb03ca32d11720af5edf4c9e4b85032c7a7190e00809bb7a3ad4020",
+        "summary_sha256": "827d74843ce239729edfaaa9d63c3a9920d841a3feca757ca7a152b4821e4610",
+        "summary_matches_byte_for_byte": false,
+        "summary_json_matches": true,
+        "summary_prefix_matches": true,
+        "stderr_tail": []
+      },
+      "64": {
+        "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v64-l_tsb41u",
+        "installed_source_commit": "e117571456c298d5dc9f707c9db050afd71ab8b6",
+        "command": [
+          "SERVICE_PYTHON",
+          "-B",
+          "docs/acceptance/issue-500-evidence/retained-execution-v64/tools/verify-v64.py"
+        ],
+        "exit": 0,
+        "stdout_sha256": "b06a00abd4601e44471070d0fe228ad4b02c048367dc79c3ed3a083a42f87d1d",
+        "summary_sha256": "41bd2766a3e6425242439d9824564675553b454ec9437b56ea894ce3ac463231",
+        "summary_matches_byte_for_byte": false,
+        "summary_json_matches": true,
+        "summary_prefix_matches": true,
+        "stderr_tail": []
+      },
+      "69": {
+        "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v69-vgizupm4",
+        "installed_source_commit": "88ef7b6bab303263d3ca5d9fd1ad02e3ac2f82e4",
+        "command": [
+          "SERVICE_PYTHON",
+          "-B",
+          "docs/acceptance/issue-500-evidence/retained-execution-v69/tools/verify-v69.py"
+        ],
+        "exit": 0,
+        "stdout_sha256": "ec3a7365071c0f59dd14860e20e949bb135d4d27de8a6c92399c68108f87b810",
+        "summary_sha256": "6c1fba89dc428f352f80bdcd1dd6cdfa47440442753143ddb343180de67e6886",
+        "summary_matches_byte_for_byte": false,
+        "summary_json_matches": true,
+        "summary_prefix_matches": true,
+        "stderr_tail": []
+      },
+      "70": {
+        "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v70-wdavx7nj",
+        "installed_source_commit": "a267c7d9b103f2b58fca219bbea148c44445e165",
+        "command": [
+          "SERVICE_PYTHON",
+          "-B",
+          "docs/acceptance/issue-500-evidence/retained-execution-v70/tools/verify-v70.py"
+        ],
+        "exit": 0,
+        "stdout_sha256": "86393b12742feb75b71a138873f774ade69ca166b092f5c7a8b6af1c62310253",
+        "summary_sha256": "0c836feac24c1af866fe04dd0794fb8aa1dd3bfea81a56e1521bc9b09a64ae27",
+        "summary_matches_byte_for_byte": false,
+        "summary_json_matches": true,
+        "summary_prefix_matches": true,
+        "stderr_tail": []
+      },
+      "71": {
+        "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v71-0h16vf12",
+        "installed_source_commit": "e7081141120ff24d61f8bbe17dd9e309241e17d7",
+        "command": [
+          "SERVICE_PYTHON",
+          "-B",
+          "docs/acceptance/issue-500-evidence/retained-execution-v71/tools/verify-v71.py"
+        ],
+        "exit": 0,
+        "stdout_sha256": "29e716ed590ff21f66e220a62cd04f2e78325522eef2e3b487bb426052d17da9",
+        "summary_sha256": "4e9f0204895a4dc19adc40274b290964ad8244c5e8fd4ceec81fb0e05e83c743",
+        "summary_matches_byte_for_byte": false,
+        "summary_json_matches": true,
+        "summary_prefix_matches": true,
+        "stderr_tail": []
+      }
+    }
   }
 }
