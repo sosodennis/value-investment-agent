@@ -267,6 +267,193 @@ def package_data_matches(path: str, patterns: list[str]) -> bool:
     )
 
 
+def resource_expression_line(
+    functions: dict[str, ast.FunctionDef], function: str, expression: str
+) -> int:
+    expected = ast.dump(ast.parse(expression, mode="eval").body)
+    definition = functions.get(function)
+    for node in ast.walk(definition) if definition else ():
+        if isinstance(node, ast.expr) and ast.dump(node) == expected:
+            return node.lineno
+    raise ValueError(f"missing resource reader expression in {function}: {expression}")
+
+
+def packaged_resource_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
+    """Bind DQC date and reviewed fiscal coverage files to their installed readers.
+
+    Match the owning reader expressions so a declaration alone cannot prove use.
+    A reader rewrite requires reviewing and updating these bindings.
+    """
+    references = {}
+    for kind, module, consumer, producer, test_file in (
+        (
+            "dqc",
+            "dqc_applicability",
+            "evaluate_dqc_applicability",
+            "build_dqc_effective_dates",
+            "test_dqc_applicability",
+        ),
+        (
+            "fiscal",
+            "fiscal_statement_registry",
+            "selected_fiscal_coverage",
+            "build_fiscal_statement_registry",
+            "test_fiscal_projection_builder",
+        ),
+    ):
+        owner = f"{PACKAGE}/{module}.py"
+        producer_path = f"fundamental-service/scripts/{producer}.py"
+        test_path = f"fundamental-service/tests/{test_file}.py"
+        tree = ast.parse((root / owner).read_text())
+        functions = {
+            node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)
+        }
+        manifest = None
+        entries = []
+        if kind == "dqc":
+            constants = dict(pair for node in tree.body if (pair := assignment(node)))
+            for prefix, reader, test in (
+                (
+                    "_CATALOG",
+                    "_document_dates",
+                    "test_exact_official_assertion_date_uses_original_filing_day",
+                ),
+                (
+                    "_TABLE_CATALOG",
+                    "_assertion_dates",
+                    "test_official_xule_and_date_table_bind_exact_assertion",
+                ),
+            ):
+                path_variable, pin = f"{prefix}_PATH", f"{prefix}_SHA256"
+                (filename,) = (
+                    value
+                    for value in strings(constants[path_variable])
+                    if re.fullmatch(r"dqc-v31-[a-z-]+\.json", value)
+                )
+                read = resource_expression_line(
+                    functions, reader, f"{path_variable}.read_bytes()"
+                )
+                resource_expression_line(
+                    functions, reader, f"hashlib.sha256(raw).hexdigest() != {pin}"
+                )
+                selection_line = resource_expression_line(
+                    functions, consumer, f"{reader}().get(code)"
+                )
+                entries.append(
+                    (
+                        filename,
+                        ast.literal_eval(constants[pin]),
+                        reader,
+                        read,
+                        selection_line,
+                        test,
+                    )
+                )
+        else:
+            manifest = f"{RESOURCES}/fiscal-statement-registry-v1.json"
+            if manifest not in blobs:
+                raise ValueError(f"untracked fiscal coverage manifest: {manifest}")
+            resource_expression_line(
+                functions,
+                "fiscal_statement_registry",
+                'files("fundamental_service").joinpath("resources", "fiscal-statement-registry-v1.json").read_bytes()',
+            )
+            resource_expression_line(
+                functions, "fiscal_reviewed_coverage", "registry.coverage"
+            )
+            resource_expression_line(
+                functions, "fiscal_reviewed_coverage", "_resource(item)"
+            )
+            selection_line = resource_expression_line(
+                functions,
+                consumer,
+                "fiscal_reviewed_coverage(fiscal_statement_registry())",
+            )
+            resource_expression_line(
+                functions,
+                consumer,
+                "item.issuer_id == discovery.request.cik",
+            )
+            resource_expression_line(
+                functions,
+                consumer,
+                "tuple(quarter.period.end for quarter in item.quarters) == ends",
+            )
+            read = resource_expression_line(
+                functions,
+                "_resource",
+                'files("fundamental_service").joinpath("resources", entry.filename).read_bytes()',
+            )
+            resource_expression_line(
+                functions,
+                "_resource",
+                "hashlib.sha256(raw).hexdigest() != entry.sha256",
+            )
+            registry = json.loads((root / manifest).read_bytes())
+            if (
+                registry["protocol"] != "fundamental.fiscal-statement-registry.v1"
+                or not registry["coverage"]
+            ):
+                raise ValueError("unexpected fiscal coverage manifest")
+            entries = [
+                (
+                    entry["filename"],
+                    entry["sha256"],
+                    "_resource",
+                    read,
+                    selection_line,
+                    "test_reviewed_registry_contains_source_positions_without_expected_amounts",
+                )
+                for entry in registry["coverage"]
+            ]
+
+        for filename, pin, reader, read_line, selection_line, test in entries:
+            pattern = (
+                r"dqc-v31-[a-z-]+\.json"
+                if kind == "dqc"
+                else r"fiscal-coverage-[a-zA-Z0-9-]+\.json"
+            )
+            if not re.fullmatch(pattern, filename):
+                raise ValueError(f"unexpected packaged resource name: {filename}")
+            path = f"{RESOURCES}/{filename}"
+            if path not in blobs:
+                raise ValueError(f"untracked packaged resource: {path}")
+            if path in references:
+                raise ValueError(f"duplicate packaged resource: {path}")
+            raw = (root / path).read_bytes()
+            if sha256(raw) != pin:
+                raise ValueError(f"packaged resource pin mismatch: {path}")
+            data = json.loads(raw)
+            selection = (
+                {
+                    "dqc_version": data["dqc_version"],
+                    "official_commit": data["official_commit"],
+                    "keys": ["assertion_code", "filing_date"],
+                }
+                if kind == "dqc"
+                else {
+                    "issuer_id": data["issuer_id"],
+                    "period_ends": [
+                        quarter["period"]["end"] for quarter in data["quarters"]
+                    ],
+                }
+            )
+            references[path] = {
+                "owner_path": owner,
+                "consumer": consumer,
+                "selection_line": selection_line,
+                "reader": reader,
+                "read_line": read_line,
+                "selection": selection,
+                "protocol": data["protocol"],
+                "pinned_sha256": pin,
+                "manifest": manifest,
+                "producer": producer_path,
+                "test_node": f"{test_path}::{test}",
+            }
+    return references
+
+
 def asset_status(
     *, loader: bool, test: bool, retained: bool, archived: bool, packaged: bool
 ) -> tuple[str, str]:
@@ -650,6 +837,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     by_resource = {ref["path"]: ref for ref in refs.values()}
     consumers = test_consumers(root, blobs)
     quarterly_fixtures = quarterly_fixture_references(root, blobs)
+    installed_resources = packaged_resource_references(root, blobs)
     packets = qualification_packets(root, blobs, refs, consumers, archived_blobs)
     patterns = package_patterns(root)
     audit = build_inventory(root, tracked_paths=list(blobs))
@@ -703,8 +891,18 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         if quarterly_test:
             test_paths.add(quarterly_test["node_id"].split("::", 1)[0])
         loader = by_resource.get(path)
+        installed = installed_resources.get(path)
+        if installed:
+            if not packaged:
+                raise ValueError(
+                    f"installed consumer resource is absent from package data: {path}"
+                )
+            test_paths.add(installed["test_node"].split("::", 1)[0])
+        loader_path = LOADER if loader else None
+        if installed:
+            loader_path = installed["owner_path"]
         status, rationale = asset_status(
-            loader=bool(loader),
+            loader=bool(loader_path),
             test=bool(test_paths),
             retained=bool(packet),
             archived=False,
@@ -713,6 +911,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         if path in ledger and ledger[path]["disposition"] != "retain":
             raise ValueError(f"tracked asset contradicts path ledger: {path}")
         manifests = manifest_consumers[path]
+        if installed and installed["manifest"]:
+            manifests.add(installed["manifest"])
         if quarterly and path != QUARTERLY_MANIFEST:
             manifests.add(QUARTERLY_MANIFEST)
         if quarterly_test and status == "test":
@@ -731,7 +931,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             test_paths
             | manifests
             | {read["path"] for read in verifier_reads}
-            | ({LOADER} if loader else set())
+            | ({loader_path} if loader_path else set())
             | ({QUARTERLY_REFERENCE} if quarterly else set())
             | (
                 {"docs/acceptance/issue-495-acceptance.md"}
@@ -752,12 +952,12 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 "basename_discovery_paths": sorted(
                     {ref["path"] for ref in candidate["direct_references"]}
                 ),
-                "loader_evidence": LOADER if loader else None,
+                "loader_evidence": loader_path,
                 "test_evidence": sorted(test_paths),
                 "package_data_evidence": PROJECT if packaged else None,
                 "manifest_evidence": sorted(manifests),
                 "verifier_evidence": verifier_reads,
-                "ci_evidence": WORKFLOW if loader or test_paths else None,
+                "ci_evidence": WORKFLOW if loader_path or test_paths else None,
                 "ledger_disposition": ledger.get(path, {}).get("disposition"),
                 "replacement_or_archive_locator": None,
                 "required_replay": packet.get("required_replay")
@@ -769,6 +969,12 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 "rationale": rationale,
             }
         )
+        if installed:
+            assets[-1]["installed_resource_evidence"] = installed
+            assets[-1]["recovery_locator"] = {"revision": target, "path": path}
+            assets[-1]["required_replay"] = (
+                "Run the installed consumer and its hash-refusal control before moving this resource."
+            )
         if quarterly or quarterly_guide:
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
         if quarterly:
