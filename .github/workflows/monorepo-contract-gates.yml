@@ -43,6 +43,15 @@ jobs:
             | python3 scripts/select_fundamental_service_gate.py \
                 --github-output "${GITHUB_OUTPUT}"
 
+      - name: Verify exact qualification recovery guidance inventory
+        if: steps.scope.outputs.qualification_recovery_eval_only == 'true'
+        run: |
+          python3 scripts/inventory_repository_guidance.py \
+            --base cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87 --at HEAD \
+            --review docs/acceptance/issue-698/path-decisions.json \
+            --output "${RUNNER_TEMP}/qualification-recovery-inventory.json" \
+            --require-complete
+
   fundamental-architecture-gate:
     runs-on: ubuntu-latest
     steps:

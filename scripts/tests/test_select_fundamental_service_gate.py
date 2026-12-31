@@ -55,11 +55,17 @@ def test_uncertain_or_shared_runtime_changes_keep_the_full_gate():
 def test_cli_selects_from_git_diff_nul_delimited_paths(tmp_path):
     script = Path(__file__).resolve().parents[1] / "select_fundamental_service_gate.py"
     output = tmp_path / "github-output"
-    for paths, expected in (
-        ("docs/research-paper/architecture review.md\0", "false"),
+    for paths, expected, eval_only in (
+        ("docs/research-paper/architecture review.md\0", "false", "false"),
+        (
+            "docs/acceptance/issue-698/qualification-recovery-eval.json\0",
+            "false",
+            "true",
+        ),
         (
             "docs/research-paper/architecture review.md\0internal-contracts/pyproject.toml\0",
             "true",
+            "false",
         ),
     ):
         subprocess.run(
@@ -68,4 +74,31 @@ def test_cli_selects_from_git_diff_nul_delimited_paths(tmp_path):
             text=True,
             check=True,
         )
-        assert output.read_text().splitlines()[-1] == f"fundamental_service={expected}"
+        assert output.read_text().splitlines()[-2:] == [
+            f"qualification_recovery_eval_only={eval_only}",
+            f"fundamental_service={expected}",
+        ]
+
+
+def test_qualification_recovery_eval_paths_skip_only_when_isolated():
+    eval_paths = [
+        "docs/acceptance/issue-698/README.md",
+        "docs/acceptance/issue-698/path-decisions.json",
+        "docs/acceptance/issue-698/qualification-recovery-eval.json",
+    ]
+    assert not fundamental_service_changed(eval_paths)
+    for path in eval_paths:
+        assert not fundamental_service_changed([path])
+
+    for other_path in (
+        "AGENTS.md",
+        "docs/research-paper/memo.md",
+        "docs/acceptance/issue-698/qualification-audit.json",
+        "docs/acceptance/issue-500-evidence/retained-execution-v70/qualification-input.json",
+        "fundamental-service/tests/fixtures/retained/original.json",
+        "fundamental-service/src/fundamental_service/snapshots.py",
+        "contracts/openapi.json",
+        "internal-contracts/pyproject.toml",
+        "unknown-path",
+    ):
+        assert fundamental_service_changed([*eval_paths, other_path])
