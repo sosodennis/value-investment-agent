@@ -83,6 +83,16 @@ revision and blob. A basename match remains discovery evidence. Assets whose
 consumers are unverified stay `unknown` and remain in place. A clean build
 requires the Git history, including the guidance baseline.
 
+For the [#495 quarterly fixtures](../../../fundamental-service/tests/fixtures/quarterly-statements/README.md),
+the registry verifies the existing golden manifest's input digests, output
+digests, and byte counts. Test rows record a consuming test ID, definition
+line, and path selection. The parametrized projection test checks that
+its quarter and TTM file selections match the manifest, including the
+quarter indexes. Inputs and shards also retain the independent reference
+replay dependency. Each row identifies its Git recovery location.
+The guidance ledger covers the fixture guide. The asset registry owns the
+JSON dispositions.
+
 The guidance ledger reads the indexed archive trees as well as the baseline
 and target. This keeps paths introduced after the baseline in the inventory
 when their packets move to Git history.
