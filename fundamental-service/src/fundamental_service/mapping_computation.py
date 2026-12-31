@@ -3,16 +3,23 @@
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING, Literal
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, JsonValue
 
-from .serialization import canonical_bytes, sha256_digest
 from .mapping_input_identity import MappingInputDigests
+from .original_issuer import OriginalIssuerEvidenceV1
 from .parser_action_contracts import Digest
+from .serialization import canonical_bytes, sha256_digest
 
-if TYPE_CHECKING:
-    from .automatic_mapping import AutomaticMappingRequestV1
+
+class _MappingComputationInput(Protocol):
+    @property
+    def original(self) -> OriginalIssuerEvidenceV1: ...
+
+    def model_dump(
+        self, *, mode: Literal["python"], exclude: set[str]
+    ) -> dict[str, Any]: ...
 
 
 class MappingComputationV1(BaseModel):
@@ -35,7 +42,7 @@ class MappingComputationIdentityV1(BaseModel):
 
 
 def mapping_computation(
-    request: AutomaticMappingRequestV1,
+    request: _MappingComputationInput,
     policy_digest: str,
     *,
     input_digests: MappingInputDigests | None = None,
@@ -69,7 +76,7 @@ def mapping_computation(
 
 
 def mapping_computation_digest(
-    request: AutomaticMappingRequestV1,
+    request: _MappingComputationInput,
     policy_digest: str,
     *,
     input_digests: MappingInputDigests | None = None,
