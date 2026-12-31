@@ -1,0 +1,12 @@
+{
+  "automatic_mapping.py": {
+    "after": "069b7672e440cc423821d1f865fe1bff10327d0f8594778a9d1a8a54f75f5ab2",
+    "before": "9f1f3a59c665227ad46bcdb4c761280bca9d572290bcb3d2af3c0e1972196988",
+    "before_exists": true
+  },
+  "automatic_mapping_evidence.py": {
+    "after": "1ebab3247f0b6388e5f8aa5861fb9c29f899cc184fbae363b51e08a4cf15dea8",
+    "before": "cc4bb6fa20bb392dd10f80641e7e45eff152348f9e57ce813a7d8a35c432e53a",
+    "before_exists": true
+  }
+}

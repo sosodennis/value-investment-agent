@@ -370,8 +370,12 @@
   },
   "retained_current_packet": [
     {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v75/",
+      "reason": "Current mapping evidence execution qualification. The installed annual loader reads the packaged V75 resource."
+    },
+    {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v74/",
-      "reason": "Current mapping computation execution qualification. The installed annual loader reads the packaged V74 resource."
+      "reason": "Keep the direct predecessor packet. The V75 freeze and verifier read its resource and original candidate and installed replay outputs. The annual loader reads the packaged V74 resource."
     },
     {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v73/",
