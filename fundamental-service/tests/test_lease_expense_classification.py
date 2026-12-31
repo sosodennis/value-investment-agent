@@ -294,12 +294,7 @@ def test_expense_precision_preserves_coarsest_or_unknown_observation(
     assert candidate.decimals == expected
 
 
-def test_old_component_bytes_omit_the_new_scope_and_mixed_scopes_refuse():
-    component = AccountingComponentV1(parsed_fact_digest="a" * 64)
-    assert (
-        canonical_bytes(component)
-        == b'{"parsed_fact_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sign":1}'
-    )
+def test_accounting_component_rejects_mixed_balance_sheet_and_lease_expense_scopes():
     with pytest.raises(ValueError, match="mix"):
         AccountingComponentV1(
             parsed_fact_digest="a" * 64,

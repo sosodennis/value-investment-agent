@@ -217,6 +217,10 @@ The implementation audit in [Discussion #131](https://github.com/sosodennis/valu
 
 ## 9. Test behavior at each boundary
 
+Before adding or changing a test, identify the regression it catches, the observable behavior, and the layer that owns that behavior. Identify existing coverage and choose an expected result independent of the code under test. Use a contract, a hand-checked value, or a fixed reference artifact.
+
+Keep separate cases for distinct financial rules, boundary values with different outcomes, and stable refusals. When cases use the same input and check the same behavior for the same regression, keep the check closest to the owner. Before removing duplicates, run the surviving test against a deliberate regression in a scratch checkout and confirm that its assertion fails for the expected reason.
+
 Add tests at the boundary that owns the behavior:
 
 - Unit-test deterministic domain policies without network or database dependencies.
@@ -227,7 +231,7 @@ Add tests at the boundary that owns the behavior:
 - Test SSE authorization, event ordering, cursor replay, replay/live races, gaps, duplicate delivery, slow consumers, and disconnect cleanup.
 - Test agent architecture rules with `python3 scripts/architecture_guard.py` from the repository root.
 
-Run focused tests first, then the relevant service suite. The backend test command is `uv run pytest` from `finance-agent-core/`. Run Ruff checks for changed Python packages when the project configuration applies.
+Run focused tests first, then the relevant service suite. Keep the applicable integration, contract, qualification, and release checks. Measure runtime after confirming coverage of the behavior, then use those measurements to guide optimization. The backend test command is `uv run pytest` from `finance-agent-core/`. Run Ruff checks for changed Python packages when the project configuration applies.
 
 ## 10. Verified module alignment snapshot
 
@@ -254,6 +258,8 @@ edges are in the [architecture dependency report](refactor-map/architecture-depe
 - [FastAPI: Bigger Applications](https://fastapi.tiangolo.com/tutorial/bigger-applications/) documents router composition.
 - [FastAPI: Lifespan Events](https://fastapi.tiangolo.com/advanced/events/) documents application-scoped resource setup and cleanup.
 - [Pydantic models](https://docs.pydantic.dev/latest/concepts/models/) documents validation and serialization.
+- [Software Engineering at Google, Unit Testing](https://abseil.io/resources/swe-book/html/ch12.html) describes behavior-focused tests and independent expectations.
+- [TestGenEval](https://arxiv.org/html/2410.00752) measures whether generated tests detect regressions through mutation testing.
 - [SQLAlchemy asyncio](https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html#using-asyncsession-with-concurrent-tasks) explains why concurrent tasks need separate `AsyncSession` instances.
 - [LangGraph streaming](https://docs.langchain.com/oss/python/langgraph/streaming) and [persistence](https://docs.langchain.com/oss/python/langgraph/persistence) describe graph streaming and checkpoint behavior.
 - [PostgreSQL LISTEN](https://www.postgresql.org/docs/16/sql-listen.html) and [NOTIFY](https://www.postgresql.org/docs/16/sql-notify.html) document the local notification adapter; the event table remains the durable source.

@@ -1,6 +1,5 @@
 from datetime import date, timedelta
 from decimal import Decimal, Inexact, ROUND_DOWN, localcontext
-import json
 
 import pytest
 
@@ -421,10 +420,9 @@ def test_classified_source_conflicts_are_retained_and_rejected():
 
 def test_unclassified_components_preserve_their_canonical_serialization():
     component = AccountingComponentV1(parsed_fact_digest="a" * 64)
-    assert json.loads(canonical_bytes(component)) == {
-        "parsed_fact_digest": "a" * 64,
-        "sign": 1,
-    }
+    assert canonical_bytes(component) == (
+        b'{"parsed_fact_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sign":1}'
+    )
 
 
 def test_current_lease_classification_cannot_add_a_total_and_its_current_portion():
