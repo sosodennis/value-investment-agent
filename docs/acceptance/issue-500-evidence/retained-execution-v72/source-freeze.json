@@ -1,0 +1,39 @@
+{
+  "branch_base_revision": "26b0f0524cea564619a3fc4d8a34cadb89a079f2",
+  "candidate_revision": "ae1cc3bf22ef56e5509983862f8b59d6147ed47c",
+  "changed_executing_sources": {
+    "quarterly_accounting_contracts.py": {
+      "after": "e973dbe37b87db286cd57ddc15f861c5341e23747a7a8dcbd76cd6b601159083",
+      "before": null,
+      "before_exists": false
+    },
+    "quarterly_capital_fact_set.py": {
+      "after": "9533e4d94738c240856fea501bc2db37cb7ce5ff3d4586fbad6dc4b7be744291",
+      "before": "eb214299181e9c86af99c7636ec386c23eca3d0f730e7304f1e416e04ca2471d",
+      "before_exists": true
+    },
+    "quarterly_mapping.py": {
+      "after": "b420bdfa95699e75c6ebeeffeb00425bac4e950e4a46045831d3f657a512e230",
+      "before": "75d3fe87e7c6643b89984a14be2d69d695ef568eaf9bf232df5f7640e342b717",
+      "before_exists": true
+    }
+  },
+  "executing_closure_digest": "c1b64bbe2ef1eec18898696702d37b067b0f75b1e5287acadeed0d276b7b4eb3",
+  "executing_source_count": 90,
+  "outside_closure_changes": {
+    "retained_annual_mapping.py": {
+      "after_sha256": "9d517476431b7b1018ff96e18ca8c1404a1092cf90034c70d60649735b8922c8",
+      "before_exists": true,
+      "before_sha256": "9d517476431b7b1018ff96e18ca8c1404a1092cf90034c70d60649735b8922c8"
+    }
+  },
+  "predecessor_qualification_id": "issue500-original31b-execution-v71",
+  "predecessor_resource_sha256": "93da4f89e174aa1e99c3736a8c907ce0f01b09827c443398aae37a504c0f7cc3",
+  "protocol": "issue500-retained-annual-successor-freeze-v72",
+  "qualification_tool_source_hashes": {
+    "build-candidate-resource.py": "db1381e7e85906be17304b25e38a005ca998abeefb85d9c31a610855e5aa10a7",
+    "freeze-v72.py": "ab8675edd00422f00e9503329961526900f4a5fc2b785479b270affa5a81b6f6",
+    "verify-v72.py": "57ff164f4e84fdfd14c424bf7c7abda15e776ae2fc5e1a7619ffb79a90f23d7b"
+  },
+  "revalidation_disposition": "full-candidate-and-installed-loader-replay"
+}
