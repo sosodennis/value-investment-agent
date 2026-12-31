@@ -371,8 +371,19 @@ def test_all_frozen_quarter_and_ttm_cells(case_id):
         for node in actual.ttm_nodes[index * 25 : (index + 1) * 25]
     }
     checked = 0
+    manifest = _json(FIXTURES / "issue495-golden-manifest.json")["shards"]
     for frequency, lookup in (("quarter", quarter_by_key), ("ttm", ttm_by_key)):
-        for shard in sorted((FIXTURES / "golden" / frequency / case_id).glob("*.json")):
+        shard_dir = FIXTURES / "golden" / frequency / case_id
+        shards = sorted(shard_dir.glob("*.json"))
+        expected_paths = {
+            path
+            for path in manifest
+            if Path(path).parent == shard_dir.relative_to(FIXTURES)
+        }
+        assert {
+            shard.relative_to(FIXTURES).as_posix() for shard in shards
+        } == expected_paths
+        for shard in shards:
             expected = _json(shard)
             for cell in expected.get("cells", []):
                 node = lookup[(date.fromisoformat(cell["end_date"]), cell["row_id"])]

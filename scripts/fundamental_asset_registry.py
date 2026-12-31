@@ -13,7 +13,7 @@ import tomllib
 from collections import Counter, defaultdict
 from fnmatch import fnmatchcase
 from functools import lru_cache
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from scripts.fundamental_asset_reference_audit import build_inventory
 from scripts.inventory_repository_guidance import (
@@ -33,6 +33,40 @@ WORKFLOW = ".github/workflows/monorepo-contract-gates.yml"
 EVIDENCE = "docs/acceptance/issue-500-evidence"
 ARCHIVE = f"{EVIDENCE}/archive-index.json"
 DIGEST_AUDIT = "docs/acceptance/issue-698/qualification-audit.json"
+QUARTERLY_FIXTURES = "fundamental-service/tests/fixtures/quarterly-statements"
+QUARTERLY_MANIFEST = f"{QUARTERLY_FIXTURES}/issue495-golden-manifest.json"
+QUARTERLY_REFERENCE = (
+    "fundamental-service/scripts/reproduce_fiscal_statement_sources.py"
+)
+QUARTERLY_PROJECTION_TEST = (
+    "fundamental-service/tests/test_fiscal_statement_projection.py"
+)
+QUARTERLY_PROJECTION_NODE = "test_all_frozen_quarter_and_ttm_cells"
+QUARTERLY_REFERENCE_TEST = (
+    "fundamental-service/tests/test_issue495_fiscal_statement_reference.py"
+)
+QUARTERLY_TEST_READS = {
+    "golden/sources/*.json": (
+        QUARTERLY_REFERENCE_TEST,
+        "test_cohort_basis_and_availability_covers_every_published_cell",
+    ),
+    "basis/aapl-historical-2023-09-30.json": (
+        QUARTERLY_REFERENCE_TEST,
+        "test_only_reviewed_apple_q4_rows_point_to_the_proof",
+    ),
+    "issue495-boundary-cases.json": (
+        QUARTERLY_REFERENCE_TEST,
+        "test_base_proves_q1_q2_q3_q4_and_ttm",
+    ),
+    "issue495-row-policy.json": (
+        QUARTERLY_PROJECTION_TEST,
+        "test_policy_matches_frozen_25_row_aggregation_contract",
+    ),
+    "issue495-golden-manifest.json": (
+        QUARTERLY_REFERENCE_TEST,
+        "test_cohort_basis_and_availability_covers_every_published_cell",
+    ),
+}
 BUNDLE = re.compile(rf"^{EVIDENCE}/retained-execution-v(\d+)(?:/|$)")
 VERSION = re.compile(r"^issue500-original31b-execution-v(\d+)$")
 PIN = re.compile(r"[a-f0-9]{64}")
@@ -283,6 +317,109 @@ def test_consumers(root: Path, paths: dict[str, str]) -> list[tuple[str, str]]:
     return sorted(result)
 
 
+def quarterly_fixture_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
+    """Bind the #495 replay manifest and the projection test's dynamic file reads."""
+    if QUARTERLY_MANIFEST not in blobs:
+        if any(path.startswith(f"{QUARTERLY_FIXTURES}/") for path in blobs):
+            raise ValueError("missing quarterly golden fixture manifest")
+        return {}
+
+    if QUARTERLY_REFERENCE not in blobs:
+        raise ValueError("missing quarterly fixture reference verifier")
+    manifest = json.loads((root / QUARTERLY_MANIFEST).read_bytes())
+    if manifest["protocol"] != "issue495-independent-decimal-golden-v1":
+        raise ValueError("unexpected quarterly golden fixture manifest protocol")
+
+    @lru_cache
+    def test_definitions(path: str) -> dict[str, ast.FunctionDef]:
+        if path not in blobs:
+            raise ValueError(f"missing quarterly fixture consumer test: {path}")
+        return {
+            node.name: node
+            for node in ast.parse((root / path).read_text()).body
+            if isinstance(node, ast.FunctionDef)
+        }
+
+    projection = test_definitions(QUARTERLY_PROJECTION_TEST).get(
+        QUARTERLY_PROJECTION_NODE
+    )
+    if projection is None:
+        raise ValueError("missing quarterly fixture consumer test")
+    case_ids = next(
+        (
+            ast.literal_eval(decorator.args[1])
+            for decorator in projection.decorator_list
+            if isinstance(decorator, ast.Call)
+            and isinstance(decorator.func, ast.Attribute)
+            and decorator.func.attr == "parametrize"
+            and len(decorator.args) == 2
+            and isinstance(decorator.args[0], ast.Constant)
+            and decorator.args[0].value == "case_id"
+        ),
+        (),
+    )
+    if not case_ids:
+        raise ValueError("quarterly fixture consumer has no fixed case IDs")
+
+    test_reads = {
+        pattern: (path, name, "")
+        for pattern, (path, name) in QUARTERLY_TEST_READS.items()
+    }
+    for case_id in case_ids:
+        for pattern in (
+            f"golden/quarter/{case_id}/*.json",
+            f"golden/ttm/{case_id}/*.json",
+            f"cases/{case_id}.json",
+            f"basis/cohort-{case_id}.json",
+            "basis/cohort-filings.json",
+        ):
+            test_reads.setdefault(
+                pattern,
+                (QUARTERLY_PROJECTION_TEST, QUARTERLY_PROJECTION_NODE, f"[{case_id}]"),
+            )
+
+    def test_reference(name: str) -> dict | None:
+        for pattern, (path, function, parameter) in test_reads.items():
+            if not package_data_matches(name, [pattern]):
+                continue
+            definition = test_definitions(path).get(function)
+            if definition is None:
+                raise ValueError(
+                    f"missing quarterly fixture consumer: {path}::{function}"
+                )
+            return {
+                "node_id": f"{path}::{function}{parameter}",
+                "line": definition.lineno,
+                "selection": pattern,
+            }
+        return None
+
+    references: dict[str, dict] = {
+        QUARTERLY_MANIFEST: {
+            "role": "manifest",
+            "test_ref": test_reference(PurePosixPath(QUARTERLY_MANIFEST).name),
+        }
+    }
+    for role, entries in (("input", manifest["inputs"]), ("shard", manifest["shards"])):
+        for name, entry in entries.items():
+            relative = PurePosixPath(name)
+            path = f"{QUARTERLY_FIXTURES}/{name}"
+            if relative.is_absolute() or ".." in relative.parts or path not in blobs:
+                raise ValueError(
+                    f"quarterly manifest references an untracked path: {path}"
+                )
+            if path in references:
+                raise ValueError(f"duplicate quarterly manifest path: {path}")
+            payload = (root / path).read_bytes()
+            digest = entry if role == "input" else entry["sha256"]
+            if sha256(payload) != digest or (
+                role == "shard" and len(payload) != entry["bytes"]
+            ):
+                raise ValueError(f"quarterly fixture manifest mismatch: {path}")
+            references[path] = {"role": role, "test_ref": test_reference(name)}
+    return references
+
+
 def manifest_inputs(
     root: Path,
     prefix: str,
@@ -512,6 +649,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     refs = qualification_resources(root, loader_links((root / LOADER).read_text()))
     by_resource = {ref["path"]: ref for ref in refs.values()}
     consumers = test_consumers(root, blobs)
+    quarterly_fixtures = quarterly_fixture_references(root, blobs)
     packets = qualification_packets(root, blobs, refs, consumers, archived_blobs)
     patterns = package_patterns(root)
     audit = build_inventory(root, tracked_paths=list(blobs))
@@ -560,6 +698,10 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             or path == f"{RESOURCES}/{literal}"
         }
         test_paths.update(packet.get("bundle_consumers", []))
+        quarterly = quarterly_fixtures.get(path)
+        quarterly_test = quarterly["test_ref"] if quarterly else None
+        if quarterly_test:
+            test_paths.add(quarterly_test["node_id"].split("::", 1)[0])
         loader = by_resource.get(path)
         status, rationale = asset_status(
             loader=bool(loader),
@@ -571,12 +713,31 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         if path in ledger and ledger[path]["disposition"] != "retain":
             raise ValueError(f"tracked asset contradicts path ledger: {path}")
         manifests = manifest_consumers[path]
+        if quarterly and path != QUARTERLY_MANIFEST:
+            manifests.add(QUARTERLY_MANIFEST)
+        if quarterly_test and status == "test":
+            rationale = "The registered fiscal test opens this manifest-bound file."
+        if quarterly and status == "unknown":
+            status = "replay/qualification"
+            rationale = "The independent #495 reference replay verifies this file."
+        quarterly_guide = path == f"{QUARTERLY_FIXTURES}/README.md"
+        if quarterly_guide and status == "unknown" and path in ledger:
+            status = "evidence"
+            rationale = (
+                "The retained #495 guide documents the source replay and golden corpus."
+            )
         verifier_reads = verifier_consumers[path]
         verified_paths = sorted(
             test_paths
             | manifests
             | {read["path"] for read in verifier_reads}
             | ({LOADER} if loader else set())
+            | ({QUARTERLY_REFERENCE} if quarterly else set())
+            | (
+                {"docs/acceptance/issue-495-acceptance.md"}
+                if quarterly_guide
+                else set()
+            )
         )
         assets.append(
             {
@@ -608,6 +769,19 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 "rationale": rationale,
             }
         )
+        if quarterly or quarterly_guide:
+            assets[-1]["recovery_locator"] = {"revision": target, "path": path}
+        if quarterly:
+            assets[-1]["reference_replay"] = {
+                "consumer": QUARTERLY_REFERENCE,
+                "manifest": QUARTERLY_MANIFEST,
+                "role": quarterly["role"],
+            }
+            assets[-1]["required_replay"] = (
+                "Run the #495 reference verifier before moving a manifest member."
+            )
+        if quarterly_test:
+            assets[-1]["test_refs"] = [quarterly_test]
     for path, decision in ledger.items():
         bundle = BUNDLE.match(path)
         if not bundle or path in blobs:

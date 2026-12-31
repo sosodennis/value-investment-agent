@@ -4,12 +4,19 @@ import pytest
 
 from scripts.fundamental_asset_registry import (
     EVIDENCE,
+    QUARTERLY_FIXTURES,
+    QUARTERLY_MANIFEST,
+    QUARTERLY_PROJECTION_NODE,
+    QUARTERLY_PROJECTION_TEST,
+    QUARTERLY_REFERENCE,
+    QUARTERLY_REFERENCE_TEST,
     RESOURCES,
     asset_status,
     canonical_json,
     loader_links,
     package_data_matches,
     qualification_resources,
+    quarterly_fixture_references,
     sha256,
     verifier_tool_reads,
 )
@@ -147,3 +154,96 @@ qualification_tool_source_hashes = {
     assert verifier_tool_reads(source) == expected
     assert verifier_tool_reads(source.replace("path.read_bytes()", "b'unread'")) == []
     assert verifier_tool_reads(source.replace("digest(ROOT", "str(ROOT")) == []
+
+
+@pytest.fixture
+def quarterly_manifest_checkout(tmp_path):
+    source = tmp_path / QUARTERLY_PROJECTION_TEST
+    source.parent.mkdir(parents=True)
+    source.write_text(
+        f"@pytest.mark.parametrize('case_id', ['apple'])\n"
+        f"def {QUARTERLY_PROJECTION_NODE}(case_id):\n"
+        "    for path in (fixtures / 'golden' / 'quarter' / case_id).glob('*.json'):\n"
+        "        path.read_bytes()\n"
+    )
+    (tmp_path / QUARTERLY_REFERENCE_TEST).write_text(
+        "def test_cohort_basis_and_availability_covers_every_published_cell():\n"
+        "    for path in (fixtures / 'golden/sources').glob('*.json'):\n"
+        "        path.read_bytes()\n"
+    )
+    names = (
+        "golden/quarter/apple/index.json",
+        "golden/ttm/apple/2026-09-30.json",
+        "golden/quarter/uncollected/index.json",
+        "golden/sources/accession.json",
+    )
+    shards = {}
+    blobs = dict.fromkeys(
+        (
+            QUARTERLY_PROJECTION_TEST,
+            QUARTERLY_REFERENCE_TEST,
+            QUARTERLY_MANIFEST,
+            QUARTERLY_REFERENCE,
+        ),
+        "unused",
+    )
+    for name in (*names, "golden/quarter/apple/unlisted.json"):
+        path = f"{QUARTERLY_FIXTURES}/{name}"
+        file = tmp_path / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        raw = b"{}\n"
+        file.write_bytes(raw)
+        blobs[path] = "unused"
+        if name in names:
+            shards[name] = {"bytes": len(raw), "sha256": sha256(raw)}
+    (tmp_path / QUARTERLY_MANIFEST).write_bytes(
+        canonical_json(
+            {
+                "protocol": "issue495-independent-decimal-golden-v1",
+                "inputs": {},
+                "shards": shards,
+            }
+        )
+    )
+    return tmp_path, blobs
+
+
+def test_quarterly_manifest_binds_dynamic_test_shards(quarterly_manifest_checkout):
+    root, blobs = quarterly_manifest_checkout
+    refs = quarterly_fixture_references(root, blobs)
+    assert refs[f"{QUARTERLY_FIXTURES}/golden/quarter/apple/index.json"] == {
+        "role": "shard",
+        "test_ref": {
+            "node_id": f"{QUARTERLY_PROJECTION_TEST}::{QUARTERLY_PROJECTION_NODE}[apple]",
+            "line": 2,
+            "selection": "golden/quarter/apple/*.json",
+        },
+    }
+    assert refs[f"{QUARTERLY_FIXTURES}/golden/ttm/apple/2026-09-30.json"]["test_ref"]
+    assert (
+        refs[f"{QUARTERLY_FIXTURES}/golden/quarter/uncollected/index.json"]["test_ref"]
+        is None
+    )
+    assert f"{QUARTERLY_FIXTURES}/golden/quarter/apple/unlisted.json" not in refs
+    source_ref = refs[f"{QUARTERLY_FIXTURES}/golden/sources/accession.json"]["test_ref"]
+    assert source_ref["node_id"] == (
+        f"{QUARTERLY_REFERENCE_TEST}::test_cohort_basis_and_availability_covers_every_published_cell"
+    )
+
+
+def test_quarterly_manifest_rejects_quarantined_and_changed_shards(
+    quarterly_manifest_checkout,
+):
+    root, blobs = quarterly_manifest_checkout
+    path = f"{QUARTERLY_FIXTURES}/golden/quarter/apple/index.json"
+    remaining = {name: blob for name, blob in blobs.items() if name != path}
+    (root / path).rename(root / "quarantined.json")
+    with pytest.raises(
+        ValueError, match="quarterly manifest references an untracked path"
+    ):
+        quarterly_fixture_references(root, remaining)
+
+    (root / "quarantined.json").rename(root / path)
+    (root / path).write_bytes(b"[]\n")
+    with pytest.raises(ValueError, match="quarterly fixture manifest mismatch"):
+        quarterly_fixture_references(root, blobs)
