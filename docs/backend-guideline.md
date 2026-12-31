@@ -233,6 +233,8 @@ Add tests at the boundary that owns the behavior:
 
 Run focused tests first, then the relevant service suite. Keep the applicable integration, contract, qualification, and release checks. Measure runtime after confirming coverage of the behavior, then use those measurements to guide optimization. The backend test command is `uv run pytest` from `finance-agent-core/`. Run Ruff checks for changed Python packages when the project configuration applies.
 
+For pull requests to `main`, GitHub requires `fundamental-architecture-gate` and `fundamental-service-contract-gate`. The architecture gate runs on every PR. The Service gate requires the full test matrix and typed caller checks when the PR changes runtime code, shared inputs, or paths outside the documentation allowlist. It reports a skip when every changed path qualifies for the documentation exemption. Keep the independent calculator release check for applicable delivery acceptance.
+
 ## 10. Verified module alignment snapshot
 
 This table records the final ownership checks for #252. The detailed dependency
