@@ -4343,5 +4343,114 @@
         "stderr_tail": []
       }
     }
+  },
+  "qualification_archive_review_v69_v70": {
+    "v69": {
+      "disposition": "retain",
+      "installed_recovery": {
+        "version": 69,
+        "checked_out_revision": "15e1a11d87b6289db0dd7844b77b584e8cbdee4b",
+        "archive_commit": "15e1a11d87b6289db0dd7844b77b584e8cbdee4b",
+        "tree": "69269d4c99da4df9f89b1047fe28a0b8f39d1d24",
+        "files": 43,
+        "summary_sha256": "6c1fba89dc428f352f80bdcd1dd6cdfa47440442753143ddb343180de67e6886",
+        "commands": [
+          {
+            "mode": "installed",
+            "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v69-installed-iqwdbq80/replay",
+            "argv": [
+              "-B",
+              "docs/acceptance/issue-500-evidence/retained-execution-v69/tools/verify-v69.py"
+            ],
+            "exit": 0,
+            "stdout_sha256": "ec3a7365071c0f59dd14860e20e949bb135d4d27de8a6c92399c68108f87b810"
+          }
+        ]
+      },
+      "candidate_refusal": {
+        "cwd": "/private/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v69-candidate-g3etbrnz/replay",
+        "argv": [
+          "-B",
+          "docs/acceptance/issue-500-evidence/retained-execution-v69/tools/replay-scripts/candidate-replay.py"
+        ],
+        "exit": 1,
+        "reason": "refusing to replace existing evidence code-identity.json",
+        "expected_loader_sha256": "7081d6c525f4d62de953dfeee1fedbf9a5134d733431eb45b5ffa0e4711e2499",
+        "candidate_commit_loader_sha256": "fd0a9308882cf18cc481e3d2db71a9910c0256d58d964907cf69001ee53113bf",
+        "next_required_evidence": "Recover the exact loader bytes and pin a durable source locator before re-running the original candidate replay."
+      }
+    },
+    "v70": {
+      "disposition": "archive",
+      "full_recovery": {
+        "version": 70,
+        "checked_out_revision": "15e1a11d87b6289db0dd7844b77b584e8cbdee4b",
+        "archive_commit": "15e1a11d87b6289db0dd7844b77b584e8cbdee4b",
+        "tree": "43d1d01a271378bca1d32830ec81f3268ce19bf1",
+        "files": 40,
+        "summary_sha256": "0c836feac24c1af866fe04dd0794fb8aa1dd3bfea81a56e1521bc9b09a64ae27",
+        "commands": [
+          {
+            "mode": "candidate",
+            "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v70-candidate-g0lfbor6/replay",
+            "argv": [
+              "-B",
+              "docs/acceptance/issue-500-evidence/retained-execution-v70/tools/replay-scripts/candidate-replay.py"
+            ],
+            "exit": 0,
+            "stdout_sha256": "59d83baa1de7827631c3d6446e4a1ddbdaae13b754073960bacad2309a8971f6"
+          },
+          {
+            "mode": "candidate",
+            "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v70-candidate-g0lfbor6/replay",
+            "argv": [
+              "-B",
+              "docs/acceptance/issue-500-evidence/retained-execution-v70/tools/replay-scripts/candidate-historical.py"
+            ],
+            "exit": 0,
+            "stdout_sha256": "29a117d62c45d42c0c37c9dbb0a0d79ce5813bb2cabec0444325b3a1dd8f1299"
+          },
+          {
+            "mode": "installed",
+            "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v70-installed-oqgntquy/replay",
+            "argv": [
+              "-B",
+              "docs/acceptance/issue-500-evidence/retained-execution-v70/tools/replay-scripts/candidate-replay.py",
+              "--official"
+            ],
+            "exit": 0,
+            "stdout_sha256": "7bfef1366c2e9c1d0e808fc440f62031774c9473ff00cf1257bade1538aff3ca"
+          },
+          {
+            "mode": "installed",
+            "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v70-installed-oqgntquy/replay",
+            "argv": [
+              "-B",
+              "docs/acceptance/issue-500-evidence/retained-execution-v70/tools/replay-scripts/candidate-historical.py",
+              "--official"
+            ],
+            "exit": 0,
+            "stdout_sha256": "2a1dd94aa5a13592e244c82cbe28fbe0402b01b1c40d257b4622603a37ad9580"
+          },
+          {
+            "mode": "installed",
+            "cwd": "/var/folders/jd/vp5kz9756tq7kxl3_sjtzc9m0000gn/T/issue696-v70-installed-oqgntquy/replay",
+            "argv": [
+              "-B",
+              "docs/acceptance/issue-500-evidence/retained-execution-v70/tools/verify-v70.py"
+            ],
+            "exit": 0,
+            "stdout_sha256": "86393b12742feb75b71a138873f774ade69ca166b092f5c7a8b6af1c62310253"
+          }
+        ]
+      },
+      "verification_summary_matches_byte_for_byte": true,
+      "mapping_decisions": 500,
+      "approved": 490,
+      "abstained": 10,
+      "historical_publications": 4,
+      "historical_classifications": 20,
+      "retained_source_authority": "historical qualification only"
+    }
   }
 }

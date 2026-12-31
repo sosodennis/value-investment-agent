@@ -41,6 +41,7 @@ GUIDANCE_TOOLS = frozenset(
 ACCEPTANCE_ISSUE = re.compile(r"^docs/acceptance/issue-(\d+)(?:[-./]|$)")
 DISPOSITIONS = frozenset({"retain", "migrate", "remove"})
 LEDGER = "docs/acceptance/issue-698/path-decisions.json"
+QUALIFICATION_ARCHIVE = "docs/acceptance/issue-500-evidence/archive-index.json"
 
 
 def git(root: Path, *args: str) -> str:
@@ -60,15 +61,39 @@ def included(path: str) -> bool:
     )
 
 
-def tree(root: Path, commit: str) -> dict[str, str]:
+def tree(root: Path, commit: str, *paths: str) -> dict[str, str]:
     files = {}
-    for entry in git(root, "ls-tree", "-r", "-z", "--full-tree", commit).split("\0"):
+    for entry in git(
+        root, "ls-tree", "-r", "-z", "--full-tree", commit, "--", *paths
+    ).split("\0"):
         if not entry:
             continue
         header, path = entry.split("\t", 1)
         _, kind, identity = header.split()
         if kind == "blob" and included(path):
             files[path] = identity
+    return files
+
+
+def archived_qualification_tree(root: Path, target: str) -> dict[str, str]:
+    if not tree(root, target, QUALIFICATION_ARCHIVE):
+        return {}
+    index = json.loads(git(root, "show", f"{target}:{QUALIFICATION_ARCHIVE}"))
+    files = {}
+    for version, packet in index.get("archived_qualification_packets", {}).items():
+        prefix = packet["path"].rstrip("/")
+        if not re.fullmatch(r"v\d+", version) or prefix != (
+            f"docs/acceptance/issue-500-evidence/retained-execution-{version}"
+        ):
+            raise ValueError(f"invalid qualification archive path: {prefix}")
+        revision = packet["archive_commit"]
+        git(root, "merge-base", "--is-ancestor", revision, target)
+        if (
+            git(root, "rev-parse", f"{revision}:{prefix}").strip()
+            != packet["git_tree_oid"]
+        ):
+            raise ValueError(f"qualification archive tree mismatch: {prefix}")
+        files.update(tree(root, revision, prefix))
     return files
 
 
@@ -123,8 +148,11 @@ def build_inventory(
     baseline: dict[str, str],
     current: dict[str, str],
     decisions: dict[str, dict[str, str]],
+    *,
+    archived: dict[str, str] | None = None,
 ) -> list[dict[str, str]]:
-    reviewed_paths = (baseline.keys() | current.keys()) - {LEDGER}
+    archived = archived or {}
+    reviewed_paths = (baseline.keys() | current.keys() | archived.keys()) - {LEDGER}
     rows = []
     for path in sorted(reviewed_paths):
         previous = baseline.get(path, "")
@@ -141,7 +169,7 @@ def build_inventory(
         }
         if decision is not None:
             disposition = decision["disposition"]
-            if decision["blob"] != (latest or previous):
+            if decision["blob"] != (latest or archived.get(path) or previous):
                 raise ValueError(f"stale review for {path}")
             if (disposition == "retain") != bool(latest):
                 raise ValueError(f"review disagrees with tracked path state: {path}")
@@ -175,7 +203,12 @@ def main() -> int:
     baseline = tree(root, base)
     current = tree(root, at)
     review = args.review.read_bytes() if args.review is not None else None
-    rows = build_inventory(baseline, current, read_review(review))
+    rows = build_inventory(
+        baseline,
+        current,
+        read_review(review),
+        archived=archived_qualification_tree(root, at),
+    )
     counts = Counter(row["disposition"] for row in rows)
     document = {
         "baseline": base,

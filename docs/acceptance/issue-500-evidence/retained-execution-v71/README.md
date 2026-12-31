@@ -13,11 +13,13 @@ moves from 87 to 89 sources. The resource SHA-256 is
 `93da4f89e174aa1e99c3736a8c907ce0f01b09827c443398aae37a504c0f7cc3`. The closure digest is
 `55c29c0bfb7cadb8fa16328276b11a5ba402e7789ded33554a39bb9cbad37356`.
 
-Candidate and installed replay reproduced all 500 [V70](../retained-execution-v70/README.md)
+Candidate and installed replay reproduced all 500 V70
 decisions, including 490 approved and 10 abstained, with mapping SHA-256
 `60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225`. Each reproduced four saved publications and
 20 issuer classifications. The candidate and installed historical results
 match the corresponding V70 outputs.
+The [archive index](../archive-index.json) locates the complete V70 packet.
+V71 uses its own pinned predecessor copies and the packaged V70 resource.
 
 ## Replay
 

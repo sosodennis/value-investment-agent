@@ -11,8 +11,9 @@ from scripts.fundamental_asset_registry import (
     package_data_matches,
     qualification_resources,
     sha256,
-    test_consumers as collect_test_consumers,
+    verifier_tool_reads,
 )
+from scripts.fundamental_asset_registry import test_consumers as collect_test_consumers
 
 
 def qualification(tmp_path: Path, filename: str, identity: str) -> str:
@@ -128,3 +129,21 @@ def test_replay_test_loads_bundle_and_direct_resource(tmp_path):
             ("fixtures/company/sample.json", test_path),
         ]
     )
+
+
+def test_verifier_tool_read_requires_the_hashing_path():
+    source = """
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+note = "freeze-decoy.py"
+unread_path = ROOT / "tools" / "freeze-unread.py"
+qualification_tool_source_hashes = {
+    name: digest(ROOT / "tools" / name)
+    for name in ("freeze-v70.py", "verify-v70.py")
+}
+"""
+    expected = ["tools/freeze-v70.py", "tools/verify-v70.py"]
+    assert verifier_tool_reads(source) == expected
+    assert verifier_tool_reads(source.replace("path.read_bytes()", "b'unread'")) == []
+    assert verifier_tool_reads(source.replace("digest(ROOT", "str(ROOT")) == []
