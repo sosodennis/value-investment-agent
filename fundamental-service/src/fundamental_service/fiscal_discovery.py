@@ -7,22 +7,27 @@ from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from functools import partial
-from typing import TYPE_CHECKING, Literal, Protocol
-
-if TYPE_CHECKING:
-    from .fiscal_source_closure import FiscalArtifactReadSet, FiscalSourceContentReadSet
-
-from pydantic import AwareDatetime, Field, field_validator, model_validator
+from typing import Protocol
 
 from .annual_discovery import decode_history, decode_submissions
 from .command_artifacts import EvidenceArtifactStore
-from .contracts import StrictModel
+from .fiscal_source_closure import (
+    FiscalDiscoveryRead,
+    FiscalSourceContentRead,
+    _FiscalSourceArtifactRead,
+)
 from .fiscal_source_contracts import FiscalFilingV1
+from .fiscal_validation_contracts import (
+    FiscalCandidateV1 as FiscalCandidateV1,
+    FiscalDiscoveryEvidenceV1 as FiscalDiscoveryEvidenceV1,
+    FiscalDiscoveryRequestV1 as FiscalDiscoveryRequestV1,
+    FiscalSelectionV1 as FiscalSelectionV1,
+    FiscalSourceCaptureV1 as FiscalSourceCaptureV1,
+)
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
 from .sec_capture import (
     RetainedSecSourceAdapter,
     SecFiscalSubmissionsCaptureScopeV1,
-    SecResponseReceiptV1,
     SecCaptureStore,
     sec_response_artifact_id,
 )
@@ -30,115 +35,6 @@ from .sec_source import SecRequestTransportPort, SecSourceError
 from .sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
 from .serialization import canonical_bytes, sha256_digest
 from .snapshots import ContentAddressedStore, SnapshotError
-
-
-class FiscalDiscoveryRequestV1(StrictModel):
-    protocol: Literal["fundamental.fiscal-discovery-request.v1"] = (
-        "fundamental.fiscal-discovery-request.v1"
-    )
-    cik: str = Field(pattern=r"^[0-9]{10}$")
-    valuation_timestamp: AwareDatetime
-    declared_source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
-    supported_filing_years: tuple[int, ...] = Field(min_length=1)
-    lookback_days: int = Field(default=3650, ge=1, le=3650)
-    maximum_history_files: int = Field(default=16, ge=1, le=32)
-
-    @field_validator("valuation_timestamp")
-    @classmethod
-    def cutoff_is_utc(cls, cutoff: datetime) -> datetime:
-        return cutoff.astimezone(UTC)
-
-    @field_validator("supported_filing_years")
-    @classmethod
-    def canonical_years(cls, years: tuple[int, ...]) -> tuple[int, ...]:
-        if any(year < 1900 or year > 2200 for year in years):
-            raise ValueError("unsupported fiscal filing year")
-        return tuple(sorted(set(years)))
-
-    @property
-    def digest(self) -> str:
-        return sha256_digest(self)
-
-
-class FiscalSourceCaptureV1(StrictModel):
-    filename: str = Field(pattern=r"^CIK[0-9]{10}(?:-submissions-[0-9]{3})?\.json$")
-    receipt: SecResponseReceiptV1 | None
-    issue_codes: tuple[str, ...] = ()
-    retryable: bool = False
-
-    @field_validator("issue_codes")
-    @classmethod
-    def canonical_issues(cls, issues: tuple[str, ...]) -> tuple[str, ...]:
-        if issues != tuple(sorted(set(issues))):
-            raise ValueError("fiscal capture issues must be canonical")
-        return issues
-
-    @model_validator(mode="after")
-    def capture_outcome(self) -> FiscalSourceCaptureV1:
-        if self.receipt is None and not self.issue_codes:
-            raise ValueError("a missing fiscal capture requires a reason")
-        if self.receipt is not None and (self.issue_codes or self.retryable):
-            raise ValueError("retained fiscal capture outcomes derive from the payload")
-        return self
-
-
-class FiscalCandidateV1(StrictModel):
-    accession_number: str
-    raw_form: str
-    record_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    source_digests: tuple[str, ...]
-    filing: FiscalFilingV1 | None
-    issue_codes: tuple[str, ...]
-
-
-class FiscalSelectionV1(StrictModel):
-    candidates: tuple[FiscalCandidateV1, ...]
-    selected: tuple[FiscalFilingV1, ...]
-    issue_codes: tuple[str, ...]
-
-
-class FiscalDiscoveryEvidenceV1(StrictModel):
-    protocol: Literal["fundamental.fiscal-discovery-evidence.v1"] = (
-        "fundamental.fiscal-discovery-evidence.v1"
-    )
-    request: FiscalDiscoveryRequestV1
-    sources: tuple[FiscalSourceCaptureV1, ...]
-    selection: FiscalSelectionV1
-
-    @property
-    def is_retry_attempt(self) -> bool:
-        return any(source.retryable for source in self.sources)
-
-    @property
-    def digest(self) -> str:
-        return sha256_digest(self)
-
-    @property
-    def artifact_id(self) -> str:
-        return (
-            f"fiscal-discovery-attempt:{self.digest}"
-            if self.is_retry_attempt
-            else f"fiscal-discovery:{self.request.digest}"
-        )
-
-    @property
-    def dependencies(self) -> tuple[str, ...]:
-        return tuple(
-            sorted(
-                {
-                    self.request.digest,
-                    *(
-                        value
-                        for source in self.sources
-                        if source.receipt is not None
-                        for value in (
-                            source.receipt.content_hash,
-                            sha256_digest(source.receipt),
-                        )
-                    ),
-                }
-            )
-        )
 
 
 def required_fiscal_history_files(
@@ -407,16 +303,6 @@ class _CapturedPage:
     payload: bytes | None = None
 
 
-@dataclass(frozen=True)
-class _VerifiedDiscovery:
-    evidence: FiscalDiscoveryEvidenceV1
-    records: tuple[tuple[str, ArtifactRecordV1 | None], ...]
-    target: FiscalSelectionV1 | None
-    input_footprint: tuple[object, ...]
-    artifact_readset: FiscalArtifactReadSet
-    content_readsets: tuple[FiscalSourceContentReadSet, ...]
-
-
 class FiscalDiscovery:
     def __init__(
         self,
@@ -620,7 +506,7 @@ class FiscalDiscovery:
 
     def read_with_inputs(
         self, artifact_id: str, *, deadline_at: datetime
-    ) -> _VerifiedDiscovery:
+    ) -> FiscalDiscoveryRead:
         with self._operation(deadline_at):
             check = partial(self._before_deadline, deadline_at)
             record = self._current_record(artifact_id, check)
@@ -632,12 +518,7 @@ class FiscalDiscovery:
 
     def read_current_inputs(
         self, artifact_id: str, *, deadline_at: datetime
-    ) -> _VerifiedDiscovery:
-        from .fiscal_source_closure import (
-            _FiscalSourceArtifactRead,
-            FiscalSourceContentRead,
-        )
-
+    ) -> FiscalDiscoveryRead:
         with self._operation(deadline_at):
             check = partial(self._before_deadline, deadline_at)
             reader = _FiscalSourceArtifactRead(self._artifacts, check, artifact_id)
@@ -703,7 +584,7 @@ class FiscalDiscovery:
             reader.check_bodies()
             content.check_current()
             check()
-            return _VerifiedDiscovery(
+            return FiscalDiscoveryRead(
                 evidence,
                 reader.records,
                 None,
@@ -740,7 +621,7 @@ class FiscalDiscovery:
 
     def _read_validation_inputs(
         self, artifact_id: str, accession_number: str, *, deadline_at: datetime
-    ) -> _VerifiedDiscovery:
+    ) -> FiscalDiscoveryRead:
         with self._operation(deadline_at):
             check_deadline = partial(self._before_deadline, deadline_at)
             record = self._current_record(artifact_id, check_deadline)
@@ -769,12 +650,7 @@ class FiscalDiscovery:
         check_deadline: Callable[[], datetime],
         *,
         target_accession: str | None = None,
-    ) -> _VerifiedDiscovery:
-        from .fiscal_source_closure import (
-            _FiscalSourceArtifactRead,
-            FiscalSourceContentRead,
-        )
-
+    ) -> FiscalDiscoveryRead:
         reader = _FiscalSourceArtifactRead(self._artifacts, check_deadline, artifact_id)
         content = FiscalSourceContentRead(self._content, check_deadline)
         reader.expect(artifact_id, record)
@@ -872,7 +748,7 @@ class FiscalDiscovery:
             ) from error
         reader._complete_source_graph("fiscal-discovery")
         reader._enroll_content_readset(content.readset)
-        return _VerifiedDiscovery(
+        return FiscalDiscoveryRead(
             evidence,
             tuple(records.items()),
             target,

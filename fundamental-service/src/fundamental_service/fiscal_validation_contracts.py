@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Annotated, Final, Literal
 
-from pydantic import AwareDatetime, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, ConfigDict, Field, field_validator, model_validator
 
 from .arelle_parser import fact_semantic_digest
 from .contracts import SecIntegrityEvidenceV1, StrictModel
@@ -21,6 +22,115 @@ Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Revision = Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
 Accession = Annotated[str, Field(pattern=r"^[0-9]{10}-[0-9]{2}-[0-9]{6}$")]
 RefusalCodes = Annotated[tuple[str, ...], Field(min_length=1)]
+
+
+class FiscalDiscoveryRequestV1(StrictModel):
+    protocol: Literal["fundamental.fiscal-discovery-request.v1"] = (
+        "fundamental.fiscal-discovery-request.v1"
+    )
+    cik: str = Field(pattern=r"^[0-9]{10}$")
+    valuation_timestamp: AwareDatetime
+    declared_source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
+    supported_filing_years: tuple[int, ...] = Field(min_length=1)
+    lookback_days: int = Field(default=3650, ge=1, le=3650)
+    maximum_history_files: int = Field(default=16, ge=1, le=32)
+
+    @field_validator("valuation_timestamp")
+    @classmethod
+    def cutoff_is_utc(cls, cutoff: datetime) -> datetime:
+        return cutoff.astimezone(UTC)
+
+    @field_validator("supported_filing_years")
+    @classmethod
+    def canonical_years(cls, years: tuple[int, ...]) -> tuple[int, ...]:
+        if any(year < 1900 or year > 2200 for year in years):
+            raise ValueError("unsupported fiscal filing year")
+        return tuple(sorted(set(years)))
+
+    @property
+    def digest(self) -> str:
+        return sha256_digest(self)
+
+
+class FiscalSourceCaptureV1(StrictModel):
+    filename: str = Field(pattern=r"^CIK[0-9]{10}(?:-submissions-[0-9]{3})?\.json$")
+    receipt: SecResponseReceiptV1 | None
+    issue_codes: tuple[str, ...] = ()
+    retryable: bool = False
+
+    @field_validator("issue_codes")
+    @classmethod
+    def canonical_issues(cls, issues: tuple[str, ...]) -> tuple[str, ...]:
+        if issues != tuple(sorted(set(issues))):
+            raise ValueError("fiscal capture issues must be canonical")
+        return issues
+
+    @model_validator(mode="after")
+    def capture_outcome(self) -> FiscalSourceCaptureV1:
+        if self.receipt is None and not self.issue_codes:
+            raise ValueError("a missing fiscal capture requires a reason")
+        if self.receipt is not None and (self.issue_codes or self.retryable):
+            raise ValueError("retained fiscal capture outcomes derive from the payload")
+        return self
+
+
+class FiscalCandidateV1(StrictModel):
+    accession_number: str
+    raw_form: str
+    record_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_digests: tuple[str, ...]
+    filing: FiscalFilingV1 | None
+    issue_codes: tuple[str, ...]
+
+
+class FiscalSelectionV1(StrictModel):
+    candidates: tuple[FiscalCandidateV1, ...]
+    selected: tuple[FiscalFilingV1, ...]
+    issue_codes: tuple[str, ...]
+
+
+class FiscalDiscoveryEvidenceV1(StrictModel):
+    protocol: Literal["fundamental.fiscal-discovery-evidence.v1"] = (
+        "fundamental.fiscal-discovery-evidence.v1"
+    )
+    request: FiscalDiscoveryRequestV1
+    sources: tuple[FiscalSourceCaptureV1, ...]
+    selection: FiscalSelectionV1
+
+    @property
+    def is_retry_attempt(self) -> bool:
+        return any(source.retryable for source in self.sources)
+
+    @property
+    def digest(self) -> str:
+        return sha256_digest(self)
+
+    @property
+    def artifact_id(self) -> str:
+        return (
+            f"fiscal-discovery-attempt:{self.digest}"
+            if self.is_retry_attempt
+            else f"fiscal-discovery:{self.request.digest}"
+        )
+
+    @property
+    def dependencies(self) -> tuple[str, ...]:
+        return tuple(
+            sorted(
+                {
+                    self.request.digest,
+                    *(
+                        value
+                        for source in self.sources
+                        if source.receipt is not None
+                        for value in (
+                            source.receipt.content_hash,
+                            sha256_digest(source.receipt),
+                        )
+                    ),
+                }
+            )
+        )
 
 
 class _FiscalValidationModel(StrictModel):
