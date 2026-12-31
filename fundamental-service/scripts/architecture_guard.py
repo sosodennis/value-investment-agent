@@ -44,7 +44,7 @@ def _imports(path: Path, module: str) -> tuple[set[str], set[str]]:
         elif isinstance(node, ast.ImportFrom):
             if node.level:
                 base = package[: len(package) - node.level + 1]
-                prefix = ".".join((*base, *((node.module or "").split("."))))
+                prefix = ".".join([*base, node.module] if node.module else base)
             else:
                 prefix = node.module or ""
             names = {prefix}
@@ -252,7 +252,7 @@ def _self_test() -> None:
         failures, _ = check(package, contract_path)
         assert not failures, failures
 
-        right.write_text("import fundamental_service.left\n", encoding="utf-8")
+        right.write_text("from . import left\n", encoding="utf-8")
         failures, _ = check(package, contract_path)
         assert any("new cyclic import edge" in item for item in failures), failures
 
