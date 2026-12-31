@@ -297,3 +297,33 @@ def test_data_release_contracts_cannot_import_publication_codec(tmp_path, statem
         "forbidden import edge: fundamental_service.data_releases -> "
         "fundamental_service.publication_codec" in failures
     )
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "from .automatic_mapping import AutomaticMappingRequestV1",
+        "from . import automatic_mapping",
+    ],
+)
+def test_mapping_computation_cannot_import_automatic_mapping(tmp_path, statement):
+    import runpy
+
+    root = Path(__file__).resolve().parents[1]
+    graph_guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+    package = tmp_path / "fundamental_service"
+    package.mkdir()
+    (package / "automatic_mapping.py").write_text(
+        "from .mapping_computation import mapping_computation_digest\n"
+    )
+    (package / "mapping_computation.py").write_text(
+        f"from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    {statement}\n"
+    )
+
+    failures, _ = graph_guard["check"](
+        package, root / "architecture-import-contract.json"
+    )
+    assert (
+        "forbidden import edge: fundamental_service.mapping_computation -> "
+        "fundamental_service.automatic_mapping" in failures
+    )
