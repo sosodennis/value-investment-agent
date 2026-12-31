@@ -104,3 +104,5 @@ Leave the source and receipt bytes in place when recovery is uncertain.
 This batch changes inventory tooling, tests and receipts. The V71 execution
 closure is unchanged. The installed loader preflight checks its 89 pinned
 sources without a successor qualification.
+
+The paired recovery evaluation retains its original source revisions.
