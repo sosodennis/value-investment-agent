@@ -1353,3 +1353,7 @@ def test_accounting_sources_survive_persistent_restart_and_backup_restore(
         )
     finally:
         store.close()
+
+
+def test_required_fundamental_service_gate_negative_control():
+    pytest.fail("Issue #696 hosted negative control: deliberate shard test failure")
