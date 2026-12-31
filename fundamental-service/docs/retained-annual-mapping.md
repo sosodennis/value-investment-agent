@@ -135,10 +135,10 @@ four publications and twenty classifications. The [V14 evidence bundle](https://
 records its source maps and commands. V14 is a historical predecessor, not the
 current loaded policy.
 
-The installed V74 loader qualifies the mapping computation input change.
-The [V74 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v74/README.md)
+The installed V75 loader qualifies the mapping source contract move.
+The [V75 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v75/README.md)
 records the 91 executing sources and both replays. The loader checks the
-packaged V73 resource. The V74 verifier reads the original V73 replay
+packaged V74 resource. The V75 verifier reads the original V74 replay
 outputs from the checkout.
 
 ## Archive a superseded qualification

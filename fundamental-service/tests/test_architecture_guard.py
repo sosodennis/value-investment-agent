@@ -327,3 +327,33 @@ def test_mapping_computation_cannot_import_automatic_mapping(tmp_path, statement
         "forbidden import edge: fundamental_service.mapping_computation -> "
         "fundamental_service.automatic_mapping" in failures
     )
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "from .automatic_mapping import AutomaticMappingSourceV1",
+        "from . import automatic_mapping",
+    ],
+)
+def test_mapping_evidence_cannot_import_automatic_mapping(tmp_path, statement):
+    import runpy
+
+    root = Path(__file__).resolve().parents[1]
+    graph_guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+    package = tmp_path / "fundamental_service"
+    package.mkdir()
+    (package / "automatic_mapping.py").write_text(
+        "from .automatic_mapping_evidence import AutomaticMappingEvidenceChecks\n"
+    )
+    (package / "automatic_mapping_evidence.py").write_text(
+        f"from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    {statement}\n"
+    )
+
+    failures, _ = graph_guard["check"](
+        package, root / "architecture-import-contract.json"
+    )
+    assert (
+        "forbidden import edge: fundamental_service.automatic_mapping_evidence -> "
+        "fundamental_service.automatic_mapping" in failures
+    )

@@ -251,6 +251,9 @@ _METADATA_BUDGET_V73_QUALIFICATION_SHA256 = (
 _MAPPING_COMPUTATION_V74_QUALIFICATION_SHA256 = (
     "06c018739079d114a7fd882849b58c987d987502d92d3df52a4b4f115130cb02"
 )
+_MAPPING_EVIDENCE_V75_QUALIFICATION_SHA256 = (
+    "5a382a4e7c8b575433faa5d8345af7ec1e316ff8d5ba49920756005ce7e96c76"
+)
 _APPROVED = object()
 
 
@@ -355,6 +358,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue500-original31b-execution-v72",
         "issue500-original31b-execution-v73",
         "issue500-original31b-execution-v74",
+        "issue500-original31b-execution-v75",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -1730,10 +1734,31 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         or sha256_digest(v74.executing_sources) != v74.executing_closure_digest
     ):
         raise _unavailable()
+    v75_path = path.with_name("retained-annual-mapping-31b-execution-500-v75.json")
+    v75_raw = v75_path.read_bytes()
+    if (
+        hashlib.sha256(v75_raw).hexdigest()
+        != _MAPPING_EVIDENCE_V75_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v75 = RetainedAnnualExecutionQualificationV1.model_validate_json(v75_raw)
+    if (
+        v75.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v75.qualification_id != "issue500-original31b-execution-v75"
+        or v75.executing_sources.keys() != v74.executing_sources.keys()
+        or {
+            name
+            for name, digest in v74.executing_sources.items()
+            if v75.executing_sources[name] != digest
+        }
+        != {"automatic_mapping.py", "automatic_mapping_evidence.py"}
+        or sha256_digest(v75.executing_sources) != v75.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=v74.executing_sources,
+        executing_sources=v75.executing_sources,
     )
     policy._require_current()
     return policy

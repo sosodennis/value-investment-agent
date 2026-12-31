@@ -67,7 +67,21 @@ def _assert_latest_successor_chain(resource_root, v71, policy):
         for source, digest in v73["executing_sources"].items()
         if digest != v74["executing_sources"][source]
     } == {"mapping_computation.py"}
-    assert policy._executing_sources == v74["executing_sources"]
+    v75_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v75.json"
+    ).read_bytes()
+    v75 = json.loads(v75_raw)
+    assert hashlib.sha256(v75_raw).hexdigest() == (
+        retained._MAPPING_EVIDENCE_V75_QUALIFICATION_SHA256
+    )
+    assert v75["qualification_id"] == "issue500-original31b-execution-v75"
+    assert v75["executing_sources"].keys() == v74["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v74["executing_sources"].items()
+        if digest != v75["executing_sources"][source]
+    } == {"automatic_mapping.py", "automatic_mapping_evidence.py"}
+    assert policy._executing_sources == v75["executing_sources"]
 
 
 def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current():
@@ -733,6 +747,7 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
         "quarterly_accounting_contracts.py",
         "metadata.py",
         "metadata_budget.py",
+        "automatic_mapping_evidence.py",
         "mapping_computation.py",
     ],
 )

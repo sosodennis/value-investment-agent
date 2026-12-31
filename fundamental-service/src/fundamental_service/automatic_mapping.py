@@ -19,15 +19,16 @@ from .automatic_mapping_disclosures import (
     select_stock_compensation_disclosure,
     STOCK_COMPENSATION_DISCLOSURE,
 )
-from .contracts import IdentityV1, SecIntegrityEvidenceV1
 from .data_releases import (
-    ArtifactRefV1,
     AutomaticMappingApprovalV1,
     DataReleaseError,
     ReleaseModel,
 )
 from .facts import CanonicalMappingV1, MappingObservationScopeV1, select_fact
-from .automatic_mapping_evidence import AutomaticMappingEvidenceChecks
+from .automatic_mapping_evidence import (
+    AutomaticMappingEvidenceChecks,
+    AutomaticMappingSourceV1 as AutomaticMappingSourceV1,
+)
 from .parser_action_evidence import require_current_parser_action_refs
 from .mapping_computation import (
     MappingComputationIdentityV1,
@@ -473,24 +474,6 @@ def _direct_balance_present(
         fact.concept == rule.concept and not fact.dimensions
         for fact in original.report.facts
     )
-
-
-class AutomaticMappingSourceV1(ReleaseModel):
-    source_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
-    evaluator_id: str = Field(min_length=1)
-    original: OriginalIssuerEvidenceV1
-    integrity: SecIntegrityEvidenceV1
-    evidence_refs: tuple[ArtifactRefV1, ...] = Field(min_length=1)
-    security_identity: IdentityV1 | None = Field(
-        default=None, exclude_if=lambda value: value is None
-    )
-
-    @model_validator(mode="after")
-    def evidence_is_canonical(self) -> AutomaticMappingSourceV1:
-        ids = tuple(ref.artifact_id for ref in self.evidence_refs)
-        if ids != tuple(sorted(set(ids))):
-            raise ValueError("automatic mapping evidence must be ordered and unique")
-        return self
 
 
 class AutomaticMappingRequestV1(AutomaticMappingSourceV1):
