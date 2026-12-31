@@ -859,6 +859,8 @@ jobs:
           if-no-files-found: warn
 
   backend-lint-test:
+    needs: fundamental-service-trial-boundary
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -911,6 +913,8 @@ jobs:
           -q
 
   notification-postgres-integration:
+    needs: fundamental-service-trial-boundary
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -970,6 +974,8 @@ jobs:
         run: uv run pytest tests/test_statement_reader_postgres.py -q
 
   frontend-lint-type-test:
+    needs: fundamental-service-trial-boundary
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -1043,6 +1049,8 @@ jobs:
           fi
 
   contract-codegen-check:
+    needs: fundamental-service-trial-boundary
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
