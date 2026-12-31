@@ -1,9 +1,12 @@
+import json
 from pathlib import Path
+from shutil import copyfile
 
 import pytest
 
 from scripts.fundamental_asset_registry import (
     EVIDENCE,
+    PACKAGE,
     QUARTERLY_FIXTURES,
     QUARTERLY_MANIFEST,
     QUARTERLY_PROJECTION_NODE,
@@ -15,6 +18,7 @@ from scripts.fundamental_asset_registry import (
     canonical_json,
     loader_links,
     package_data_matches,
+    packaged_resource_references,
     qualification_resources,
     quarterly_fixture_references,
     sha256,
@@ -247,3 +251,79 @@ def test_quarterly_manifest_rejects_quarantined_and_changed_shards(
     (root / path).write_bytes(b"[]\n")
     with pytest.raises(ValueError, match="quarterly fixture manifest mismatch"):
         quarterly_fixture_references(root, blobs)
+
+
+@pytest.fixture
+def packaged_resource_checkout(tmp_path):
+    root = Path(__file__).resolve().parents[2]
+    paths = {
+        f"{PACKAGE}/dqc_applicability.py",
+        f"{PACKAGE}/fiscal_statement_registry.py",
+        f"{RESOURCES}/fiscal-statement-registry-v1.json",
+    }
+    for pattern in ("dqc-v31-*.json", "fiscal-coverage-*.json"):
+        paths.update(
+            str(path.relative_to(root)) for path in (root / RESOURCES).glob(pattern)
+        )
+    for path in paths:
+        copy = tmp_path / path
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(root / path, copy)
+    return tmp_path, dict.fromkeys(paths, "tracked")
+
+
+def test_packaged_resource_references_require_runtime_reads(packaged_resource_checkout):
+    root, blobs = packaged_resource_checkout
+    fiscal_manifest = f"{RESOURCES}/fiscal-statement-registry-v1.json"
+    refs = packaged_resource_references(root, blobs)
+    expected = {path for path in blobs if path.startswith(f"{RESOURCES}/")} - {
+        fiscal_manifest
+    }
+    assert set(refs) == expected
+    assert len(refs) == 6
+    for path, ref in refs.items():
+        assert ref["pinned_sha256"] == sha256((root / path).read_bytes())
+        assert ref["read_line"] > 0
+        if "/fiscal-coverage-" in path:
+            assert ref["manifest"] == fiscal_manifest
+            assert ref["consumer"] == "selected_fiscal_coverage"
+            assert ref["selection"]["period_ends"]
+        else:
+            assert ref["manifest"] is None
+            assert ref["consumer"] == "evaluate_dqc_applicability"
+
+
+def test_packaged_resource_ignores_filename_without_reader(packaged_resource_checkout):
+    root, blobs = packaged_resource_checkout
+    path = root / PACKAGE / "dqc_applicability.py"
+    path.write_text(path.read_text().replace("_CATALOG_PATH.read_bytes()", "b''", 1))
+    with pytest.raises(
+        ValueError, match=r"missing resource reader expression.*_document_dates"
+    ):
+        packaged_resource_references(root, blobs)
+
+
+@pytest.mark.parametrize("prefix", ["dqc-v31-assertion", "fiscal-coverage-"])
+def test_packaged_resource_rejects_missing_or_changed_bytes(
+    packaged_resource_checkout, prefix
+):
+    root, blobs = packaged_resource_checkout
+    path = next(path for path in sorted(blobs) if Path(path).name.startswith(prefix))
+    with pytest.raises(ValueError, match="untracked packaged resource"):
+        packaged_resource_references(
+            root, {key: value for key, value in blobs.items() if key != path}
+        )
+    (root / path).write_bytes(b"{}")
+    with pytest.raises(ValueError, match="packaged resource pin mismatch"):
+        packaged_resource_references(root, blobs)
+
+
+def test_unlisted_fiscal_resource_is_not_a_manifest_member(packaged_resource_checkout):
+    root, blobs = packaged_resource_checkout
+    path = root / RESOURCES / "fiscal-statement-registry-v1.json"
+    manifest = json.loads(path.read_bytes())
+    row = manifest["coverage"].pop()
+    path.write_bytes(canonical_json(manifest))
+
+    refs = packaged_resource_references(root, blobs)
+    assert f"{RESOURCES}/{row['filename']}" not in refs
