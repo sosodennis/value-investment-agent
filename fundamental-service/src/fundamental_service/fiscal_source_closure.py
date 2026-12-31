@@ -17,8 +17,9 @@ from .artifact_evidence import (
 )
 from .command_artifacts import EvidenceArtifactStore
 from .data_releases import ArtifactRefV1, DataReleaseError
-from .fiscal_discovery import FiscalDiscovery
 from .fiscal_validation_contracts import (
+    FiscalDiscoveryEvidenceV1,
+    FiscalSelectionV1,
     FiscalOriginalValidationEvidenceV1,
     FiscalOriginalValidationRequestV1,
     FiscalRetainedOriginalCommandV1,
@@ -39,6 +40,26 @@ from .sec_capture import SecResponseReceiptV1, sec_response_artifact_id
 from .sec_source import SecSourceError
 from .serialization import canonical_bytes, sha256_digest
 from .snapshots import ContentAddressedStore, SnapshotError
+
+
+@dataclass(frozen=True)
+class FiscalDiscoveryRead:
+    evidence: FiscalDiscoveryEvidenceV1
+    records: tuple[tuple[str, ArtifactRecordV1 | None], ...]
+    target: FiscalSelectionV1 | None
+    input_footprint: tuple[object, ...]
+    artifact_readset: FiscalArtifactReadSet
+    content_readsets: tuple[FiscalSourceContentReadSet, ...]
+
+
+class FiscalDiscoveryReader(Protocol):
+    def read_current_inputs(
+        self, artifact_id: str, *, deadline_at: datetime
+    ) -> FiscalDiscoveryRead: ...
+
+    def _read_validation_inputs(
+        self, artifact_id: str, accession_number: str, *, deadline_at: datetime
+    ) -> FiscalDiscoveryRead: ...
 
 
 class FiscalSourceValidationRead(Protocol):
@@ -631,7 +652,6 @@ class _FiscalSourceArtifactRead(FiscalArtifactRead):
         self._source_budget = _CLOSURE_BUDGET.get() or FiscalClosureReadBudget()
 
     def _discovery_edges(self, evidence: object) -> None:
-        from .fiscal_discovery import FiscalDiscoveryEvidenceV1
         from .sec_capture import SecFiscalSubmissionsCaptureScopeV1
 
         if type(evidence) is not FiscalDiscoveryEvidenceV1:
@@ -785,7 +805,7 @@ class FiscalSourceRead:
     _evidence: FiscalOriginalValidationEvidenceV1
     deadline_at: datetime
     artifacts: EvidenceArtifactStore
-    discovery: FiscalDiscovery
+    discovery: FiscalDiscoveryReader
 
     @property
     def evidence(self) -> FiscalOriginalValidationEvidenceV1:
@@ -882,7 +902,7 @@ class FiscalSourceClosure:
     def __init__(
         self,
         *,
-        discovery: FiscalDiscovery,
+        discovery: FiscalDiscoveryReader,
         artifacts: EvidenceArtifactStore,
         pin: FiscalValidationPinV1,
         source: FiscalSourceValidationPort | None,

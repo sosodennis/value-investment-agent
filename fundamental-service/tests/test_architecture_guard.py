@@ -215,3 +215,31 @@ def test_fiscal_parser_evidence_cannot_import_ingestion(tmp_path, statement):
         "fundamental_service.ingestion" in failure
         for failure in failures
     )
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "from .fiscal_discovery import FiscalDiscovery",
+        "from . import fiscal_discovery",
+    ],
+)
+def test_fiscal_source_closure_cannot_import_fiscal_discovery(tmp_path, statement):
+    import runpy
+
+    root = Path(__file__).resolve().parents[1]
+    graph_guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+    package = tmp_path / "fundamental_service"
+    package.mkdir()
+    (package / "fiscal_discovery.py").touch()
+    (package / "fiscal_source_closure.py").write_text(
+        f"def read_source():\n    {statement}\n"
+    )
+
+    failures, _ = graph_guard["check"](
+        package, root / "architecture-import-contract.json"
+    )
+    assert (
+        "forbidden import edge: fundamental_service.fiscal_source_closure -> "
+        "fundamental_service.fiscal_discovery" in failures
+    )
