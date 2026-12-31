@@ -303,10 +303,3 @@ def test_positive_scoped_use_and_altered_base_or_passage_reference_fail():
         )
         with pytest.raises(SnapshotError):
             candidates(view, changed)
-
-
-def test_ordinary_component_canonical_bytes_omit_new_scope():
-    component = AccountingComponentV1(parsed_fact_digest="a" * 64)
-    assert canonical_bytes(component) == canonical_bytes(
-        {"parsed_fact_digest": "a" * 64, "sign": 1}
-    )

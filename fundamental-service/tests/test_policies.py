@@ -550,12 +550,18 @@ def test_inventory_advertises_only_signed_test_fixture_until_family_release(
     forged_evidence = rehash_evidence(unsigned_payloads)
     with pytest.raises(ValueError, match="release verification signature is invalid"):
         inventory.promote(model, forged_evidence, artifact_bytes=unsigned_payloads)
-    promoted = inventory.promote(model, evidence, artifact_bytes=artifact_payloads)
+    with pytest.raises(ValueError, match="model release evidence is not current"):
+        inventory.promote(
+            model, evidence, artifact_bytes=artifact_payloads, at=evidence.expires_at
+        )
+    promotion_time = datetime(2026, 8, 1, tzinfo=timezone.utc)
+    promoted = inventory.promote(
+        model, evidence, artifact_bytes=artifact_payloads, at=promotion_time
+    )
     assert promoted.lifecycle == "active"
-    assert [
-        item.model_id
-        for item in inventory.advertised(at=datetime(2026, 8, 1, tzinfo=timezone.utc))
-    ] == ["test-only-release-governance"]
+    assert [item.model_id for item in inventory.advertised(at=promotion_time)] == [
+        "test-only-release-governance"
+    ]
     assert inventory.advertised(at=datetime(2027, 2, 1, tzinfo=timezone.utc)) == ()
 
 
