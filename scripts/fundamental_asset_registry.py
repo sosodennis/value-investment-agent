@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tomllib
 from collections import Counter, defaultdict
+from datetime import date, datetime
 from fnmatch import fnmatchcase
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
@@ -278,6 +279,149 @@ def resource_expression_line(
     raise ValueError(f"missing resource reader expression in {function}: {expression}")
 
 
+def fiscal_original_receipt(
+    root: Path, blobs: dict[str, str], scope: dict
+) -> dict | None:
+    accession = scope["accession_number"]
+    path = f"{QUARTERLY_FIXTURES}/golden/sources/{accession}.json"
+    if path not in blobs:
+        return None
+    raw = (root / path).read_bytes()
+    if sha256(raw) != scope["reviewed_source_digest"]:
+        raise ValueError(f"reviewed fiscal original digest mismatch: {path}")
+
+    original = json.loads(raw)["source"]
+    if (
+        any(
+            original[key] != scope[key]
+            for key in ("accession_number", "issuer_id", "form", "primary_document")
+        )
+        or original["reported_period_end"] != scope["report_date"]
+        or datetime.fromisoformat(original["accepted_at"])
+        != datetime.fromisoformat(scope["accepted_at"])
+    ):
+        raise ValueError(f"reviewed fiscal original identity mismatch: {path}")
+
+    receipts = {}
+    for role, digest, media_type in (
+        ("xbrl_archive", scope["archive_sha256"], "application/zip"),
+        ("primary_document", original["primary_html_sha256"], "text/html"),
+    ):
+        matches = [
+            row for row in original["response_receipts"] if role in row["response_role"]
+        ]
+        if len(matches) != 1:
+            raise ValueError(
+                f"reviewed fiscal original needs one {role} receipt: {path}"
+            )
+        receipt = matches[0]
+        if (
+            receipt["content_hash"] != digest
+            or receipt["media_type"] != media_type
+            or receipt["http_status"] != 200
+            or receipt["received_size"] <= 0
+            or not receipt["uri"]
+            or receipt["scope"]["accession_number"] != accession
+            or receipt["scope"]["cik"] != scope["issuer_id"]
+        ):
+            raise ValueError(
+                f"reviewed fiscal original {role} receipt mismatch: {path}"
+            )
+        receipts[role] = receipt
+    archive = receipts["xbrl_archive"]
+    if receipts["primary_document"]["scope"] != archive["scope"]:
+        raise ValueError(f"reviewed fiscal original receipt scopes differ: {path}")
+    cutoff = archive["scope"]["valuation_timestamp"]
+    if (
+        datetime.fromisoformat(scope["accepted_at"]) > datetime.fromisoformat(cutoff)
+        or date.fromisoformat(original["filing_date"])
+        > datetime.fromisoformat(cutoff).date()
+    ):
+        raise ValueError(
+            f"reviewed fiscal original was unavailable at its cutoff: {path}"
+        )
+
+    return {
+        "receipt_path": path,
+        "receipt_sha256": scope["reviewed_source_digest"],
+        "archive": archive,
+        "primary_document": receipts["primary_document"],
+        "primary_member_sha256": scope["primary_member_sha256"],
+        "availability": {
+            "accepted_at": scope["accepted_at"],
+            "filing_date": original["filing_date"],
+            "cutoff": cutoff,
+        },
+    }
+
+
+def fiscal_primary_resource_references(
+    root: Path,
+    blobs: dict[str, str],
+    manifest: str,
+    registry: dict,
+    functions: dict[str, ast.FunctionDef],
+    common: dict,
+    manifest_read: int,
+    scope_read: int,
+) -> dict[str, dict]:
+    consumer = "fiscal_primary_scopes"
+    selection_line = resource_expression_line(functions, consumer, "registry.sources")
+    resource_expression_line(functions, consumer, "_resource(item)")
+    references = {
+        manifest: common
+        | {
+            "consumer": "fiscal_statement_registry",
+            "selection_line": manifest_read,
+            "reader": "fiscal_statement_registry",
+            "read_line": manifest_read,
+            "selection": {"sections": ["sources", "coverage"]},
+            "protocol": registry["protocol"],
+            "pinned_sha256": None,
+            "manifest": None,
+        },
+    }
+    accessions = set()
+    if not registry["sources"]:
+        raise ValueError(f"empty fiscal source registry: {manifest}")
+    for entry in registry["sources"]:
+        filename, pin = entry["filename"], entry["sha256"]
+        match = re.fullmatch(r"fiscal-scope-(\d{10}-\d{2}-\d{6})\.json", filename)
+        if not match:
+            raise ValueError(f"unexpected packaged fiscal source name: {filename}")
+        accession = match[1]
+        if accession in accessions:
+            raise ValueError(f"duplicate packaged fiscal source accession: {accession}")
+        accessions.add(accession)
+        path = f"{RESOURCES}/{filename}"
+        if path not in blobs:
+            raise ValueError(f"untracked packaged resource: {path}")
+        raw = (root / path).read_bytes()
+        if sha256(raw) != pin:
+            raise ValueError(f"packaged resource pin mismatch: {path}")
+        scope = json.loads(raw)
+        if (
+            scope["accession_number"] != accession
+            or scope["protocol"] != "fundamental.fiscal-primary-scope.v1"
+        ):
+            raise ValueError(f"packaged fiscal source identity mismatch: {path}")
+        references[path] = common | {
+            "consumer": consumer,
+            "selection_line": selection_line,
+            "reader": "_resource",
+            "read_line": scope_read,
+            "selection": {
+                key: scope[key]
+                for key in ("accession_number", "issuer_id", "report_date", "form")
+            },
+            "protocol": scope["protocol"],
+            "pinned_sha256": pin,
+            "manifest": manifest,
+            "reviewed_original": fiscal_original_receipt(root, blobs, scope),
+        }
+    return references
+
+
 def packaged_resource_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
     """Bind DQC date and reviewed fiscal coverage files to their installed readers.
 
@@ -353,7 +497,7 @@ def packaged_resource_references(root: Path, blobs: dict[str, str]) -> dict[str,
             manifest = f"{RESOURCES}/fiscal-statement-registry-v1.json"
             if manifest not in blobs:
                 raise ValueError(f"untracked fiscal coverage manifest: {manifest}")
-            resource_expression_line(
+            manifest_read = resource_expression_line(
                 functions,
                 "fiscal_statement_registry",
                 'files("fundamental_service").joinpath("resources", "fiscal-statement-registry-v1.json").read_bytes()',
@@ -395,6 +539,24 @@ def packaged_resource_references(root: Path, blobs: dict[str, str]) -> dict[str,
                 or not registry["coverage"]
             ):
                 raise ValueError("unexpected fiscal coverage manifest")
+            fiscal_test = "test_reviewed_registry_contains_source_positions_without_expected_amounts"
+            common = {
+                "owner_path": owner,
+                "producer": producer_path,
+                "test_node": f"{test_path}::{fiscal_test}",
+            }
+            references.update(
+                fiscal_primary_resource_references(
+                    root,
+                    blobs,
+                    manifest,
+                    registry,
+                    functions,
+                    common,
+                    manifest_read,
+                    read,
+                )
+            )
             entries = [
                 (
                     entry["filename"],
@@ -402,7 +564,7 @@ def packaged_resource_references(root: Path, blobs: dict[str, str]) -> dict[str,
                     "_resource",
                     read,
                     selection_line,
-                    "test_reviewed_registry_contains_source_positions_without_expected_amounts",
+                    fiscal_test,
                 )
                 for entry in registry["coverage"]
             ]
@@ -911,8 +1073,12 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         if path in ledger and ledger[path]["disposition"] != "retain":
             raise ValueError(f"tracked asset contradicts path ledger: {path}")
         manifests = manifest_consumers[path]
+        original = installed.get("reviewed_original") if installed else None
         if installed and installed["manifest"]:
             manifests.add(installed["manifest"])
+        if installed and "reviewed_original" in installed and not original:
+            status = "unknown"
+            rationale = "The installed scope has no tracked reviewed-original receipt."
         if quarterly and path != QUARTERLY_MANIFEST:
             manifests.add(QUARTERLY_MANIFEST)
         if quarterly_test and status == "test":
@@ -931,6 +1097,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             test_paths
             | manifests
             | {read["path"] for read in verifier_reads}
+            | ({original["receipt_path"]} if original else set())
             | ({loader_path} if loader_path else set())
             | ({QUARTERLY_REFERENCE} if quarterly else set())
             | (
@@ -970,10 +1137,16 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             }
         )
         if installed:
+            if installed["pinned_sha256"] is None:
+                assets[-1]["rationale"] = (
+                    "The installed fiscal registry loader reads this manifest. The mapping policy binds its parsed contents."
+                )
             assets[-1]["installed_resource_evidence"] = installed
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
             assets[-1]["required_replay"] = (
-                "Run the installed consumer and its hash-refusal control before moving this resource."
+                "Replay the installed fiscal registry and its mapping policy before moving this manifest."
+                if installed["pinned_sha256"] is None
+                else "Run the installed consumer and its hash-refusal control before moving this resource."
             )
         if quarterly or quarterly_guide:
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}

@@ -269,19 +269,37 @@ def packaged_resource_checkout(tmp_path):
         copy = tmp_path / path
         copy.parent.mkdir(parents=True, exist_ok=True)
         copyfile(root / path, copy)
-    return tmp_path, dict.fromkeys(paths, "tracked")
+    repo, root = root, tmp_path
+    blobs = dict.fromkeys(paths, "tracked")
+    manifest_path = f"{RESOURCES}/fiscal-statement-registry-v1.json"
+    manifest = json.loads((root / manifest_path).read_bytes())
+    for entry in manifest["sources"]:
+        filename = entry["filename"]
+        source_path = f"{RESOURCES}/{filename}"
+        copyfile(repo / source_path, root / source_path)
+        blobs[source_path] = "tracked"
+        accession = filename.removeprefix("fiscal-scope-").removesuffix(".json")
+        evidence = f"{QUARTERLY_FIXTURES}/golden/sources/{accession}.json"
+        (root / evidence).parent.mkdir(parents=True, exist_ok=True)
+        copyfile(repo / evidence, root / evidence)
+        blobs[evidence] = "tracked"
+
+    return root, blobs
 
 
 def test_packaged_resource_references_require_runtime_reads(packaged_resource_checkout):
     root, blobs = packaged_resource_checkout
     fiscal_manifest = f"{RESOURCES}/fiscal-statement-registry-v1.json"
     refs = packaged_resource_references(root, blobs)
-    expected = {path for path in blobs if path.startswith(f"{RESOURCES}/")} - {
-        fiscal_manifest
+    expected = {
+        path
+        for path in blobs
+        if Path(path).name.startswith(("dqc-v31-", "fiscal-coverage-"))
     }
-    assert set(refs) == expected
-    assert len(refs) == 6
-    for path, ref in refs.items():
+    assert expected <= refs.keys()
+    assert len(expected) == 6
+    for path in expected:
+        ref = refs[path]
         assert ref["pinned_sha256"] == sha256((root / path).read_bytes())
         assert ref["read_line"] > 0
         if "/fiscal-coverage-" in path:
@@ -327,3 +345,78 @@ def test_unlisted_fiscal_resource_is_not_a_manifest_member(packaged_resource_che
 
     refs = packaged_resource_references(root, blobs)
     assert f"{RESOURCES}/{row['filename']}" not in refs
+
+
+def test_installed_fiscal_registry_binds_each_reviewed_original(
+    packaged_resource_checkout,
+):
+    root, blobs = packaged_resource_checkout
+    manifest_path = f"{RESOURCES}/fiscal-statement-registry-v1.json"
+    manifest = json.loads((root / manifest_path).read_bytes())
+    refs = packaged_resource_references(root, blobs)
+    assert manifest_path in refs
+    assert refs[manifest_path]["reader"] == "fiscal_statement_registry"
+    scopes = [
+        value for value in refs.values() if value["consumer"] == "fiscal_primary_scopes"
+    ]
+    assert len(scopes) == len(manifest["sources"]) == 33
+    for scope in scopes:
+        original = scope["reviewed_original"]
+        assert original["receipt_path"] in blobs
+        assert original["archive"]["media_type"] == "application/zip"
+        assert (
+            original["archive"]["scope"]["accession_number"]
+            == scope["selection"]["accession_number"]
+        )
+        assert original["archive"]["received_size"] > 0
+        assert original["primary_member_sha256"]
+        assert (
+            original["availability"]["accepted_at"]
+            <= original["availability"]["cutoff"]
+        )
+
+
+def test_fiscal_source_references_require_actual_source_reader(
+    packaged_resource_checkout,
+):
+    root, blobs = packaged_resource_checkout
+    owner = root / PACKAGE / "fiscal_statement_registry.py"
+    owner.write_text(
+        owner.read_text().replace("for item in registry.sources", "for item in ()")
+    )
+    with pytest.raises(
+        ValueError, match="missing resource reader expression.*fiscal_primary_scopes"
+    ):
+        packaged_resource_references(root, blobs)
+
+
+def test_fiscal_source_references_refuse_duplicate_accessions_and_changed_receipt(
+    packaged_resource_checkout,
+):
+    root, blobs = packaged_resource_checkout
+    path = root / RESOURCES / "fiscal-statement-registry-v1.json"
+    original = path.read_bytes()
+    manifest = json.loads(original)
+    manifest["sources"].append(manifest["sources"][0])
+    path.write_bytes(canonical_json(manifest))
+    with pytest.raises(ValueError, match="duplicate packaged fiscal source accession"):
+        packaged_resource_references(root, blobs)
+    path.write_bytes(original)
+
+    accession = manifest["sources"][0]["filename"].removeprefix("fiscal-scope-")
+    receipt = root / QUARTERLY_FIXTURES / "golden/sources" / accession
+    receipt_path = str(receipt.relative_to(root))
+    tracked_without_original = {
+        key: value for key, value in blobs.items() if key != receipt_path
+    }
+    scope = f"{RESOURCES}/{manifest['sources'][0]['filename']}"
+    assert (
+        packaged_resource_references(root, tracked_without_original)[scope][
+            "reviewed_original"
+        ]
+        is None
+    )
+
+    receipt.write_bytes(receipt.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="reviewed fiscal original digest mismatch"):
+        packaged_resource_references(root, blobs)
