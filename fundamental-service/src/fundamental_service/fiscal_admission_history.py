@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from .contracts import StrictModel
 from .data_releases import ArtifactRefV1
-from .metadata import PostgresMetadataStore, metadata_operation_budget
+from .metadata_budget import metadata_operation_budget
 from .history_recovery_contracts import FiscalHistoryCutoverV1, FiscalHistoryEpochV1
 from .replay import ArtifactRecordV1
 from .serialization import canonical_bytes
@@ -439,12 +439,18 @@ def _expired() -> SnapshotError:
     )
 
 
+class _FiscalHistoryTransactions(Protocol):
+    def run_fiscal_admission_history(
+        self, operation: Callable[[AsyncConnection], Awaitable[_T]]
+    ) -> _T: ...
+
+
 class PostgresFiscalAdmissionHistory:
     """Retain complete fiscal control and evidence streams in metadata transactions."""
 
     def __init__(
         self,
-        metadata: PostgresMetadataStore,
+        metadata: _FiscalHistoryTransactions,
         *,
         max_entries: int = 4096,
         max_bytes: int = 8 * 1024 * 1024,

@@ -243,3 +243,29 @@ def test_fiscal_source_closure_cannot_import_fiscal_discovery(tmp_path, statemen
         "forbidden import edge: fundamental_service.fiscal_source_closure -> "
         "fundamental_service.fiscal_discovery" in failures
     )
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "from .metadata import PostgresMetadataStore",
+        "from . import metadata",
+    ],
+)
+def test_fiscal_admission_history_cannot_import_metadata(tmp_path, statement):
+    import runpy
+
+    root = Path(__file__).resolve().parents[1]
+    graph_guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+    package = tmp_path / "fundamental_service"
+    package.mkdir()
+    (package / "metadata.py").touch()
+    (package / "fiscal_admission_history.py").write_text(statement + "\n")
+
+    failures, _ = graph_guard["check"](
+        package, root / "architecture-import-contract.json"
+    )
+    assert (
+        "forbidden import edge: fundamental_service.fiscal_admission_history -> "
+        "fundamental_service.metadata" in failures
+    )
