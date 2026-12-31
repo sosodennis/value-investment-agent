@@ -1034,6 +1034,7 @@ class _FiscalValidationRead:
                     key=lambda item: item.request.representation,
                 )
             ),
+            archive_member_reader=read_sec_xbrl_member,
         )
 
     @property

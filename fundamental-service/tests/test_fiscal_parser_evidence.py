@@ -32,6 +32,7 @@ from fundamental_service.fiscal_validation_contracts import (
     FiscalValidationPinV1,
     ResolvedFiscalValidationRequestV1,
 )
+from fundamental_service.ingestion import read_sec_xbrl_member
 from fundamental_service.parser_action_contracts import (
     ParserActionDeliveryV2,
     ParserActionInputV3,
@@ -176,6 +177,7 @@ def test_binds_zip_dts_without_individual_http_receipts(
         actions,
         content,
         actual_requests=(actions.normalized.request,),
+        archive_member_reader=read_sec_xbrl_member,
     )
     files = {item.relative_name: item.origin for item in binding.inputs[0].files}
     for name in ("extension.xsd", "extension_cal.xml"):
@@ -227,6 +229,7 @@ def test_refuses_inputs_without_exact_retained_origin(
             RetainedFiscalActions(action, None),
             content,
             actual_requests=(request,),
+            archive_member_reader=read_sec_xbrl_member,
         )
     assert refusal.value.code == "FISCAL_PARSER_ACTION_INVALID"
 
@@ -423,6 +426,7 @@ def test_current_content_matches_normal_selected_dts_consumption_and_archive_ori
         inputs.actions,
         normal,
         actual_requests=(inputs.actions.normalized.request,),
+        archive_member_reader=read_sec_xbrl_member,
     )
     current = FiscalSourceContentRead(inputs.content, lambda: None)
     before = _retained_files(inputs)
