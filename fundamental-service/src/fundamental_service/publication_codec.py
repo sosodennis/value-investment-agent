@@ -14,7 +14,7 @@ from .data_releases import (
     DataReleaseManifestV1,
     DataReleaseTrustRootsV1,
     DataReleaseVerificationV1,
-    IssuerOperatingReleaseManifestV1,
+    data_release_manifest_model,
     verify_data_release_candidate,
 )
 from .fiscal_release_contracts import (
@@ -44,19 +44,9 @@ def decode_release_manifest(
         else canonical_bytes(payload)
     )
     fields = _OBJECT.validate_json(raw)
-    tag = fields.get("protocol")
-    if "protocol" not in fields:
-        model: type[PublicationManifest] = DataReleaseManifestV1
-    elif tag == "fundamental.issuer-operating-release.v1":
-        model = IssuerOperatingReleaseManifestV1
-    elif tag == "fundamental.fiscal-release-manifest.v2":
-        model = FiscalReleaseManifestV2
-    else:
-        raise DataReleaseError(
-            "DATA_RELEASE_PROTOCOL_UNSUPPORTED",
-            "release manifest protocol is unsupported",
-        )
-    return model.model_validate_json(raw)
+    if fields.get("protocol") == "fundamental.fiscal-release-manifest.v2":
+        return FiscalReleaseManifestV2.model_validate_json(raw)
+    return data_release_manifest_model(fields).model_validate_json(raw)
 
 
 def decode_release_verification(

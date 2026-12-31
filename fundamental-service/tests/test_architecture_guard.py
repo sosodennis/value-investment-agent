@@ -269,3 +269,31 @@ def test_fiscal_admission_history_cannot_import_metadata(tmp_path, statement):
         "forbidden import edge: fundamental_service.fiscal_admission_history -> "
         "fundamental_service.metadata" in failures
     )
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "from .publication_codec import decode_release_manifest",
+        "from . import publication_codec",
+    ],
+)
+def test_data_release_contracts_cannot_import_publication_codec(tmp_path, statement):
+    import runpy
+
+    root = Path(__file__).resolve().parents[1]
+    graph_guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+    package = tmp_path / "fundamental_service"
+    package.mkdir()
+    (package / "publication_codec.py").write_text(
+        "from .data_releases import DataReleaseManifestV1\n"
+    )
+    (package / "data_releases.py").write_text(f"def decode():\n    {statement}\n")
+
+    failures, _ = graph_guard["check"](
+        package, root / "architecture-import-contract.json"
+    )
+    assert (
+        "forbidden import edge: fundamental_service.data_releases -> "
+        "fundamental_service.publication_codec" in failures
+    )

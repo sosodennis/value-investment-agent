@@ -14,7 +14,14 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey,
     Ed25519PublicKey,
 )
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    TypeAdapter,
+    field_validator,
+    model_validator,
+)
 
 from .contracts import IdentityResolutionV1
 from .mapping_computation import MappingComputationIdentityV1
@@ -555,6 +562,22 @@ class DataReleaseActivationCommandV1(ReleaseModel):
         return self
 
 
+def data_release_manifest_model(
+    fields: Mapping[str, object],
+) -> type[DataReleaseManifestV1]:
+    if "protocol" not in fields:
+        return DataReleaseManifestV1
+    if fields["protocol"] == "fundamental.issuer-operating-release.v1":
+        return IssuerOperatingReleaseManifestV1
+    raise DataReleaseError(
+        "DATA_RELEASE_PROTOCOL_UNSUPPORTED",
+        "release manifest protocol is unsupported",
+    )
+
+
+_MANIFEST_OBJECT = TypeAdapter(dict[str, object])
+
+
 class DataReleaseCandidatePublishRequestV1(ReleaseModel):
     manifest: IssuerOperatingReleaseManifestV1 | DataReleaseManifestV1
     verification: DataReleaseVerificationV1
@@ -562,14 +585,13 @@ class DataReleaseCandidatePublishRequestV1(ReleaseModel):
     @field_validator("manifest", mode="before")
     @classmethod
     def exact_purpose(cls, value: object) -> DataReleaseManifestV1:
-        from .publication_codec import decode_release_manifest
-
-        manifest = decode_release_manifest(canonical_bytes(value))
-        if not isinstance(manifest, DataReleaseManifestV1):
+        raw = canonical_bytes(value)
+        fields = _MANIFEST_OBJECT.validate_json(raw)
+        if fields.get("protocol") == "fundamental.fiscal-release-manifest.v2":
             raise ValueError(
                 "fiscal publication requires its refs-only protected workflow"
             )
-        return manifest
+        return data_release_manifest_model(fields).model_validate_json(raw)
 
 
 class DataReleaseActivationRequestV1(ReleaseModel):
