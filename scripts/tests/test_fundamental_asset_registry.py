@@ -260,6 +260,22 @@ def packaged_resource_checkout(tmp_path):
         f"{PACKAGE}/dqc_applicability.py",
         f"{PACKAGE}/fiscal_statement_registry.py",
         f"{RESOURCES}/fiscal-statement-registry-v1.json",
+        f"{PACKAGE}/health_inputs.py",
+        f"{PACKAGE}/peer_publications.py",
+        f"{PACKAGE}/segment_inputs.py",
+        f"{PACKAGE}/source_use_deployment.py",
+        f"{PACKAGE}/application/service.py",
+        f"{PACKAGE}/app.py",
+        "compose/verification/docker-compose.personal-local-sources.json",
+        *(
+            f"{RESOURCES}/{name}.json"
+            for name in (
+                "health-input-registry-v1",
+                "peer-cohort-ev-annual-v1",
+                "segment-input-registry-v1",
+                "personal-local-source-use-v1",
+            )
+        ),
     }
     for pattern in ("dqc-v31-*.json", "fiscal-coverage-*.json"):
         paths.update(
@@ -420,3 +436,101 @@ def test_fiscal_source_references_refuse_duplicate_accessions_and_changed_receip
     receipt.write_bytes(receipt.read_bytes() + b" ")
     with pytest.raises(ValueError, match="reviewed fiscal original digest mismatch"):
         packaged_resource_references(root, blobs)
+
+
+@pytest.mark.parametrize(
+    ("filename", "reader", "consumer"),
+    [
+        ("health-input-registry-v1.json", "mapping_profile", "supplemental_inputs"),
+        (
+            "peer-cohort-ev-annual-v1.json",
+            "peer_cohort",
+            "prepare_peer_comparison",
+        ),
+        ("segment-input-registry-v1.json", "segment_mapping_profile", "segment_inputs"),
+        (
+            "personal-local-source-use-v1.json",
+            "load_runtime_source_use_policy",
+            "create_runtime_app",
+        ),
+    ],
+)
+def test_final_runtime_profiles_bind_reader_and_caller(
+    packaged_resource_checkout, filename, reader, consumer
+):
+    root, blobs = packaged_resource_checkout
+    path = f"{RESOURCES}/{filename}"
+    ref = packaged_resource_references(root, blobs)[path]
+    assert ref["reader"] == reader
+    assert ref["consumer"] == consumer
+    assert ref["read_line"] > 0
+    assert ref["selection_line"] > 0
+
+    owner = root / ref["owner_path"]
+    source = owner.read_text()
+    owner.write_text(source.replace(".read_bytes()", ".read_text()"))
+    with pytest.raises(ValueError, match="missing resource reader expression"):
+        packaged_resource_references(root, blobs)
+
+
+def test_opt_in_source_policy_requires_exact_manifest_pin(packaged_resource_checkout):
+    root, blobs = packaged_resource_checkout
+    filename = "personal-local-source-use-v1.json"
+    path = f"{RESOURCES}/{filename}"
+    ref = packaged_resource_references(root, blobs)[path]
+    manifest = root / ref["manifest"]
+    content = manifest.read_text()
+    manifest.write_text(
+        content.replace(ref["selection"]["canonical_policy_digest"], "0" * 64)
+    )
+    with pytest.raises(ValueError, match="personal-local source policy pin mismatch"):
+        packaged_resource_references(root, blobs)
+    manifest.unlink()
+    with pytest.raises(FileNotFoundError):
+        packaged_resource_references(root, blobs)
+
+
+def test_historical_qualification_uses_exact_old_reader_and_predecessor(
+    tmp_path, monkeypatch
+):
+    from scripts import fundamental_asset_registry as registry
+
+    repo = Path(__file__).resolve().parents[2]
+    names = {
+        version: f"{RESOURCES}/retained-annual-mapping-31b-execution-500-{version}.json"
+        for version in ("v6", "sec-identity-v1")
+    }
+    for path in names.values():
+        destination = tmp_path / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(repo / path, destination)
+    git = registry.git
+
+    def read_snapshot(_root, *args):
+        return git(repo, *args)
+
+    monkeypatch.setattr(registry, "git", read_snapshot)
+    blobs = dict.fromkeys(names.values(), "tracked")
+    refs = registry.historical_qualification_resources(tmp_path, blobs)
+    v6 = refs[names["v6"]]
+    identity = refs[names["sec-identity-v1"]]
+    assert v6["executing_source_count"] == 69
+    assert v6["source_revisions"].keys() == {"equity_coverage.py"}
+    assert v6["predecessors"][0]["path"].endswith("-v5.json")
+    assert identity["executing_source_count"] == 81
+    assert identity["predecessors"][0]["path"].endswith("-v49.json")
+
+    path = tmp_path / names["sec-identity-v1"]
+    raw = path.read_bytes()
+    path.write_bytes(raw + b" ")
+    with pytest.raises(ValueError, match="historical loader pin mismatch"):
+        registry.historical_qualification_resources(tmp_path, blobs)
+    path.write_bytes(raw)
+
+    def read_broken_predecessor(_root, *args):
+        raw = read_snapshot(repo, *args)
+        return raw + " " if args[-1].endswith("-v49.json") else raw
+
+    monkeypatch.setattr(registry, "git", read_broken_predecessor)
+    with pytest.raises(ValueError, match="historical predecessor pin mismatch"):
+        registry.historical_qualification_resources(tmp_path, blobs)
