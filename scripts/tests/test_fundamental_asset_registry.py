@@ -835,3 +835,78 @@ def test_public_source_capture_rejects_invalid_evidence(tmp_path, case, message)
         )
     with pytest.raises(ValueError, match=message):
         registry.public_source_references(tmp_path, blobs)
+
+
+def test_source_coverage_distinguishes_cli_inputs_from_evidence_and_navigation():
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    refs = registry.source_coverage_references(root, registry.git_blobs(root, "HEAD"))
+    refs = {Path(path).name: row for path, row in refs.items()}
+    assert {name: row["status"] for name, row in refs.items()} == {
+        "README.md": "evidence",
+        "issue493-evidence.json": "evidence",
+        "issue493-cohort.json": "replay/qualification",
+        "issue493-matrix.json": "replay/qualification",
+    }
+    assert refs["issue493-cohort.json"]["reader_ref"]["option"] == "--cohort"
+    assert refs["issue493-matrix.json"]["reader_ref"]["option"] == "--matrix"
+    assert "reader_ref" not in refs["issue493-evidence.json"]
+    assert "reader_ref" not in refs["README.md"]
+    assert refs["issue493-evidence.json"]["archive"]["file_count"] == 50
+
+
+@pytest.mark.parametrize(
+    ("path", "message"),
+    [
+        (
+            "fundamental-service/tests/fixtures/source-coverage/issue493-matrix.json",
+            "source-coverage replay input hash differs",
+        ),
+        (
+            "fundamental-service/docs/reproduce-source-coverage.md",
+            "source-coverage guide link missing",
+        ),
+    ],
+)
+def test_source_coverage_rejects_broken_replay_pin_or_navigation(
+    tmp_path, path, message
+):
+    import subprocess
+
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    # Register the real repository files in scratch, changing just one input.
+    blobs = registry.git_blobs(root, "HEAD")
+    fixture = "fundamental-service/tests/fixtures/source-coverage/"
+    manifest = json.loads((root / fixture / "issue493-evidence.json").read_bytes())
+    needed = set(manifest["repository_inputs"])
+    needed.update(name for name in blobs if name.startswith(fixture))
+    needed.update(
+        (
+            "fundamental-service/docs/reproduce-source-coverage.md",
+            "fundamental-service/scripts/reproduce_source_coverage.py",
+            "fundamental-service/scripts/verify_source_research_matrix.py",
+            "fundamental-service/tests/test_source_coverage.py",
+        )
+    )
+    git_directory = subprocess.check_output(
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        cwd=root,
+        text=True,
+    ).strip()
+    (tmp_path / ".git").write_text(f"gitdir: {git_directory}\n")
+    for name in needed:
+        copied = tmp_path / name
+        copied.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(root / name, copied)
+    changed = tmp_path / path
+    if path.endswith(".md"):
+        changed.write_text(
+            changed.read_text().replace("source-coverage/README.md", "old.md")
+        )
+    else:
+        changed.write_bytes(changed.read_bytes() + b" ")
+    with pytest.raises(ValueError, match=message):
+        registry.source_coverage_references(tmp_path, blobs)

@@ -83,6 +83,9 @@ SEC_CAPTURE = f"{SEC_FIXTURES}/capture_manifest.json"
 SEC_DTS_READER = "fundamental-service/scripts/issue_507_dts_evidence_core.py"
 PUBLIC_SOURCE_FIXTURES = "fundamental-service/tests/fixtures/public-sources"
 PUBLIC_SOURCE_MANIFEST = f"{PUBLIC_SOURCE_FIXTURES}/manifest.json"
+SOURCE_COVERAGE = "fundamental-service/tests/fixtures/source-coverage"
+SOURCE_COVERAGE_MANIFEST = f"{SOURCE_COVERAGE}/issue493-evidence.json"
+SOURCE_COVERAGE_GUIDE = "fundamental-service/docs/reproduce-source-coverage.md"
 CASH_EXPORTER = "fundamental-service/scripts/export_independent_cash_continuation.py"
 CASH_TEST = "fundamental-service/tests/test_cash_continuation_caller.py"
 CASH_TEST_NODE = "test_verified_source_refusal_does_not_claim_independent_cash_coverage"
@@ -1609,6 +1612,102 @@ def public_source_references(root: Path, blobs: dict[str, str]) -> dict[str, dic
     return refs
 
 
+def source_coverage_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
+    """Identify the fixed #493 replay inputs and the evidence used to locate them."""
+    if SOURCE_COVERAGE_MANIFEST not in blobs:
+        if any(path.startswith(f"{SOURCE_COVERAGE}/") for path in blobs):
+            raise ValueError("absent source-coverage evidence manifest")
+        return {}
+    manifest = json.loads((root / SOURCE_COVERAGE_MANIFEST).read_bytes())
+    revision = manifest["implementation_commit"]
+    for path, pin in manifest["repository_inputs"].items():
+        if (
+            path not in blobs
+            or sha256((root / path).read_bytes()) != pin
+            or sha256(
+                subprocess.check_output(["git", "show", f"{revision}:{path}"], cwd=root)
+            )
+            != pin
+        ):
+            raise ValueError(f"source-coverage replay input hash differs: {path}")
+
+    guide = (root / SOURCE_COVERAGE_GUIDE).read_text()
+    if "](../tests/fixtures/source-coverage/README.md)" not in guide:
+        raise ValueError("source-coverage guide link missing")
+    cli = "fundamental-service/scripts/reproduce_source_coverage.py"
+    matrix_reader = "fundamental-service/scripts/verify_source_research_matrix.py"
+    test = "fundamental-service/tests/test_source_coverage.py"
+    cli_functions = source_functions(root, cli)
+    cli_consumer = {
+        "path": cli,
+        "function": "reproduce",
+        "line": resource_expression_line(
+            cli_functions, "reproduce", "cohort_path.read_bytes()"
+        ),
+        "option": "--cohort",
+    }
+    matrix_consumer = {
+        "path": matrix_reader,
+        "function": "verify_matrix",
+        "line": resource_expression_line(
+            source_functions(root, matrix_reader), "verify_matrix", "path.read_bytes()"
+        ),
+        "option": "--matrix",
+        "caller_line": resource_expression_line(
+            cli_functions,
+            "reproduce",
+            "verify_matrix(matrix_path, evidence_dir, acquisitions)",
+        ),
+    }
+    cohort_test = {
+        "node_id": f"{test}::test_real_frozen_originals_preserve_periods_and_partial_results",
+        "line": resource_expression_line(
+            source_functions(root, test),
+            "cohort",
+            "coverage.DEFAULT_COHORT.read_bytes()",
+        ),
+        "reader": "cohort",
+    }
+    refs = {
+        f"{SOURCE_COVERAGE}/README.md": {
+            "status": "evidence",
+            "consumer_paths": [SOURCE_COVERAGE_GUIDE],
+            "rationale": "The replay guide links to the frozen cohort's selection rationale.",
+        },
+        SOURCE_COVERAGE_MANIFEST: {
+            "status": "evidence",
+            "consumer_paths": [
+                SOURCE_COVERAGE_GUIDE,
+                "docs/acceptance/issue-493-source-coverage.md",
+            ],
+            "rationale": "The manifest pins the external release archive, repository inputs, and retained reports.",
+            "archive": manifest["archive"],
+            "reports": manifest["reports"],
+        },
+        f"{SOURCE_COVERAGE}/issue493-cohort.json": {
+            "status": "replay/qualification",
+            "consumer_paths": [cli, test],
+            "rationale": "The offline CLI and cohort test fixture read the fixed source selections.",
+            "reader_ref": cli_consumer,
+            "test_ref": cohort_test,
+        },
+        f"{SOURCE_COVERAGE}/issue493-matrix.json": {
+            "status": "replay/qualification",
+            "consumer_paths": [cli, matrix_reader],
+            "rationale": "The optional matrix argument binds the fixed research input to the offline verifier.",
+            "reader_ref": matrix_consumer,
+        },
+    }
+    for path, ref in refs.items():
+        if path not in blobs or not (root / path).is_file():
+            raise ValueError(f"absent source-coverage asset: {path}")
+        if "reader_ref" in ref and path not in manifest["repository_inputs"]:
+            raise ValueError(f"source-coverage replay input pin missing: {path}")
+        ref["replay_revision"] = revision
+        ref["runtime_identity"] = manifest["runtime_identity"]
+    return refs
+
+
 def manifest_inputs(
     root: Path,
     prefix: str,
@@ -1843,6 +1942,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     provider_oracles = provider_baseline_references(root, blobs)
     sec_captures = sec_capture_references(root, blobs)
     public_sources = public_source_references(root, blobs)
+    source_coverage = source_coverage_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
     historical_resources = historical_qualification_resources(root, blobs)
     if by_resource.keys() & historical_resources.keys():
@@ -1900,6 +2000,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         provider_oracle = provider_oracles.get(path)
         sec_capture = sec_captures.get(path)
         public_source = public_sources.get(path)
+        coverage = source_coverage.get(path)
         provider_test = provider_oracle.get("test_ref") if provider_oracle else None
         quarterly_test = quarterly["test_ref"] if quarterly else None
         if quarterly_test:
@@ -1915,6 +2016,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 ref["node_id"].split("::", 1)[0]
                 for ref in captured_fixture["test_refs"]
             )
+        if coverage and (coverage_test := coverage.get("test_ref")):
+            test_paths.add(coverage_test["node_id"].split("::", 1)[0])
         loader = by_resource.get(path)
         installed = installed_resources.get(path)
         historical = historical_resources.get(path)
@@ -1966,6 +2069,11 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             if public_manifest := public_source.get("manifest"):
                 manifests.add(public_manifest)
             rationale = "The public source capture integrity test reads these exact fixture bytes."
+        if coverage:
+            status = coverage["status"]
+            rationale = coverage["rationale"]
+            if "reader_ref" in coverage:
+                manifests.add(SOURCE_COVERAGE_MANIFEST)
         if quarterly and path != QUARTERLY_MANIFEST:
             manifests.add(QUARTERLY_MANIFEST)
         if quarterly_test and status == "test":
@@ -1983,6 +2091,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         verified_paths = sorted(
             test_paths
             | manifests
+            | (set(coverage["consumer_paths"]) if coverage else set())
             | {read["path"] for read in verifier_reads}
             | ({original["receipt_path"]} if original else set())
             | ({loader_path} if loader_path else set())
@@ -2024,6 +2133,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                     if sec_capture
                     else "Fundamental Service public source capture verification"
                     if public_source
+                    else "Fundamental Service source coverage verification (#493)"
+                    if coverage
                     else "Fundamental Service"
                 ),
                 "blob": blobs[path],
@@ -2106,6 +2217,14 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
             assets[-1]["required_replay"] = (
                 "Run capture integrity and the recorded FDIC parser controls before moving a fixture."
+            )
+        if coverage:
+            assets[-1]["source_coverage_evidence"] = coverage
+            if "test_ref" in coverage:
+                assets[-1]["test_refs"] = [coverage["test_ref"]]
+            assets[-1]["recovery_locator"] = {"revision": target, "path": path}
+            assets[-1]["required_replay"] = (
+                "Verify the release archive and follow the pinned #493 offline replay procedure."
             )
         if quarterly or quarterly_guide:
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
