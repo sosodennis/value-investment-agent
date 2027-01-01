@@ -1,4 +1,5 @@
 import json
+from collections import Counter
 from pathlib import Path
 from shutil import copyfile
 
@@ -602,3 +603,81 @@ def test_cash_oracle_references_refuse_broken_chain(cash_oracle_checkout, mutati
         match = "missing resource reader expression"
     with pytest.raises(ValueError, match=match):
         registry.cash_oracle_references(root, blobs)
+
+
+def test_provider_baseline_separates_replay_reads_from_indexed_refusals():
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    refs = registry.provider_baseline_references(root, registry.git_blobs(root, "HEAD"))
+    fixture = "fundamental-service/tests/fixtures/provider-baseline"
+    assert Counter(row["status"] for row in refs.values()) == {
+        "replay/qualification": 16,
+        "evidence": 9,
+    }
+    published = refs[f"{fixture}/oracle/apple_fy2023.json"]
+    refused = refs[f"{fixture}/oracle/costco_fy2023.json"]
+    relation = refs[f"{fixture}/relations/uber_fy2025.json"]
+    assert published["manifest"] == f"{fixture}/oracle/index.json"
+    assert published["read_line"] > 0
+    assert refused["outcome"] == "correct_refusal"
+    assert refused["read_line"] is None
+    assert relation["manifest"] == f"{fixture}/relations/index.json"
+    assert relation["test_ref"]["node_id"].endswith(
+        "::test_actual_disclosed_continuation_preserves_unadmitted_outcome"
+    )
+
+
+@pytest.mark.parametrize(
+    ("relative", "mutation", "message"),
+    [
+        ("oracle/apple_fy2023.json", "delete", "absent provider baseline input"),
+        (
+            "oracle/costco_fy2023.json",
+            "corrupt",
+            "provider baseline member hash differs",
+        ),
+        (
+            "relations/uber_fy2025.json",
+            "corrupt",
+            "provider baseline member hash differs",
+        ),
+        ("oracle/index.json", "misbind", "provider baseline member path differs"),
+        ("relations/index.json", "misbind", "provider baseline relation index differs"),
+    ],
+)
+def test_provider_baseline_refuses_broken_manifest_chain(
+    tmp_path, relative, mutation, message
+):
+    from shutil import copytree
+
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    fixture = "fundamental-service/tests/fixtures/provider-baseline"
+    copytree(root / fixture, tmp_path / fixture)
+    for path in (
+        "docs/acceptance/issue-625-results.json",
+        "fundamental-service/scripts/provider_baseline.py",
+        "fundamental-service/tests/test_provider_baseline.py",
+    ):
+        destination = tmp_path / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(root / path, destination)
+    blobs = {
+        file.relative_to(tmp_path).as_posix(): "tracked"
+        for file in tmp_path.rglob("*")
+        if file.is_file()
+    }
+    path = tmp_path / fixture / relative
+    if mutation == "delete":
+        path.unlink()
+    elif mutation == "corrupt":
+        path.write_bytes(path.read_bytes() + b" ")
+    else:
+        doc = json.loads(path.read_bytes())
+        field = "path" if relative.startswith("oracle") else "file"
+        doc["cases"][0][field] = doc["cases"][1][field]
+        path.write_text(json.dumps(doc))
+    with pytest.raises(ValueError, match=message):
+        registry.provider_baseline_references(tmp_path, blobs)
