@@ -767,6 +767,7 @@ def test_captured_macro_and_vintage_fixtures_have_stable_hashes():
     for path, record in records.items():
         payload = (fixture_root / path).read_bytes()
         assert hashlib.sha256(payload).hexdigest() == record["sha256"]
+        assert len(payload) == record["bytes"], path
         assert record["http_status"] == 200
 
 

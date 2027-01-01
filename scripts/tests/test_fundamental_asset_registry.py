@@ -763,3 +763,75 @@ def test_sec_capture_rejects_broken_manifest_or_consumer(
         )
     with pytest.raises(ValueError, match=message):
         registry.sec_capture_references(tmp_path, blobs)
+
+
+def test_public_source_capture_tracks_integrity_and_direct_fdic_consumers():
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    refs = registry.public_source_references(root, registry.git_blobs(root, "HEAD"))
+    fixture = "fundamental-service/tests/fixtures/public-sources"
+    assert {Path(path).name for path in refs} == {
+        "alfred-dgs10-vintage-2025-01-03.csv",
+        "bls-cpi-2025.json",
+        "fdic-institution-sample.json",
+        "fdic-jpmorgan-financials-20260630.json",
+        "fred-dgs10-2025.csv",
+        "manifest.json",
+        "treasury-yields-2025.csv",
+    }
+    assert len(refs[f"{fixture}/fdic-institution-sample.json"]["test_refs"]) == 1
+    report = refs[f"{fixture}/fdic-jpmorgan-financials-20260630.json"]
+    assert report["source"]["bytes"] == 695
+    assert report["source"]["source_id"] == "fdic-bankfind"
+    for ref in (report, refs[f"{fixture}/manifest.json"]):
+        assert {test["node_id"].split("::")[1] for test in ref["test_refs"]} == {
+            "test_captured_macro_and_vintage_fixtures_have_stable_hashes",
+            "test_captured_fdic_report_does_not_claim_issuer_mapping",
+            "test_fdic_parser_rejects_hash_and_certificate_mismatch",
+        }
+
+
+@pytest.mark.parametrize(
+    ("case", "message"),
+    [
+        ("missing", "absent public source capture member"),
+        ("hash", "public source capture member hash differs"),
+        ("length", "public source capture member byte length differs"),
+        ("consumer", "missing resource reader expression"),
+    ],
+)
+def test_public_source_capture_rejects_invalid_evidence(tmp_path, case, message):
+    from shutil import copytree
+
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    fixture = "fundamental-service/tests/fixtures/public-sources"
+    copytree(root / fixture, tmp_path / fixture)
+    for name in ("test_public_source.py", "test_bank_family.py"):
+        path = Path("fundamental-service/tests") / name
+        copyfile(root / path, tmp_path / path)
+    blobs = {
+        path.relative_to(tmp_path).as_posix(): "tracked"
+        for path in tmp_path.rglob("*")
+        if path.is_file()
+    }
+    report = tmp_path / fixture / "fdic-jpmorgan-financials-20260630.json"
+    if case == "missing":
+        report.unlink()
+    elif case == "hash":
+        report.write_bytes(report.read_bytes().replace(b"JPMORGAN", b"XPMORGAN"))
+    elif case == "length":
+        manifest = report.with_name("manifest.json")
+        data = json.loads(manifest.read_bytes())
+        row = next(row for row in data["sources"] if row["path"].endswith(report.name))
+        row["bytes"] = 694
+        manifest.write_text(json.dumps(data))
+    else:
+        owner = tmp_path / "fundamental-service/tests/test_public_source.py"
+        owner.write_text(
+            owner.read_text().replace("(fixture_root / path).read_bytes()", 'b""')
+        )
+    with pytest.raises(ValueError, match=message):
+        registry.public_source_references(tmp_path, blobs)
