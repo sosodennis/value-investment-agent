@@ -681,3 +681,85 @@ def test_provider_baseline_refuses_broken_manifest_chain(
         path.write_text(json.dumps(doc))
     with pytest.raises(ValueError, match=message):
         registry.provider_baseline_references(tmp_path, blobs)
+
+
+def test_sec_capture_registers_manifest_members_and_keeps_external_archive_outside():
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    refs = registry.sec_capture_references(root, registry.git_blobs(root, "HEAD"))
+    fixture = "fundamental-service/tests/fixtures/sec-edgar"
+    assert Counter(row["section"] for row in refs.values()) == {
+        "manifest": 1,
+        "sources": 11,
+        "test_fixtures": 1,
+    }
+    assert f"{fixture}/arelle-taxonomy-cache-2024.zip" not in refs
+    microsoft = refs[f"{fixture}/microsoft-2024-original-xbrl-test-package.zip"]
+    assert microsoft["pinned_sha256"].startswith("9315745e")
+    assert all("external_public_evidence" != row["section"] for row in refs.values())
+    reference = refs[f"{fixture}/apple-2024-original-index.json"]
+    assert len(reference["test_refs"]) == 1
+    amendment = refs[f"{fixture}/tesla-2025-amendment-tm252787d2_10ka.htm"]
+    assert amendment["source"]["amends_accession"] == "0001628280-25-003063"
+    assert any(
+        row["node_id"].endswith("[tsla-fy2024-amendment]")
+        for row in amendment["test_refs"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("name", "mutation", "message"),
+    [
+        (
+            "apple-2024-original-aapl-20240928.htm",
+            "missing",
+            "absent SEC capture member",
+        ),
+        (
+            "tesla-2025-amendment-0001104659-25-042659-xbrl.zip",
+            "corrupt",
+            "SEC capture member hash differs",
+        ),
+        ("capture_manifest.json", "corrupt", "SEC capture manifest pin differs"),
+        ("test_arelle_parser.py", "reader", "missing resource reader expression"),
+    ],
+)
+def test_sec_capture_rejects_broken_manifest_or_consumer(
+    tmp_path, name, mutation, message
+):
+    from shutil import copytree
+
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    fixture = "fundamental-service/tests/fixtures/sec-edgar"
+    copytree(root / fixture, tmp_path / fixture)
+    for path in (
+        "fundamental-service/tests/test_arelle_parser.py",
+        "fundamental-service/tests/test_sec_rebuild.py",
+        "fundamental-service/tests/test_calibration.py",
+        "fundamental-service/tests/test_ingestion.py",
+        "fundamental-service/tests/test_issue_507_evidence_values.py",
+        "fundamental-service/scripts/issue_507_dts_evidence_core.py",
+    ):
+        destination = tmp_path / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(root / path, destination)
+    blobs = {
+        document.relative_to(tmp_path).as_posix(): "tracked"
+        for document in tmp_path.rglob("*")
+        if document.is_file()
+    }
+    path = tmp_path / fixture / name
+    if mutation == "missing":
+        path.unlink()
+    elif mutation == "corrupt":
+        path.write_bytes(path.read_bytes() + b" ")
+    else:
+        path = tmp_path / "fundamental-service/tests" / name
+        path.write_text(
+            path.read_text().replace("(fixture_root / path).read_bytes()", 'b""')
+        )
+    with pytest.raises(ValueError, match=message):
+        registry.sec_capture_references(tmp_path, blobs)
