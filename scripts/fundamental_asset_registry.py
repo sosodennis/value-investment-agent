@@ -78,6 +78,9 @@ PROVIDER_FIXTURES = "fundamental-service/tests/fixtures/provider-baseline"
 PROVIDER_RESULTS = "docs/acceptance/issue-625-results.json"
 PROVIDER_TEST = "fundamental-service/tests/test_provider_baseline.py"
 PROVIDER_REPLAY_REVISION = "a4bee375433328d5b074cf5b7bd4a8190fc55f59"
+SEC_FIXTURES = "fundamental-service/tests/fixtures/sec-edgar"
+SEC_CAPTURE = f"{SEC_FIXTURES}/capture_manifest.json"
+SEC_DTS_READER = "fundamental-service/scripts/issue_507_dts_evidence_core.py"
 CASH_EXPORTER = "fundamental-service/scripts/export_independent_cash_continuation.py"
 CASH_TEST = "fundamental-service/tests/test_cash_continuation_caller.py"
 CASH_TEST_NODE = "test_verified_source_refusal_does_not_claim_independent_cash_coverage"
@@ -1320,6 +1323,192 @@ def provider_baseline_references(root: Path, blobs: dict[str, str]) -> dict[str,
     return references
 
 
+def sec_capture_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
+    """Bind the retained SEC capture to the tests that read and verify it."""
+    if SEC_CAPTURE not in blobs:
+        if any(path.startswith(f"{SEC_FIXTURES}/") for path in blobs):
+            raise ValueError("absent SEC capture manifest")
+        return {}
+
+    manifest_raw = (root / SEC_CAPTURE).read_bytes()
+    dts_source = ast.parse((root / SEC_DTS_READER).read_text())
+    constants = dict(
+        item for node in dts_source.body if (item := assignment(node)) is not None
+    )
+    manifest_sha = sha256(manifest_raw)
+    if manifest_sha != ast.literal_eval(constants["EXPECTED_CAPTURE_MANIFEST_SHA256"]):
+        raise ValueError("SEC capture manifest pin differs from #507 reader")
+    manifest = json.loads(manifest_raw)
+
+    @lru_cache
+    def functions(filename: str) -> dict[str, ast.FunctionDef]:
+        return source_functions(root, filename)
+
+    def test_ref(
+        filename: str,
+        function: str,
+        expression: str,
+        *,
+        parameter: str = "",
+        condition: str | None = None,
+    ) -> dict:
+        path = f"fundamental-service/tests/{filename}"
+        ref = {
+            "node_id": f"{path}::{function}{parameter}",
+            "line": resource_expression_line(functions(path), function, expression),
+        }
+        if condition:
+            ref["condition"] = condition
+        return ref
+
+    def integrity_test(expression: str) -> dict:
+        return test_ref(
+            "test_arelle_parser.py",
+            "test_sec_capture_manifest_has_verified_hashes_and_amendment_metadata",
+            expression,
+        )
+
+    manifest_read = '(fixture_root / "capture_manifest.json").read_text()'
+    refs = {
+        SEC_CAPTURE: {
+            "section": "manifest",
+            "pinned_sha256": manifest_sha,
+            "test_refs": [
+                integrity_test(manifest_read),
+                test_ref(
+                    "test_sec_rebuild.py",
+                    "test_captured_sec_bytes_rebuild_to_point_in_time_canonical_fact",
+                    '(FIXTURE_ROOT / "capture_manifest.json").read_text()',
+                ),
+                test_ref(
+                    "test_calibration.py",
+                    "test_real_sec_snapshot_hash_is_carried_into_label_provenance",
+                    manifest_read,
+                ),
+            ],
+            "reader_ref": {
+                "path": SEC_DTS_READER,
+                "function": "_capture_entries",
+                "line": resource_expression_line(
+                    functions(SEC_DTS_READER),
+                    "_capture_entries",
+                    "CAPTURE_MANIFEST_PATH.read_bytes()",
+                ),
+            },
+        },
+    }
+    for section, expression in (
+        ("sources", "(fixture_root / path).read_bytes()"),
+        ("test_fixtures", '(fixture_root / fixture["path"]).read_bytes()'),
+    ):
+        consumer = integrity_test(expression)
+        for entry in manifest[section]:
+            name = entry["path"]
+            path = f"{SEC_FIXTURES}/{name}"
+            if PurePosixPath(name).name != name or path in refs:
+                raise ValueError(f"duplicate or invalid SEC capture member: {name}")
+            if path not in blobs or not (root / path).is_file():
+                raise ValueError(f"absent SEC capture member: {path}")
+            raw = (root / path).read_bytes()
+            if sha256(raw) != entry["sha256"] or len(raw) != entry.get(
+                "bytes", len(raw)
+            ):
+                raise ValueError(f"SEC capture member hash differs: {path}")
+            refs[path] = {
+                "section": section,
+                "manifest": SEC_CAPTURE,
+                "selector": f'{section}[path="{name}"]',
+                "pinned_sha256": entry["sha256"],
+                "source": entry,
+                "test_refs": [consumer],
+            }
+
+    for case_node in dts_source.body:
+        if (
+            isinstance(case_node, ast.AnnAssign)
+            and isinstance(case_node.target, ast.Name)
+            and case_node.target.id == "CASES"
+        ):
+            dts_cases = ast.literal_eval(case_node.value)
+            break
+    else:
+        raise ValueError("SEC DTS reader has no staged cases")
+    for case in dts_cases:
+        for member in ("html", "archive"):
+            ref = refs[f"{SEC_FIXTURES}/{case[member]}"]
+            ref["reader_ref"] = {
+                "path": SEC_DTS_READER,
+                "function": "_source_case",
+                "line": resource_expression_line(
+                    functions(SEC_DTS_READER), "_source_case", "path.read_bytes()"
+                ),
+                "selector": f"CASES[{case['case_id']}].{member}",
+            }
+            ref["test_refs"].append(
+                test_ref(
+                    "test_issue_507_evidence_values.py",
+                    "test_staged_original_preserves_sec_filename_and_complete_package",
+                    "_source_case(case, entries)",
+                    parameter=f"[{case['case_id']}]",
+                )
+            )
+
+    for name, parser_expression, rebuild_expression, ingestion_expression in (
+        (
+            "apple-2024-original-aapl-20240928.htm",
+            '(fixture_root / "apple-2024-original-aapl-20240928.htm").read_bytes()',
+            '(FIXTURE_ROOT / "apple-2024-original-aapl-20240928.htm").read_bytes()',
+            '(fixture_root / "apple-2024-original-aapl-20240928.htm").read_bytes()',
+        ),
+        (
+            "apple-2024-original-0000320193-24-000123-xbrl.zip",
+            'ZipFile(fixture_root / "apple-2024-original-0000320193-24-000123-xbrl.zip")',
+            'ZipFile(FIXTURE_ROOT / "apple-2024-original-0000320193-24-000123-xbrl.zip")',
+            "archive_path.read_bytes()",
+        ),
+        (
+            "apple-companyfacts.json",
+            '(fixture_root / "apple-companyfacts.json").read_text()',
+            None,
+            None,
+        ),
+    ):
+        extra = refs[f"{SEC_FIXTURES}/{name}"]["test_refs"]
+        extra.append(
+            test_ref(
+                "test_arelle_parser.py",
+                "test_captured_sec_filing_rebuilds_with_pinned_taxonomy_cache_without_network",
+                parser_expression,
+            )
+        )
+        if rebuild_expression and ingestion_expression:
+            extra.extend(
+                (
+                    test_ref(
+                        "test_sec_rebuild.py",
+                        "test_captured_sec_bytes_rebuild_to_point_in_time_canonical_fact",
+                        rebuild_expression,
+                    ),
+                    test_ref(
+                        "test_ingestion.py",
+                        "test_sec_ingestion_connects_adapter_snapshot_parser_and_fact_selection",
+                        ingestion_expression,
+                    ),
+                )
+            )
+
+    microsoft = refs[f"{SEC_FIXTURES}/microsoft-2024-original-xbrl-test-package.zip"]
+    microsoft["test_refs"].append(
+        test_ref(
+            "test_arelle_parser.py",
+            "test_microsoft_sec_efm_dqc_replay_allows_verified_fixture",
+            "ZipFile(fixture)",
+            condition="pinned ISSUE328 SEC EFM/DQC runtime",
+        )
+    )
+    return refs
+
+
 def manifest_inputs(
     root: Path,
     prefix: str,
@@ -1552,6 +1741,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     quarterly_fixtures = quarterly_fixture_references(root, blobs)
     cash_oracles = cash_oracle_references(root, blobs)
     provider_oracles = provider_baseline_references(root, blobs)
+    sec_captures = sec_capture_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
     historical_resources = historical_qualification_resources(root, blobs)
     if by_resource.keys() & historical_resources.keys():
@@ -1607,6 +1797,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         quarterly = quarterly_fixtures.get(path)
         cash_oracle = cash_oracles.get(path)
         provider_oracle = provider_oracles.get(path)
+        sec_capture = sec_captures.get(path)
         provider_test = provider_oracle.get("test_ref") if provider_oracle else None
         quarterly_test = quarterly["test_ref"] if quarterly else None
         if quarterly_test:
@@ -1616,6 +1807,10 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             test_paths.add(CASH_TEST)
         if provider_test:
             test_paths.add(PROVIDER_TEST)
+        if sec_capture:
+            test_paths.update(
+                ref["node_id"].split("::")[0] for ref in sec_capture["test_refs"]
+            )
         loader = by_resource.get(path)
         installed = installed_resources.get(path)
         historical = historical_resources.get(path)
@@ -1659,6 +1854,10 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 else "The #625 result retains the frozen source expectation for this refusal."
             )
             manifests.add(provider_oracle["manifest"])
+        if sec_capture:
+            if sec_manifest := sec_capture.get("manifest"):
+                manifests.add(sec_manifest)
+            rationale = "The SEC capture integrity test reads these exact fixture bytes. Preserve the manifest pin and recorded consumer controls."
         if quarterly and path != QUARTERLY_MANIFEST:
             manifests.add(QUARTERLY_MANIFEST)
         if quarterly_test and status == "test":
@@ -1692,6 +1891,11 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             )
             | ({QUARTERLY_REFERENCE} if quarterly else set())
             | (
+                {sec_capture["reader_ref"]["path"]}
+                if sec_capture and "reader_ref" in sec_capture
+                else set()
+            )
+            | (
                 {"docs/acceptance/issue-495-acceptance.md"}
                 if quarterly_guide
                 else set()
@@ -1708,6 +1912,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                     if cash_oracle
                     else "Fundamental Service provider baseline verification (#625)"
                     if provider_oracle
+                    else "Fundamental Service SEC capture verification"
+                    if sec_capture
                     else "Fundamental Service"
                 ),
                 "blob": blobs[path],
@@ -1777,6 +1983,13 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             )
         if provider_test:
             assets[-1]["test_refs"] = [provider_test]
+        if sec_capture:
+            assets[-1]["sec_capture_evidence"] = sec_capture
+            assets[-1]["test_refs"] = sec_capture["test_refs"]
+            assets[-1]["recovery_locator"] = {"revision": target, "path": path}
+            assets[-1]["required_replay"] = (
+                "Verify the SEC capture integrity test and the recorded source or parser controls before moving a fixture."
+            )
         if quarterly or quarterly_guide:
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
         if quarterly:
