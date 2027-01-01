@@ -2,6 +2,7 @@
 
 此 how-to 使用固定 SEC originals、保留的 public capture 及部署 policy，
 產生來源、解析、語義、用途與拒絕結果。先讀[用途與 coverage reference](source-use-coverage.md)。
+三份 SEC 原文的選樣理由與範圍見[固定樣本說明](../tests/fixtures/source-coverage/README.md)。
 所有指令在 repository root 執行，使用 Python 3.12.12 與 `fundamental-service/uv.lock`。
 
 ## 取得固定輸入
