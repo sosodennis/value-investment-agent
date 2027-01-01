@@ -1,0 +1,27 @@
+{
+  "accounting_roles.py": {
+    "after": "b02de7ce0245e679ed4dcf6dc2a8404be3e206a441c87dc6e8fdbca9c0709a71",
+    "before": "be1d4d8724c7e4ce723df22dd22db819864e97bf3867243937860cb7fc777e31",
+    "before_exists": true
+  },
+  "arelle_parser.py": {
+    "after": "7b5a86be5da4426b172386d13edf8237d56d90360e73144b36eec0599dcd559a",
+    "before": "1c95586d19eb4248e9a4fb08cef73d6cfa472f39384301bf9f56d4e8c83d6969",
+    "before_exists": true
+  },
+  "automatic_mapping.py": {
+    "after": "dcb072bc4181c9211fae6188cba0645719167d7ca96ee73faafea9ff81970e68",
+    "before": "069b7672e440cc423821d1f865fe1bff10327d0f8594778a9d1a8a54f75f5ab2",
+    "before_exists": true
+  },
+  "award_disclosures.py": {
+    "after": "444d405508fab4529916323b8c1d5fe33eee1e65a9bd3c1736fa910366830af8",
+    "before": "efe4372616473201ccb8cc823b5f7b808ef7dbcb1c2577f826291a5fb74c50d0",
+    "before_exists": true
+  },
+  "parser_output_contracts.py": {
+    "after": "4e917b4e6197936ee59a1467e988aacbf97087f0424ab9059cb767c5bf73d79b",
+    "before": null,
+    "before_exists": false
+  }
+}

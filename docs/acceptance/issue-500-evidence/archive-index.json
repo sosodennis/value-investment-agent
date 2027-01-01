@@ -370,8 +370,12 @@
   },
   "retained_current_packet": [
     {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v76/",
+      "reason": "Current parser output contract qualification. The installed annual loader reads the packaged V76 resource."
+    },
+    {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v75/",
-      "reason": "Current mapping evidence execution qualification. The installed annual loader reads the packaged V75 resource."
+      "reason": "The V76 freeze and verifier read the V75 resource and both replay outputs. The installed annual loader checks the packaged V75 resource."
     },
     {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v74/",
