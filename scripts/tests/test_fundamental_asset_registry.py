@@ -534,3 +534,71 @@ def test_historical_qualification_uses_exact_old_reader_and_predecessor(
     monkeypatch.setattr(registry, "git", read_broken_predecessor)
     with pytest.raises(ValueError, match="historical predecessor pin mismatch"):
         registry.historical_qualification_resources(tmp_path, blobs)
+
+
+@pytest.fixture
+def cash_oracle_checkout(tmp_path):
+    from shutil import copytree
+
+    root = Path(__file__).resolve().parents[2]
+    cohort = "fundamental-service/tests/fixtures/cash-continuations"
+    copytree(root / cohort, tmp_path / cohort)
+    for path in (
+        "fundamental-service/scripts/cash_continuations.py",
+        "fundamental-service/scripts/provider_baseline.py",
+        "fundamental-service/scripts/export_independent_cash_continuation.py",
+        "fundamental-service/tests/test_cash_continuation_caller.py",
+        "docs/acceptance/issue-639-runtime.json",
+    ):
+        destination = tmp_path / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(root / path, destination)
+    return tmp_path, {
+        path.relative_to(tmp_path).as_posix(): "tracked"
+        for path in tmp_path.rglob("*")
+        if path.is_file()
+    }
+
+
+def test_cash_oracle_references_bind_each_index_member_and_receipt(
+    cash_oracle_checkout,
+):
+    from scripts import fundamental_asset_registry as registry
+
+    root, blobs = cash_oracle_checkout
+    refs = registry.cash_oracle_references(root, blobs)
+    assert len(refs) == 17
+    sample = refs[f"{registry.CASH_ORACLES}/source/uber_fy2024.json"]
+    assert sample["status"] == "replay/qualification"
+    assert sample["case_id"] == "uber_fy2024"
+    assert sample["read_line"] > 0
+    assert sample["manifest"].endswith("/source/index.json")
+    assert (
+        refs[f"{registry.CASH_ORACLES}/relations/uber_fy2023.json"]["status"]
+        == "evidence"
+    )
+    assert (
+        refs[f"{registry.CASH_ORACLES}/independent-unseal-receipt.json"]["status"]
+        == "evidence"
+    )
+
+
+@pytest.mark.parametrize("mutation", ["missing", "tamper", "reader"])
+def test_cash_oracle_references_refuse_broken_chain(cash_oracle_checkout, mutation):
+    from scripts import fundamental_asset_registry as registry
+
+    root, blobs = cash_oracle_checkout
+    path = f"{registry.CASH_ORACLES}/source/apple_fy2024.json"
+    match = "cash oracle manifest mismatch"
+    if mutation == "missing":
+        (root / path).unlink()
+        match = "untracked or absent cash oracle"
+    elif mutation == "tamper":
+        with (root / path).open("ab") as handle:
+            handle.write(b" ")
+    else:
+        reader = root / "fundamental-service/scripts/cash_continuations.py"
+        reader.write_text(reader.read_text().replace("oracle_file.read_bytes()", "b''"))
+        match = "missing resource reader expression"
+    with pytest.raises(ValueError, match=match):
+        registry.cash_oracle_references(root, blobs)

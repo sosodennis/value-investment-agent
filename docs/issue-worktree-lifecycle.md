@@ -124,6 +124,17 @@ Choose checks by the changed owner. Keep required final-head CI gates in force.
 | Formal product acceptance | Runtime tuple, exact input and artifact identities, observed positive or partial/refusal result, independent oracle when required, and cleanup result |
 | CI or verification workflow | The workflow entrypoint, affected gates, before/after run links and measured time when efficiency is claimed |
 
+For a completed main push, the Fundamental CI workflow owner can recover
+Service and typed caller counts with [the CI receipt collector](../scripts/fundamental_ci_receipt.py).
+Read the run attempt and serial job ID from GitHub Actions and supply the exact
+main SHA. The collector checks the job, workflow attempt, and independent check
+conclusion, then uses the Jobs API timestamps to locate each pytest summary.
+
+```sh
+python3 -m scripts.fundamental_ci_receipt --repo "$repo" --head "$head" \
+  --run "$run_id" --attempt "$run_attempt" --job "$serial_job_id"
+```
+
 When a product run refuses before calculation, report the first unproved decision and its restart condition. Label later stages as not run. A passing refusal test proves that refusal path only; it does not prove positive capability.
 
 Before adding a large evidence directory, check each file against the classifications above and identify its active consumer. Keep one canonical copy. If a file supports no current claim, runtime input, holdout, recovery step, or required historical replay, leave it out of the PR. Do not delete or archive evidence whose ownership or references are unknown; resolve those dependencies first and preserve the recorded failures.

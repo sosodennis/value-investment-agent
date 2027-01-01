@@ -68,6 +68,16 @@ QUARTERLY_TEST_READS = {
         "test_cohort_basis_and_availability_covers_every_published_cell",
     ),
 }
+CASH_FIXTURES = "fundamental-service/tests/fixtures/cash-continuations"
+CASH_ORACLES = f"{CASH_FIXTURES}/oracles"
+CASH_COHORT = f"{CASH_FIXTURES}/issue639-cohort.json"
+CASH_ACCEPTANCE = "docs/acceptance/issue-639-runtime.json"
+CASH_VERIFIER = "fundamental-service/scripts/cash_continuations.py"
+CASH_COMPARATOR = "fundamental-service/scripts/provider_baseline.py"
+CASH_EXPORTER = "fundamental-service/scripts/export_independent_cash_continuation.py"
+CASH_TEST = "fundamental-service/tests/test_cash_continuation_caller.py"
+CASH_TEST_NODE = "test_verified_source_refusal_does_not_claim_independent_cash_coverage"
+CASH_REPLAY_REVISION = "7030d424816d63f01bab7491ba8f705a2dee516f"
 BUNDLE = re.compile(rf"^{EVIDENCE}/retained-execution-v(\d+)(?:/|$)")
 VERSION = re.compile(r"^issue500-original31b-execution-v(\d+)$")
 PIN = re.compile(r"[a-f0-9]{64}")
@@ -972,6 +982,178 @@ def quarterly_fixture_references(root: Path, blobs: dict[str, str]) -> dict[str,
     return references
 
 
+def cash_oracle_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
+    """Bind the #639 replay inputs and retained review artifacts to their owners."""
+    cohort_raw = (root / CASH_COHORT).read_bytes()
+    cohort = json.loads(cohort_raw)
+    cohort_sha = sha256(cohort_raw)
+    case_ids = {case["case_id"] for case in cohort["cases"]}
+    freeze = cohort["independent_freeze_sha256"]
+
+    def read(relative: str) -> tuple[str, bytes]:
+        path = f"{CASH_ORACLES}/{relative}"
+        if path not in blobs or not (root / path).is_file():
+            raise ValueError(f"untracked or absent cash oracle: {path}")
+        return path, (root / path).read_bytes()
+
+    test_tree = source_functions(root, CASH_TEST)
+    test_line = resource_expression_line(
+        test_tree, CASH_TEST_NODE, "cash_continuations.main()"
+    )
+    test_ref = {
+        "node_id": f"{CASH_TEST}::{CASH_TEST_NODE}",
+        "line": test_line,
+        "condition": "ISSUE639_REVIEWED_FIXED_COHORT",
+    }
+    references = {}
+    source_digests = {}
+    original_digests = {}
+    for kind, field, owner, function, index_read, path_expression, data_read in (
+        (
+            "source",
+            "path",
+            CASH_VERIFIER,
+            "verify",
+            "oracle_path.read_bytes()",
+            'oracle_path.parent / oracle_entry["path"]',
+            "oracle_file.read_bytes()",
+        ),
+        (
+            "relations",
+            "file",
+            CASH_COMPARATOR,
+            "compare_relations",
+            "index_path.read_bytes()",
+            'index_path.parent / entry["file"]',
+            '(index_path.parent / entry["file"]).read_bytes()',
+        ),
+    ):
+        index_path, raw = read(f"{kind}/index.json")
+        index = json.loads(raw)
+        if (
+            index["cohort_sha256"] != cohort_sha
+            or index["independent_source_freeze_sha256"] != freeze
+            or Counter(row["case_id"] for row in index["cases"]) != Counter(case_ids)
+        ):
+            raise ValueError(
+                f"cash oracle index differs from frozen cohort: {index_path}"
+            )
+
+        resource_expression_line(
+            test_tree, CASH_TEST_NODE, f'root / "oracles/{kind}/index.json"'
+        )
+        functions = source_functions(root, owner)
+        resource_expression_line(functions, function, path_expression)
+        common = {
+            "owner_path": owner,
+            "consumer": function,
+            "test_ref": test_ref,
+            "runtime_revision": CASH_REPLAY_REVISION,
+            "status": "replay/qualification",
+            "rationale": "The retained #639 verifier opens this input in the six-case replay.",
+        }
+        references[index_path] = common | {
+            "manifest": CASH_COHORT,
+            "read_line": resource_expression_line(functions, function, index_read),
+            "selection": f"--{'oracle' if kind == 'source' else 'relations'}",
+        }
+        read_line = resource_expression_line(functions, function, data_read)
+        for row in index["cases"]:
+            case_id = row["case_id"]
+            if row[field] != f"{case_id}.json":
+                raise ValueError(
+                    f"cash oracle index has a misbound case path: {case_id}"
+                )
+            path, raw = read(f"{kind}/{row[field]}")
+            data = json.loads(raw)
+            if sha256(raw) != row["sha256"] or data["case_id"] != case_id:
+                raise ValueError(f"cash oracle manifest mismatch: {path}")
+            references[path] = common | {
+                "manifest": index_path,
+                "read_line": read_line,
+                "selection": f"cases[case_id].{field}",
+                "case_id": case_id,
+                "pinned_sha256": row["sha256"],
+            }
+            if kind == "source":
+                source_digests[case_id] = row["independent_original_oracle_sha256"]
+                original_digests[case_id] = row["source_sha256"]
+            elif (
+                data["cohort_sha256"] != cohort_sha
+                or row["source_oracle_sha256"] != source_digests[case_id]
+                or data["source_oracle_sha256"] != source_digests[case_id]
+            ):
+                raise ValueError(f"cash relation oracle does not bind source: {path}")
+
+    refused = references[f"{CASH_ORACLES}/relations/uber_fy2023.json"]
+    refused.update(
+        status="evidence",
+        rationale="The #639 source refusal stopped before relation comparison. Retain the predeclared conditional comparator input.",
+        test_ref=None,
+    )
+
+    acceptance = json.loads((root / CASH_ACCEPTANCE).read_bytes())
+    (unseal_pin,) = (
+        item["sha256"]
+        for check in acceptance["checks"]
+        for item in check.get("evidence", ())
+        if item["path"].endswith("/oracles/independent-unseal-receipt.json")
+    )
+    for filename, owner, manifest, rationale in (
+        (
+            "source-review.json",
+            CASH_EXPORTER,
+            CASH_COHORT,
+            "The exporter writes the reviewed identity and source basis for the six-case oracle.",
+        ),
+        (
+            "independent-freeze-inventory.json",
+            CASH_EXPORTER,
+            CASH_COHORT,
+            "The exporter records the independent freeze bound by the cohort and both indexes.",
+        ),
+        (
+            "independent-unseal-receipt.json",
+            CASH_ACCEPTANCE,
+            CASH_ACCEPTANCE,
+            "The #639 acceptance manifest pins the before-unseal implementation and source freeze.",
+        ),
+    ):
+        path, raw = read(filename)
+        data = json.loads(raw)
+        if filename == "source-review.json":
+            valid = (
+                data["cohort_sha256"] == cohort_sha
+                and set(data["cases"])
+                == set(cohort["development_case_ids"] + cohort["independent_case_ids"])
+                and all(
+                    review["source_sha256"] == original_digests[case_id]
+                    for case_id, review in data["cases"].items()
+                )
+                and data["cases"]["uber_fy2023"]["independent_source_oracle_sha256"]
+                == source_digests["uber_fy2023"]
+            )
+        elif filename == "independent-freeze-inventory.json":
+            valid = data["freeze_manifest_sha256"] == freeze and data[
+                "verified_file_count"
+            ] == len(data["files"])
+        else:
+            valid = (
+                data["independent_source_freeze_sha256"] == freeze
+                and sha256(raw) == unseal_pin
+            )
+        if not valid:
+            raise ValueError(f"cash oracle evidence identity differs: {path}")
+        references[path] = {
+            "status": "evidence",
+            "owner_path": owner,
+            "manifest": manifest,
+            "rationale": rationale,
+            "test_ref": None,
+        }
+    return references
+
+
 def manifest_inputs(
     root: Path,
     prefix: str,
@@ -1202,6 +1384,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     by_resource = {ref["path"]: ref for ref in refs.values()}
     consumers = test_consumers(root, blobs)
     quarterly_fixtures = quarterly_fixture_references(root, blobs)
+    cash_oracles = cash_oracle_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
     historical_resources = historical_qualification_resources(root, blobs)
     if by_resource.keys() & historical_resources.keys():
@@ -1255,9 +1438,13 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         }
         test_paths.update(packet.get("bundle_consumers", []))
         quarterly = quarterly_fixtures.get(path)
+        cash_oracle = cash_oracles.get(path)
         quarterly_test = quarterly["test_ref"] if quarterly else None
         if quarterly_test:
             test_paths.add(quarterly_test["node_id"].split("::", 1)[0])
+        cash_test = cash_oracle["test_ref"] if cash_oracle else None
+        if cash_test:
+            test_paths.add(CASH_TEST)
         loader = by_resource.get(path)
         installed = installed_resources.get(path)
         historical = historical_resources.get(path)
@@ -1289,6 +1476,10 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         if installed and "reviewed_original" in installed and not original:
             status = "unknown"
             rationale = "The installed scope has no tracked reviewed-original receipt."
+        if cash_oracle:
+            status = cash_oracle["status"]
+            rationale = cash_oracle["rationale"]
+            manifests.add(cash_oracle["manifest"])
         if quarterly and path != QUARTERLY_MANIFEST:
             manifests.add(QUARTERLY_MANIFEST)
         if quarterly_test and status == "test":
@@ -1314,6 +1505,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 if installed and "consumer_path" in installed
                 else set()
             )
+            | ({cash_oracle["owner_path"]} if cash_oracle else set())
             | ({QUARTERLY_REFERENCE} if quarterly else set())
             | (
                 {"docs/acceptance/issue-495-acceptance.md"}
@@ -1327,7 +1519,11 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 "status": status,
                 "owner": ledger[path]["owner"]
                 if path in ledger
-                else "Fundamental Service",
+                else (
+                    "Fundamental Service cash-continuation verification (#639)"
+                    if cash_oracle
+                    else "Fundamental Service"
+                ),
                 "blob": blobs[path],
                 "sha256": candidate["sha256"],
                 "consumer_paths": verified_paths,
@@ -1376,6 +1572,14 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             assets[-1]["installed_resource_evidence"] = installed
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
             assets[-1]["required_replay"] = replay
+        if cash_oracle:
+            assets[-1]["cash_oracle_evidence"] = cash_oracle
+            assets[-1]["recovery_locator"] = {"revision": target, "path": path}
+            assets[-1]["required_replay"] = (
+                "Verify #639 inputs from their Git bytes and replay the retained six-case verifier before moving them."
+            )
+        if cash_test:
+            assets[-1]["test_refs"] = [cash_test]
         if quarterly or quarterly_guide:
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
         if quarterly:
