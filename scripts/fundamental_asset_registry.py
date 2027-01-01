@@ -73,7 +73,11 @@ CASH_ORACLES = f"{CASH_FIXTURES}/oracles"
 CASH_COHORT = f"{CASH_FIXTURES}/issue639-cohort.json"
 CASH_ACCEPTANCE = "docs/acceptance/issue-639-runtime.json"
 CASH_VERIFIER = "fundamental-service/scripts/cash_continuations.py"
-CASH_COMPARATOR = "fundamental-service/scripts/provider_baseline.py"
+PROVIDER_VERIFIER = "fundamental-service/scripts/provider_baseline.py"
+PROVIDER_FIXTURES = "fundamental-service/tests/fixtures/provider-baseline"
+PROVIDER_RESULTS = "docs/acceptance/issue-625-results.json"
+PROVIDER_TEST = "fundamental-service/tests/test_provider_baseline.py"
+PROVIDER_REPLAY_REVISION = "a4bee375433328d5b074cf5b7bd4a8190fc55f59"
 CASH_EXPORTER = "fundamental-service/scripts/export_independent_cash_continuation.py"
 CASH_TEST = "fundamental-service/tests/test_cash_continuation_caller.py"
 CASH_TEST_NODE = "test_verified_source_refusal_does_not_claim_independent_cash_coverage"
@@ -1021,7 +1025,7 @@ def cash_oracle_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]
         (
             "relations",
             "file",
-            CASH_COMPARATOR,
+            PROVIDER_VERIFIER,
             "compare_relations",
             "index_path.read_bytes()",
             'index_path.parent / entry["file"]',
@@ -1151,6 +1155,168 @@ def cash_oracle_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]
             "rationale": rationale,
             "test_ref": None,
         }
+    return references
+
+
+def provider_baseline_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
+    """Bind fixture reads to the #625 publication and refusal outcomes."""
+    cohort_path = f"{PROVIDER_FIXTURES}/issue625-cohort.json"
+    if cohort_path not in blobs and not any(
+        path.startswith(f"{PROVIDER_FIXTURES}/") for path in blobs
+    ):
+        return {}
+
+    def read(path: str) -> bytes:
+        if path not in blobs or not (root / path).is_file():
+            raise ValueError(f"absent provider baseline input: {path}")
+        return (root / path).read_bytes()
+
+    cohort_raw = read(cohort_path)
+    cohort_sha = sha256(cohort_raw)
+    case_ids = Counter(case["case_id"] for case in json.loads(cohort_raw)["cases"])
+    results = json.loads(read(PROVIDER_RESULTS))
+    oracle_path = f"{PROVIDER_FIXTURES}/oracle/index.json"
+    oracle_raw = read(oracle_path)
+    oracle = json.loads(oracle_raw)
+    if (
+        oracle["cohort_sha256"] != cohort_sha
+        or results["cohort_sha256"] != cohort_sha
+        or any(
+            Counter(row["case_id"] for row in document["cases"]) != case_ids
+            for document in (oracle, results)
+        )
+    ):
+        raise ValueError("provider baseline cohort identities differ")
+    outcomes = {row["case_id"]: row for row in results["cases"]}
+    published = Counter(
+        row["case_id"]
+        for row in results["cases"]
+        if row["exit_code"] == 0
+        and row["outcome"] in {"correct_complete", "correct_partial"}
+        and row.get("independent_relations")
+    )
+    if any(
+        row["case_id"] not in published
+        and (row["outcome"] != "correct_refusal" or row["exit_code"] == 0)
+        for row in results["cases"]
+    ):
+        raise ValueError("provider baseline result has no reviewed disposition")
+    relations_path = f"{PROVIDER_FIXTURES}/relations/index.json"
+    relations_raw = read(relations_path)
+    relations = json.loads(relations_raw)
+    if (
+        results["relation_index_sha256"] != sha256(relations_raw)
+        or relations["frozen_original400_row_oracle_index_sha256"]
+        != oracle["original_frozen_index_sha256"]
+        or Counter(row["case_id"] for row in relations["cases"]) != published
+    ):
+        raise ValueError(
+            "provider baseline relation index differs from retained results"
+        )
+
+    functions = source_functions(root, PROVIDER_VERIFIER)
+    test_functions = source_functions(root, PROVIDER_TEST)
+    continuation_node = (
+        "test_actual_disclosed_continuation_preserves_unadmitted_outcome"
+    )
+    continuation_ref = {
+        "node_id": f"{PROVIDER_TEST}::{continuation_node}",
+        "condition": "PROVIDER_BASELINE_CONTINUATION_SELECTION",
+    }
+    original_digests = {}
+    references = {}
+    for kind, path, index, field, function, index_read, member_read in (
+        (
+            "oracle",
+            oracle_path,
+            oracle,
+            "path",
+            "verify",
+            "oracle_path.read_bytes()",
+            "oracle_file.read_bytes()",
+        ),
+        (
+            "relations",
+            relations_path,
+            relations,
+            "file",
+            "compare_relations",
+            "index_path.read_bytes()",
+            '(index_path.parent / entry["file"]).read_bytes()',
+        ),
+    ):
+        common = {
+            "status": "replay/qualification",
+            "consumer_path": PROVIDER_VERIFIER,
+            "consumer": function,
+            "retained_results": PROVIDER_RESULTS,
+            "replay_revision": PROVIDER_REPLAY_REVISION,
+            "verifier_sha256": results["verifier_sha256"],
+        }
+        references[path] = common | {
+            "manifest": cohort_path if kind == "oracle" else oracle_path,
+            "read_line": resource_expression_line(functions, function, index_read),
+            "test_ref": continuation_ref
+            | {
+                "line": resource_expression_line(
+                    test_functions, continuation_node, f'root / "{kind}/index.json"'
+                ),
+            },
+            "selection": f"--{kind}",
+        }
+        read_line = resource_expression_line(functions, function, member_read)
+        for row in index["cases"]:
+            case_id = row["case_id"]
+            if row[field] != f"{case_id}.json":
+                raise ValueError(f"provider baseline member path differs: {case_id}")
+            member = f"{PROVIDER_FIXTURES}/{kind}/{row[field]}"
+            raw = read(member)
+            if sha256(raw) != row["sha256"]:
+                raise ValueError(f"provider baseline member hash differs: {member}")
+            data = json.loads(raw)
+            outcome = outcomes[case_id]
+            if data["case_id"] != case_id or data["cohort_sha256"] != cohort_sha:
+                raise ValueError(
+                    f"provider baseline member case or cohort differs: {member}"
+                )
+            if kind == "oracle":
+                original_digests[case_id] = row["independent_original_oracle_sha256"]
+                if (
+                    outcome["source_oracle"] != member
+                    or data["source"]["sha256"] != row["source_sha256"]
+                    or data["independent_original_oracle_sha256"]
+                    != original_digests[case_id]
+                ):
+                    raise ValueError(
+                        f"provider baseline source oracle binding differs: {member}"
+                    )
+            elif (
+                outcome["independent_relations"]["oracle_sha256"] != row["sha256"]
+                or data["source_oracle_sha256"] != original_digests[case_id]
+                or row["source_oracle_sha256"] != original_digests[case_id]
+            ):
+                raise ValueError(
+                    f"provider baseline relation binding differs: {member}"
+                )
+            opened = case_id in published
+            references[member] = common | {
+                "status": "replay/qualification" if opened else "evidence",
+                "manifest": path,
+                "read_line": read_line if opened else None,
+                "case_id": case_id,
+                "outcome": outcome["outcome"],
+                "selection": f"cases[case_id].{field}",
+                "pinned_sha256": row["sha256"],
+            }
+            if not opened:
+                references[member]["consumer_path"] = PROVIDER_RESULTS
+                references[member]["consumer"] = "source_oracle"
+            if kind == "relations" and case_id == "uber_fy2025":
+                references[member]["test_ref"] = continuation_ref | {
+                    "line": resource_expression_line(
+                        test_functions, continuation_node, "compare_relations"
+                    ),
+                }
     return references
 
 
@@ -1385,6 +1551,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     consumers = test_consumers(root, blobs)
     quarterly_fixtures = quarterly_fixture_references(root, blobs)
     cash_oracles = cash_oracle_references(root, blobs)
+    provider_oracles = provider_baseline_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
     historical_resources = historical_qualification_resources(root, blobs)
     if by_resource.keys() & historical_resources.keys():
@@ -1439,12 +1606,16 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         test_paths.update(packet.get("bundle_consumers", []))
         quarterly = quarterly_fixtures.get(path)
         cash_oracle = cash_oracles.get(path)
+        provider_oracle = provider_oracles.get(path)
+        provider_test = provider_oracle.get("test_ref") if provider_oracle else None
         quarterly_test = quarterly["test_ref"] if quarterly else None
         if quarterly_test:
             test_paths.add(quarterly_test["node_id"].split("::", 1)[0])
         cash_test = cash_oracle["test_ref"] if cash_oracle else None
         if cash_test:
             test_paths.add(CASH_TEST)
+        if provider_test:
+            test_paths.add(PROVIDER_TEST)
         loader = by_resource.get(path)
         installed = installed_resources.get(path)
         historical = historical_resources.get(path)
@@ -1480,6 +1651,14 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             status = cash_oracle["status"]
             rationale = cash_oracle["rationale"]
             manifests.add(cash_oracle["manifest"])
+        if provider_oracle:
+            status = provider_oracle["status"]
+            rationale = (
+                "The retained #625 verifier opens this input on the checked publication path."
+                if status == "replay/qualification"
+                else "The #625 result retains the frozen source expectation for this refusal."
+            )
+            manifests.add(provider_oracle["manifest"])
         if quarterly and path != QUARTERLY_MANIFEST:
             manifests.add(QUARTERLY_MANIFEST)
         if quarterly_test and status == "test":
@@ -1506,6 +1685,11 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 else set()
             )
             | ({cash_oracle["owner_path"]} if cash_oracle else set())
+            | (
+                {provider_oracle["consumer_path"], PROVIDER_RESULTS}
+                if provider_oracle
+                else set()
+            )
             | ({QUARTERLY_REFERENCE} if quarterly else set())
             | (
                 {"docs/acceptance/issue-495-acceptance.md"}
@@ -1522,6 +1706,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 else (
                     "Fundamental Service cash-continuation verification (#639)"
                     if cash_oracle
+                    else "Fundamental Service provider baseline verification (#625)"
+                    if provider_oracle
                     else "Fundamental Service"
                 ),
                 "blob": blobs[path],
@@ -1580,6 +1766,17 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             )
         if cash_test:
             assets[-1]["test_refs"] = [cash_test]
+        if provider_oracle:
+            assets[-1]["provider_baseline_evidence"] = provider_oracle
+            assets[-1]["recovery_locator"] = {
+                "revision": PROVIDER_REPLAY_REVISION,
+                "path": path,
+            }
+            assets[-1]["required_replay"] = (
+                "Verify the Git bytes and run the original #625 verifier on the retained cohort."
+            )
+        if provider_test:
+            assets[-1]["test_refs"] = [provider_test]
         if quarterly or quarterly_guide:
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
         if quarterly:
