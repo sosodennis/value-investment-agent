@@ -18,7 +18,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .parser_action_contracts import ParserBuildIdentityV1
 from .award_disclosures import (
     AWARD_DISCLOSURE_ROLES,

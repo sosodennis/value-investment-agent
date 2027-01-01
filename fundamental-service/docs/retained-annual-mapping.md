@@ -135,11 +135,15 @@ four publications and twenty classifications. The [V14 evidence bundle](https://
 records its source maps and commands. V14 is a historical predecessor, not the
 current loaded policy.
 
-The installed V75 loader qualifies the mapping source contract move.
-The [V75 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v75/README.md)
-records the 91 executing sources and both replays. The loader checks the
-packaged V74 resource. The V75 verifier reads the original V74 replay
-outputs from the checkout.
+The installed V76 loader qualifies the parser output contract move.
+The [V76 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v76/README.md)
+records the 92 executing sources and both replays. The loader checks the
+packaged V75 resource. The V76 verifier reads the V75 replay outputs from
+the checkout.
+
+Apply the repository's formatting hooks to the qualification tools before
+freezing their hashes. If a tool changes after the freeze, regenerate the
+resource and verify its installed replay before committing the packet.
 
 ## Archive a superseded qualification
 

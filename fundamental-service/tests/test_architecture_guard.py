@@ -357,3 +357,37 @@ def test_mapping_evidence_cannot_import_automatic_mapping(tmp_path, statement):
         "forbidden import edge: fundamental_service.automatic_mapping_evidence -> "
         "fundamental_service.automatic_mapping" in failures
     )
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["contracts", "accounting_roles", "award_disclosures", "parser_output_contracts"],
+)
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "from .arelle_parser import ParsedXbrlFactV1",
+        "from . import arelle_parser",
+        "import fundamental_service.arelle_parser",
+    ],
+)
+def test_contract_and_accounting_readers_cannot_import_arelle_adapter(
+    tmp_path, source, statement
+):
+    import runpy
+
+    root = Path(__file__).resolve().parents[1]
+    graph_guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+    package = tmp_path / "fundamental_service"
+    package.mkdir()
+    (package / "arelle_parser.py").touch()
+    (package / f"{source}.py").write_text(statement + "\n")
+
+    failures, _ = graph_guard["check"](
+        package, root / "architecture-import-contract.json"
+    )
+    assert any(
+        f"forbidden import edge: fundamental_service.{source} -> "
+        "fundamental_service.arelle_parser" in failure
+        for failure in failures
+    )

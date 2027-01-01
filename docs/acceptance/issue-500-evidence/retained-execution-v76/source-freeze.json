@@ -1,0 +1,49 @@
+{
+  "branch_base_revision": "29717ca186a92e2619f9d18386e509187c1b10e7",
+  "candidate_revision": "163a011fbd7fdbd05a4b33e2a751fa5899b5c53c",
+  "changed_executing_sources": {
+    "accounting_roles.py": {
+      "after": "b02de7ce0245e679ed4dcf6dc2a8404be3e206a441c87dc6e8fdbca9c0709a71",
+      "before": "be1d4d8724c7e4ce723df22dd22db819864e97bf3867243937860cb7fc777e31",
+      "before_exists": true
+    },
+    "arelle_parser.py": {
+      "after": "7b5a86be5da4426b172386d13edf8237d56d90360e73144b36eec0599dcd559a",
+      "before": "1c95586d19eb4248e9a4fb08cef73d6cfa472f39384301bf9f56d4e8c83d6969",
+      "before_exists": true
+    },
+    "automatic_mapping.py": {
+      "after": "dcb072bc4181c9211fae6188cba0645719167d7ca96ee73faafea9ff81970e68",
+      "before": "069b7672e440cc423821d1f865fe1bff10327d0f8594778a9d1a8a54f75f5ab2",
+      "before_exists": true
+    },
+    "award_disclosures.py": {
+      "after": "444d405508fab4529916323b8c1d5fe33eee1e65a9bd3c1736fa910366830af8",
+      "before": "efe4372616473201ccb8cc823b5f7b808ef7dbcb1c2577f826291a5fb74c50d0",
+      "before_exists": true
+    },
+    "parser_output_contracts.py": {
+      "after": "4e917b4e6197936ee59a1467e988aacbf97087f0424ab9059cb767c5bf73d79b",
+      "before": null,
+      "before_exists": false
+    }
+  },
+  "executing_closure_digest": "e276fd6dafb7348b0cff3b7b1cc7712539ceba86683e3dc8d1b85fc8814dc6e1",
+  "executing_source_count": 92,
+  "outside_closure_changes": {
+    "retained_annual_mapping.py": {
+      "after_sha256": "8815702a283a6e82db0f9dd1fb14569cf5b6a0d70d747c579eea85a184054ae5",
+      "before_exists": true,
+      "before_sha256": "8815702a283a6e82db0f9dd1fb14569cf5b6a0d70d747c579eea85a184054ae5"
+    }
+  },
+  "predecessor_qualification_id": "issue500-original31b-execution-v75",
+  "predecessor_resource_sha256": "5a382a4e7c8b575433faa5d8345af7ec1e316ff8d5ba49920756005ce7e96c76",
+  "protocol": "issue500-retained-annual-successor-freeze-v76",
+  "qualification_tool_source_hashes": {
+    "build-candidate-resource.py": "4b04c4aa6962af02c2cc137458a90d2cab1818c060a4d9e59b052f65e4eddf2a",
+    "freeze-v76.py": "68a88b837f40d9aefa9cc7e46e37fc87197d89b03273232eaf8bfd7b43a90db0",
+    "verify-v76.py": "08805fcc66d7f762cb833631642099e213712dfdbca0b213c2dc5a54ddab3f67"
+  },
+  "revalidation_disposition": "full-candidate-and-installed-loader-replay"
+}

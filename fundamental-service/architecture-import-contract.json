@@ -43,6 +43,22 @@
   ],
   "forbidden_edges": [
     {
+      "source": "fundamental_service.contracts",
+      "target": "fundamental_service.arelle_parser"
+    },
+    {
+      "source": "fundamental_service.accounting_roles",
+      "target": "fundamental_service.arelle_parser"
+    },
+    {
+      "source": "fundamental_service.award_disclosures",
+      "target": "fundamental_service.arelle_parser"
+    },
+    {
+      "source": "fundamental_service.parser_output_contracts",
+      "target": "fundamental_service.arelle_parser"
+    },
+    {
       "source": "fundamental_service.equity_coverage",
       "target": "fundamental_service.app"
     },
