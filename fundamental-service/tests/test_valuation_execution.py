@@ -113,6 +113,8 @@ def test_valuation_worker_preserves_health_and_expires_queued_work(
 def test_valuation_diagnostic_records_queue_worker_deadline_without_body(
     monkeypatch, caplog, diagnostics_enabled
 ):
+    import fundamental_service.app as app_module
+
     started, release = Event(), Event()
 
     def execute(self, value, *, deadline_at, **kwargs):
@@ -121,6 +123,13 @@ def test_valuation_diagnostic_records_queue_worker_deadline_without_body(
         return {"completed": True}
 
     monkeypatch.setattr(FundamentalApplication, "uncertainty_valuation", execute)
+    fail_after = app_module.fail_after
+
+    def expire_while_worker_is_busy(seconds):
+        # Start the timeout at the queue so request admission can finish first.
+        return fail_after(0 if started.is_set() else seconds)
+
+    monkeypatch.setattr(app_module, "fail_after", expire_while_worker_is_busy)
     payload = _with_uncertainty_digest(
         _bind_initial_policy(make_valuation()).model_dump(mode="json")
     ).model_dump(mode="json")
@@ -155,7 +164,6 @@ def test_valuation_diagnostic_records_queue_worker_deadline_without_body(
                         json=make_internal_envelope(
                             payload,
                             correlation_id="trace-second",
-                            deadline_at=datetime.now(UTC) + timedelta(milliseconds=100),
                         ),
                     ),
                     1,
