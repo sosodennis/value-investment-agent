@@ -81,6 +81,8 @@ PROVIDER_REPLAY_REVISION = "a4bee375433328d5b074cf5b7bd4a8190fc55f59"
 SEC_FIXTURES = "fundamental-service/tests/fixtures/sec-edgar"
 SEC_CAPTURE = f"{SEC_FIXTURES}/capture_manifest.json"
 SEC_DTS_READER = "fundamental-service/scripts/issue_507_dts_evidence_core.py"
+PUBLIC_SOURCE_FIXTURES = "fundamental-service/tests/fixtures/public-sources"
+PUBLIC_SOURCE_MANIFEST = f"{PUBLIC_SOURCE_FIXTURES}/manifest.json"
 CASH_EXPORTER = "fundamental-service/scripts/export_independent_cash_continuation.py"
 CASH_TEST = "fundamental-service/tests/test_cash_continuation_caller.py"
 CASH_TEST_NODE = "test_verified_source_refusal_does_not_claim_independent_cash_coverage"
@@ -1509,6 +1511,104 @@ def sec_capture_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]
     return refs
 
 
+def public_source_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
+    """Register the manifest reader and tests that parse the retained FDIC report."""
+    if PUBLIC_SOURCE_MANIFEST not in blobs:
+        if any(path.startswith(f"{PUBLIC_SOURCE_FIXTURES}/") for path in blobs):
+            raise ValueError("absent public source capture manifest")
+        return {}
+    manifest_raw = (root / PUBLIC_SOURCE_MANIFEST).read_bytes()
+    manifest = json.loads(manifest_raw)
+    if manifest["capture_version"] != "public-source-capture-v1":
+        raise ValueError("unsupported public source capture version")
+
+    public_test = "fundamental-service/tests/test_public_source.py"
+    integrity_node = "test_captured_macro_and_vintage_fixtures_have_stable_hashes"
+    public_functions = source_functions(root, public_test)
+    bank_test = "fundamental-service/tests/test_bank_family.py"
+    bank_functions = source_functions(root, bank_test)
+    report_name = "fdic-jpmorgan-financials-20260630.json"
+    bank_constants = dict(
+        item
+        for node in ast.parse((root / bank_test).read_text()).body
+        if (item := assignment(node)) is not None
+    )
+    if ast.literal_eval(bank_constants["REPORT_FIXTURE"]) != report_name:
+        raise ValueError("FDIC report fixture selector differs")
+    bank_manifest_line = resource_expression_line(
+        bank_functions, "fdic_source", '(FIXTURE_ROOT / "manifest.json").read_text()'
+    )
+    bank_refs = [
+        {
+            "node_id": f"{bank_test}::{node}",
+            "line": resource_expression_line(
+                bank_functions, node, "(FIXTURE_ROOT / REPORT_FIXTURE).read_bytes()"
+            ),
+        }
+        for node in (
+            "test_captured_fdic_report_does_not_claim_issuer_mapping",
+            "test_fdic_parser_rejects_hash_and_certificate_mismatch",
+        )
+    ]
+    integrity_ref = {
+        "node_id": f"{public_test}::{integrity_node}",
+        "line": resource_expression_line(
+            public_functions, integrity_node, "(fixture_root / path).read_bytes()"
+        ),
+    }
+    refs = {
+        PUBLIC_SOURCE_MANIFEST: {
+            "capture_version": manifest["capture_version"],
+            "captured_at": manifest["captured_at"],
+            "pinned_sha256": sha256(manifest_raw),
+            "test_refs": [
+                {
+                    "node_id": integrity_ref["node_id"],
+                    "line": resource_expression_line(
+                        public_functions,
+                        integrity_node,
+                        '(fixture_root / "public-sources" / "manifest.json").read_text()',
+                    ),
+                },
+                *[
+                    dict(ref, line=bank_manifest_line, reader="fdic_source")
+                    for ref in bank_refs
+                ],
+            ],
+        }
+    }
+    for entry in manifest["sources"]:
+        name = PurePosixPath(entry["path"]).name
+        path = f"{PUBLIC_SOURCE_FIXTURES}/{name}"
+        if entry["path"] != f"public-sources/{name}" or path in refs:
+            raise ValueError(
+                f"duplicate or invalid public source capture member: {path}"
+            )
+        if path not in blobs or not (root / path).is_file():
+            raise ValueError(f"absent public source capture member: {path}")
+        raw = (root / path).read_bytes()
+        if sha256(raw) != entry["sha256"]:
+            raise ValueError(f"public source capture member hash differs: {path}")
+        if len(raw) != entry["bytes"]:
+            raise ValueError(
+                f"public source capture member byte length differs: {path}"
+            )
+        if entry["http_status"] != 200:
+            raise ValueError(
+                f"public source capture member HTTP status differs: {path}"
+            )
+        refs[path] = {
+            "manifest": PUBLIC_SOURCE_MANIFEST,
+            "selector": entry["path"],
+            "pinned_sha256": entry["sha256"],
+            "source": entry,
+            "test_refs": [integrity_ref, *(bank_refs if name == report_name else [])],
+        }
+    if f"{PUBLIC_SOURCE_FIXTURES}/{report_name}" not in refs:
+        raise ValueError("absent FDIC report in public source capture manifest")
+    return refs
+
+
 def manifest_inputs(
     root: Path,
     prefix: str,
@@ -1742,6 +1842,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     cash_oracles = cash_oracle_references(root, blobs)
     provider_oracles = provider_baseline_references(root, blobs)
     sec_captures = sec_capture_references(root, blobs)
+    public_sources = public_source_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
     historical_resources = historical_qualification_resources(root, blobs)
     if by_resource.keys() & historical_resources.keys():
@@ -1798,6 +1899,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         cash_oracle = cash_oracles.get(path)
         provider_oracle = provider_oracles.get(path)
         sec_capture = sec_captures.get(path)
+        public_source = public_sources.get(path)
         provider_test = provider_oracle.get("test_ref") if provider_oracle else None
         quarterly_test = quarterly["test_ref"] if quarterly else None
         if quarterly_test:
@@ -1807,9 +1909,11 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             test_paths.add(CASH_TEST)
         if provider_test:
             test_paths.add(PROVIDER_TEST)
-        if sec_capture:
+        captured_fixture = sec_capture or public_source
+        if captured_fixture:
             test_paths.update(
-                ref["node_id"].split("::")[0] for ref in sec_capture["test_refs"]
+                ref["node_id"].split("::", 1)[0]
+                for ref in captured_fixture["test_refs"]
             )
         loader = by_resource.get(path)
         installed = installed_resources.get(path)
@@ -1858,6 +1962,10 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             if sec_manifest := sec_capture.get("manifest"):
                 manifests.add(sec_manifest)
             rationale = "The SEC capture integrity test reads these exact fixture bytes. Preserve the manifest pin and recorded consumer controls."
+        if public_source:
+            if public_manifest := public_source.get("manifest"):
+                manifests.add(public_manifest)
+            rationale = "The public source capture integrity test reads these exact fixture bytes."
         if quarterly and path != QUARTERLY_MANIFEST:
             manifests.add(QUARTERLY_MANIFEST)
         if quarterly_test and status == "test":
@@ -1914,6 +2022,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                     if provider_oracle
                     else "Fundamental Service SEC capture verification"
                     if sec_capture
+                    else "Fundamental Service public source capture verification"
+                    if public_source
                     else "Fundamental Service"
                 ),
                 "blob": blobs[path],
@@ -1989,6 +2099,13 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
             assets[-1]["required_replay"] = (
                 "Verify the SEC capture integrity test and the recorded source or parser controls before moving a fixture."
+            )
+        if public_source:
+            assets[-1]["public_source_capture_evidence"] = public_source
+            assets[-1]["test_refs"] = public_source["test_refs"]
+            assets[-1]["recovery_locator"] = {"revision": target, "path": path}
+            assets[-1]["required_replay"] = (
+                "Run capture integrity and the recorded FDIC parser controls before moving a fixture."
             )
         if quarterly or quarterly_guide:
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
