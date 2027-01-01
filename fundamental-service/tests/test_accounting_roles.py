@@ -1,5 +1,9 @@
+import subprocess
+import sys
 from datetime import date, timedelta
 from decimal import Decimal, Inexact, ROUND_DOWN, localcontext
+
+from pathlib import Path
 
 import pytest
 
@@ -651,6 +655,63 @@ def test_accounting_value_keeps_sources_and_roundtrips(disposition, expected):
     verify_accounting_role_evidence(fact, mapping, snapshot)
     assert canonical_fact_digest(fact) == canonical_fact_digest(restored)
     assert _candidates(snapshot, report, mapping) == (candidate,)
+
+
+def test_canonical_accounting_fact_validates_without_loading_arelle_adapter():
+    snapshot, report, mapping = _fixture(disposition="derived")
+    (candidate,) = _candidates(snapshot, report, mapping)
+    fact = candidate.canonical_fact(quality=QualityStatus.VERIFIED)
+    src = Path(__file__).resolve().parents[1] / "src"
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-I",
+            "-c",
+            """
+import json
+import sys
+from decimal import Decimal
+from pathlib import Path
+
+src = Path(sys.argv[1])
+sys.path.insert(0, str(src))
+from fundamental_service import contracts
+from fundamental_service.serialization import canonical_bytes
+
+assert Path(contracts.__file__).resolve().is_relative_to(src)
+data = sys.stdin.buffer.read()
+fact = contracts.CanonicalFactV1.model_validate_json(data)
+assert fact.value == Decimal("120")
+assert fact.accounting_evidence.source_facts
+assert canonical_bytes(fact) == data
+for patch, message in (
+    ({"accounting_evidence": None}, "require their source evidence"),
+    ({"decimals": 42}, "differs from its source-bound accounting evidence"),
+    ({"accession_number": "wrong-source"}, "differs from its source-bound accounting evidence"),
+):
+    try:
+        contracts.CanonicalFactV1.model_validate_json(json.dumps(json.loads(data) | patch))
+    except ValueError as error:
+        assert message in str(error), error
+    else:
+        raise AssertionError(f"accepted invalid accounting evidence: {patch}")
+
+assert "fundamental_service.arelle_parser" not in sys.modules, (
+    sys.modules["fundamental_service.arelle_parser"].__file__
+)
+from fundamental_service.arelle_parser import ParsedXbrlFactV1
+assert type(fact.accounting_evidence.source_facts[0]) is ParsedXbrlFactV1
+""",
+            str(src),
+        ],
+        input=canonical_bytes(fact),
+        capture_output=True,
+        timeout=15,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr.decode()
 
 
 @pytest.mark.parametrize(

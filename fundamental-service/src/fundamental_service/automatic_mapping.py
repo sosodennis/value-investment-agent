@@ -429,6 +429,7 @@ def automatic_mapping_policy_digest() -> str:
         "lease_liability_mapping.py",
         "accounting_roles.py",
         "arelle_parser.py",
+        "parser_output_contracts.py",
         "parser_action_contracts.py",
         "parser_action_identity.py",
         "parser_native_closure.py",

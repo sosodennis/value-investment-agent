@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING, Any, Literal
 from lxml import etree
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
 
+from .parser_output_contracts import ParsedXbrlFactV1 as ParsedXbrlFactV1
 from .historical_dqc import (
     HistoricalDqcExecution,
     execution_for,
@@ -404,41 +405,6 @@ class ArelleValidationProfileV1(BaseModel):
             assert selected is not None
             payload["historical_dqc_axis_config"] = selected.axis_config_sha256
         return sha256_digest(payload)
-
-
-class ParsedXbrlFactV1(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    concept: str = Field(min_length=1)
-    namespace_uri: str | None = None
-    value: str
-    context_id: str = Field(min_length=1)
-    unit: str | None = None
-    decimals: str | None = None
-    entity_scheme: str | None = None
-    entity_identifier: str | None = None
-    period_start: date | None = None
-    period_end: date | None = None
-    instant: date | None = None
-    dimensions: tuple[tuple[str, str], ...] = ()
-    dimension_namespace_uris: tuple[tuple[str, str | None, str | None], ...] = Field(
-        default=(), exclude_if=lambda value: not value
-    )
-    is_numeric: bool = False
-    scale: int = 0
-    consolidation_scope: str = "unknown"
-    security_scope: str = "unknown"
-
-    @model_validator(mode="after")
-    def dimension_namespaces_match_context(self) -> "ParsedXbrlFactV1":
-        if self.dimension_namespace_uris and (
-            tuple(item[0] for item in self.dimension_namespace_uris)
-            != tuple(sorted(axis for axis, _ in self.dimensions))
-            or len({item[0] for item in self.dimension_namespace_uris})
-            != len(self.dimension_namespace_uris)
-        ):
-            raise ValueError("dimension namespaces must cover the exact context axes")
-        return self
 
 
 def _typed_dimension_member_identity(

@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation
 import re
 from typing import Final
 
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 
 AWARD_DISCLOSURE_SCOPE: Final = "restricted_stock_nonvested_aggregate"
 AWARD_DISCLOSURE_POLICY = "standard-restricted-stock-aggregate-disclosures-v1"
