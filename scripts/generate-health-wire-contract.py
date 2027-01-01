@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+from inspect import getsource
 import subprocess
 from pathlib import Path
 
@@ -33,14 +34,9 @@ class HealthTransportModel(BaseModel):
 
 
 def render() -> str:
-    parser_source = (OWNER / "arelle_parser.py").read_text()
-    parsed_fact = next(
-        node
-        for node in ast.parse(parser_source).body
-        if isinstance(node, ast.ClassDef) and node.name == "ParsedXbrlFactV1"
-    )
-    parsed_text = ast.get_source_segment(parser_source, parsed_fact)
-    assert parsed_text is not None
+    from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
+
+    parsed_text = getsource(ParsedXbrlFactV1).rstrip()
     source = (OWNER / "health_contracts.py").read_text()
     declarations = [
         ast.get_source_segment(source, node)
