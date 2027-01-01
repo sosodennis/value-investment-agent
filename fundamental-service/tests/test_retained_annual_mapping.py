@@ -81,7 +81,28 @@ def _assert_latest_successor_chain(resource_root, v71, policy):
         for source, digest in v74["executing_sources"].items()
         if digest != v75["executing_sources"][source]
     } == {"automatic_mapping.py", "automatic_mapping_evidence.py"}
-    assert policy._executing_sources == v75["executing_sources"]
+    v76_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v76.json"
+    ).read_bytes()
+    v76 = json.loads(v76_raw)
+    assert hashlib.sha256(v76_raw).hexdigest() == (
+        retained._PARSER_OUTPUT_V76_QUALIFICATION_SHA256
+    )
+    assert v76["qualification_id"] == "issue500-original31b-execution-v76"
+    assert v76["executing_sources"].keys() == v75["executing_sources"].keys() | {
+        "parser_output_contracts.py",
+    }
+    assert {
+        source
+        for source, digest in v75["executing_sources"].items()
+        if digest != v76["executing_sources"][source]
+    } == {
+        "accounting_roles.py",
+        "arelle_parser.py",
+        "automatic_mapping.py",
+        "award_disclosures.py",
+    }
+    assert policy._executing_sources == v76["executing_sources"]
 
 
 def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current():
@@ -748,6 +769,7 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
         "metadata.py",
         "metadata_budget.py",
         "automatic_mapping_evidence.py",
+        "parser_output_contracts.py",
         "mapping_computation.py",
     ],
 )

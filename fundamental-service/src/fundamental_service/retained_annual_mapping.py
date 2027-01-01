@@ -254,6 +254,9 @@ _MAPPING_COMPUTATION_V74_QUALIFICATION_SHA256 = (
 _MAPPING_EVIDENCE_V75_QUALIFICATION_SHA256 = (
     "5a382a4e7c8b575433faa5d8345af7ec1e316ff8d5ba49920756005ce7e96c76"
 )
+_PARSER_OUTPUT_V76_QUALIFICATION_SHA256 = (
+    "2213c918db4f3dca6107fbc6ba8a566876af77beecf68fa9f22b68ea93736402"
+)
 _APPROVED = object()
 
 
@@ -359,6 +362,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue500-original31b-execution-v73",
         "issue500-original31b-execution-v74",
         "issue500-original31b-execution-v75",
+        "issue500-original31b-execution-v76",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -1755,10 +1759,34 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         or sha256_digest(v75.executing_sources) != v75.executing_closure_digest
     ):
         raise _unavailable()
+    v76_path = path.with_name("retained-annual-mapping-31b-execution-500-v76.json")
+    v76_raw = v76_path.read_bytes()
+    if hashlib.sha256(v76_raw).hexdigest() != _PARSER_OUTPUT_V76_QUALIFICATION_SHA256:
+        raise _unavailable()
+    v76 = RetainedAnnualExecutionQualificationV1.model_validate_json(v76_raw)
+    if (
+        v76.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v76.qualification_id != "issue500-original31b-execution-v76"
+        or v76.executing_sources.keys()
+        != v75.executing_sources.keys() | {"parser_output_contracts.py"}
+        or {
+            name
+            for name, digest in v75.executing_sources.items()
+            if v76.executing_sources[name] != digest
+        }
+        != {
+            "accounting_roles.py",
+            "arelle_parser.py",
+            "automatic_mapping.py",
+            "award_disclosures.py",
+        }
+        or sha256_digest(v76.executing_sources) != v76.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=v75.executing_sources,
+        executing_sources=v76.executing_sources,
     )
     policy._require_current()
     return policy
