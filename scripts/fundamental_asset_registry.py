@@ -422,13 +422,216 @@ def fiscal_primary_resource_references(
     return references
 
 
+def source_functions(root: Path, path: str) -> dict[str, ast.FunctionDef]:
+    tree = ast.parse((root / path).read_text())
+    return {
+        node.name: node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
+    }
+
+
+def reviewed_runtime_profiles(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
+    references = {}
+    for filename, module, reader, consumer_module, consumer, call, test, keys in (
+        (
+            "health-input-registry-v1.json",
+            "health_inputs",
+            "mapping_profile",
+            "health_inputs",
+            "supplemental_inputs",
+            "mapping_profile()",
+            "test_health_metrics.py::test_supplement_selector_preserves_precision_and_rejects_source_defects",
+            [
+                "issuer_id",
+                "accession_number",
+                "primary_sha256",
+                "cutoff",
+                "dates",
+                "unit",
+            ],
+        ),
+        (
+            "peer-cohort-ev-annual-v1.json",
+            "peer_publications",
+            "peer_cohort",
+            "application/service",
+            "prepare_peer_comparison",
+            "peer_cohort(request.cohort_id)",
+            "test_peer_comparison.py::test_served_selection_citations_contain_authored_summaries_not_raw_excerpts",
+            ["cohort_id"],
+        ),
+        (
+            "segment-input-registry-v1.json",
+            "segment_inputs",
+            "segment_mapping_profile",
+            "segment_inputs",
+            "segment_inputs",
+            "segment_mapping_profile()",
+            "test_segment_analysis.py::test_mapping_missing_and_conflicting_facts_are_source_failures",
+            ["issuer_id", "currency", "accession_number", "primary_sha256", "cutoff"],
+        ),
+    ):
+        path = f"{RESOURCES}/{filename}"
+        if path not in blobs:
+            raise ValueError(f"untracked packaged resource: {path}")
+        owner = f"{PACKAGE}/{module}.py"
+        caller = f"{PACKAGE}/{consumer_module}.py"
+        read_line = resource_expression_line(
+            source_functions(root, owner),
+            reader,
+            f'files("fundamental_service").joinpath("resources/{filename}").read_bytes()',
+        )
+        data = json.loads((root / path).read_bytes())
+        references[path] = {
+            "owner_path": owner,
+            "consumer_path": caller,
+            "consumer": consumer,
+            "selection_line": resource_expression_line(
+                source_functions(root, caller), consumer, call
+            ),
+            "reader": reader,
+            "read_line": read_line,
+            "selection": {"keys": keys, "cohort_id": data.get("cohort_id")},
+            "protocol": data.get("protocol"),
+            "pinned_sha256": None,
+            "integrity": "The owner validates the typed JSON. The registry records the raw SHA.",
+            "manifest": None,
+            "test_node": f"fundamental-service/tests/{test}",
+        }
+    path, evidence = deployed_source_use_reference(root, blobs)
+    references[path] = evidence
+    return references
+
+
+def deployed_source_use_reference(
+    root: Path, blobs: dict[str, str]
+) -> tuple[str, dict]:
+    manifest = "compose/verification/docker-compose.personal-local-sources.json"
+    file_key = "FUNDAMENTAL_SOURCE_USE_POLICY_FILE"
+    digest_key = "FUNDAMENTAL_SOURCE_USE_POLICY_DIGEST"
+    selector = json.loads((root / manifest).read_bytes())["services"][
+        "fundamental-service"
+    ]["environment"]
+    path = selector[file_key].removeprefix("/app/src/")
+    expected_path = "fundamental_service/resources/personal-local-source-use-v1.json"
+    if path != expected_path or f"fundamental-service/src/{path}" not in blobs:
+        raise ValueError("personal-local source policy deployment path is unexpected")
+    path = f"fundamental-service/src/{path}"
+    data = json.loads((root / path).read_bytes())
+    pin = selector[digest_key]
+    if sha256(canonical_json(data)) != pin:
+        raise ValueError("personal-local source policy pin mismatch")
+    owner = f"{PACKAGE}/source_use_deployment.py"
+    caller = f"{PACKAGE}/app.py"
+    reader = "load_runtime_source_use_policy"
+    functions = source_functions(root, owner)
+    for expression in (
+        f'os.getenv("{file_key}")',
+        f'os.getenv("{digest_key}")',
+        "policy.digest != expected_digest",
+    ):
+        resource_expression_line(functions, reader, expression)
+    return path, {
+        "owner_path": owner,
+        "consumer_path": caller,
+        "consumer": "create_runtime_app",
+        "selection_line": resource_expression_line(
+            source_functions(root, caller), "create_runtime_app", f"{reader}()"
+        ),
+        "reader": reader,
+        "read_line": resource_expression_line(
+            functions, reader, "Path(file_value).read_bytes()"
+        ),
+        "selection": {
+            "file_env": file_key,
+            "digest_env": digest_key,
+            "canonical_policy_digest": pin,
+        },
+        "protocol": data["policy_version"],
+        "pinned_sha256": None,
+        "integrity": "Opt-in deployment pins the canonical policy digest.",
+        "manifest": manifest,
+        "test_node": (
+            "fundamental-service/tests/test_personal_local_source_policy.py::"
+            "test_opt_in_catalog_preserves_market_rules_and_records_owner_scope"
+        ),
+    }
+
+
+HISTORICAL_LOADER_SNAPSHOTS = {
+    "sec-identity-v1": ("c91302ac096eec6e997c439940443929a4a0b387", {}),
+    "v6": (
+        "9566bb0bc201402eef7d3ae65ea37face04170f6",
+        {"equity_coverage.py": "d904b79c0977fb159271fee1842752be8f35df5e"},
+    ),
+}
+
+
+def historical_qualification_resources(
+    root: Path, blobs: dict[str, str]
+) -> dict[str, dict]:
+    """Identify resources needed only by an exact historical loader and source closure."""
+    result = {}
+    for version, (revision, source_revisions) in HISTORICAL_LOADER_SNAPSHOTS.items():
+        filename = f"retained-annual-mapping-31b-execution-500-{version}.json"
+        path = f"{RESOURCES}/{filename}"
+        if path not in blobs:
+            raise ValueError(f"untracked historical qualification: {path}")
+        loader_source = git(root, "show", f"{revision}:{LOADER}")
+        links = loader_links(loader_source)
+        link = links[filename]
+        raw = (root / path).read_bytes()
+        historical = git(root, "show", f"{revision}:{path}").encode()
+        if raw != historical or sha256(raw) != link["pinned_sha256"]:
+            raise ValueError(f"historical loader pin mismatch: {path}")
+        resource = json.loads(raw)
+        sources = resource["executing_sources"]
+        if (
+            resource["qualification_id"] != f"issue500-original31b-execution-{version}"
+            or sha256(canonical_json(sources)) != resource["executing_closure_digest"]
+        ):
+            raise ValueError(f"historical qualification identity differs: {path}")
+        for name, digest in sources.items():
+            source_revision = source_revisions.get(name, revision)
+            source_path = f"{PACKAGE}/{name}"
+            source_bytes = git(
+                root, "show", f"{source_revision}:{source_path}"
+            ).encode()
+            if sha256(source_bytes) != digest:
+                raise ValueError(f"historical executing source differs: {source_path}")
+        predecessors = []
+        for name in link["predecessors"]:
+            predecessor = f"{RESOURCES}/{name}"
+            predecessor_bytes = git(root, "show", f"{revision}:{predecessor}").encode()
+            pin = links[name]["pinned_sha256"]
+            if sha256(predecessor_bytes) != pin:
+                raise ValueError(f"historical predecessor pin mismatch: {predecessor}")
+            predecessors.append(
+                {"path": predecessor, "revision": revision, "sha256": pin}
+            )
+        result[path] = {
+            "revision": revision,
+            "loader_path": LOADER,
+            "loader_sha256": sha256(loader_source.encode()),
+            "loader_read_line": link["line"],
+            "loader_pin_line": link["pin_line"],
+            "identity": resource["qualification_id"],
+            "pinned_sha256": link["pinned_sha256"],
+            "executing_closure_digest": resource["executing_closure_digest"],
+            "executing_source_count": len(sources),
+            "original_certificate_sha256": resource["original_certificate_sha256"],
+            "source_revisions": source_revisions,
+            "predecessors": predecessors,
+        }
+    return result
+
+
 def packaged_resource_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
-    """Bind DQC date and reviewed fiscal coverage files to their installed readers.
+    """Bind DQC dates and reviewed accounting resources to their installed readers.
 
     Match the owning reader expressions so a declaration alone cannot prove use.
     A reader rewrite requires reviewing and updating these bindings.
     """
-    references = {}
+    references = reviewed_runtime_profiles(root, blobs)
     for kind, module, consumer, producer, test_file in (
         (
             "dqc",
@@ -1000,6 +1203,9 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     consumers = test_consumers(root, blobs)
     quarterly_fixtures = quarterly_fixture_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
+    historical_resources = historical_qualification_resources(root, blobs)
+    if by_resource.keys() & historical_resources.keys():
+        raise ValueError("historical qualification has a current loader consumer")
     packets = qualification_packets(root, blobs, refs, consumers, archived_blobs)
     patterns = package_patterns(root)
     audit = build_inventory(root, tracked_paths=list(blobs))
@@ -1054,6 +1260,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             test_paths.add(quarterly_test["node_id"].split("::", 1)[0])
         loader = by_resource.get(path)
         installed = installed_resources.get(path)
+        historical = historical_resources.get(path)
         if installed:
             if not packaged:
                 raise ValueError(
@@ -1070,6 +1277,9 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             archived=False,
             packaged=packaged,
         )
+        if historical:
+            status = "replay/qualification"
+            rationale = "An installed historical loader pins these bytes and its exact source closure."
         if path in ledger and ledger[path]["disposition"] != "retain":
             raise ValueError(f"tracked asset contradicts path ledger: {path}")
         manifests = manifest_consumers[path]
@@ -1099,6 +1309,11 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             | {read["path"] for read in verifier_reads}
             | ({original["receipt_path"]} if original else set())
             | ({loader_path} if loader_path else set())
+            | (
+                {installed["consumer_path"]}
+                if installed and "consumer_path" in installed
+                else set()
+            )
             | ({QUARTERLY_REFERENCE} if quarterly else set())
             | (
                 {"docs/acceptance/issue-495-acceptance.md"}
@@ -1136,18 +1351,31 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 "rationale": rationale,
             }
         )
+        if historical:
+            assets[-1]["historical_loader_evidence"] = historical
+            assets[-1]["recovery_locator"] = {
+                "revision": historical["revision"],
+                "path": path,
+            }
+            assets[-1]["required_replay"] = (
+                "Rebuild the historical wheel using the pinned source revisions and "
+                "replay valid, missing, and corrupt resource controls before moving this resource."
+            )
         if installed:
-            if installed["pinned_sha256"] is None:
+            integrity = installed.get("integrity")
+            if integrity:
+                assets[-1]["rationale"] = integrity
+                replay = "Run the installed reader with valid, missing and corrupt bytes before moving this resource."
+            elif installed["pinned_sha256"] is None:
                 assets[-1]["rationale"] = (
                     "The installed fiscal registry loader reads this manifest. The mapping policy binds its parsed contents."
                 )
+                replay = "Replay the installed fiscal registry and its mapping policy before moving this manifest."
+            else:
+                replay = "Run the installed consumer and its hash-refusal control before moving this resource."
             assets[-1]["installed_resource_evidence"] = installed
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
-            assets[-1]["required_replay"] = (
-                "Replay the installed fiscal registry and its mapping policy before moving this manifest."
-                if installed["pinned_sha256"] is None
-                else "Run the installed consumer and its hash-refusal control before moving this resource."
-            )
+            assets[-1]["required_replay"] = replay
         if quarterly or quarterly_guide:
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
         if quarterly:
