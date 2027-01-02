@@ -39,7 +39,7 @@ from fundamental_service.fiscal_admission_history import (
     PostgresFiscalAdmissionHistory,
 )
 from fundamental_service.fiscal_focus_witness import FiscalFocusValidatorAuthorityV1
-from fundamental_service.fiscal_discovery import FiscalDiscoveryEvidenceV1
+from fundamental_service.fiscal_validation_contracts import FiscalDiscoveryEvidenceV1
 from fundamental_service.parser_action_contracts import ParserActionResultV2
 from fundamental_service.sec_capture import sec_response_artifact_id
 from fundamental_service.artifact_evidence import read_retained_artifact

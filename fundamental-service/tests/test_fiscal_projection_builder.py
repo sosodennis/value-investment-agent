@@ -23,7 +23,7 @@ from fundamental_service.fiscal_candidate_contracts import (
     FiscalCandidateClassificationBindingV1,
     VerifiedClassifiedCandidateSource,
 )
-from fundamental_service.fiscal_discovery import FiscalDiscoveryEvidenceV1
+from fundamental_service.fiscal_validation_contracts import FiscalDiscoveryEvidenceV1
 from fundamental_service.fiscal_projection_builder import FiscalProjectionBuilder
 from fundamental_service.fiscal_source_closure import FiscalSourceMetadataRead
 from fundamental_service.fiscal_statement_mapping import (
@@ -94,7 +94,7 @@ class SyntheticDiscoveryPort:
 
 
 def synthetic_prepared_source_binding(evidence, reference):
-    from fundamental_service.fiscal_parser_evidence import (
+    from fundamental_service.fiscal_source_closure import (
         fiscal_source_closure_contract_digest,
     )
     from fundamental_service.fiscal_validation_contracts import (

@@ -36,8 +36,8 @@ from ..fiscal_candidate_contracts import (
     FiscalSourceUseScopeV1,
     VerifiedClassifiedCandidateSource,
 )
+from .. import fiscal_preparation_ports
 from ..fiscal_candidate_preparation import (
-    CurrentFiscalCandidate,
     fiscal_preparation_executable_digest,
     _candidate_actor,
 )
@@ -50,7 +50,7 @@ from ..fiscal_read_contracts import (
     FiscalSourceInspectionV1,
     FiscalSourceDocumentV1,
 )
-from ..fiscal_read_projection import assemble_fiscal_result as assemble_fiscal_result
+from .. import fiscal_read_projection
 from ..fiscal_release_contracts import (
     FiscalPublishV2,
     FiscalReleaseCanaryV2,
@@ -88,7 +88,7 @@ _ConsumedValue = TypeVar("_ConsumedValue")
 class FiscalDisplayReaderPort(Protocol):
     def replay_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
-    ) -> CurrentFiscalCandidate: ...
+    ) -> fiscal_preparation_ports.CurrentFiscalCandidate: ...
 
     def _new_closed_release_read(
         self,
@@ -808,7 +808,7 @@ class FiscalReleaseReader:
             )
             for index, use in enumerate(content.source_uses)
         )
-        return assemble_fiscal_result(
+        return fiscal_read_projection.assemble_fiscal_result(
             request, manifest, observed.envelope.approved, projection, source_uses
         )
 

@@ -17,11 +17,11 @@ from .automatic_mapping import (
     AUTOMATIC_MAPPING_INPUT_ROLE,
     AutomaticMappingDecisionV1,
     AutomaticMappingRequestV1,
-    AutomaticMappingSourceV1,
     automatic_mapping_policy_digest,
     automatic_mapping_proposals,
     evaluate_automatic_mapping,
 )
+from .automatic_mapping_evidence import AutomaticMappingSourceV1
 from .automatic_mapping_batch import (
     AutomaticMappingBatchDecisionV1,
     AutomaticMappingBatchRequestV1,

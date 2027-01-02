@@ -17,13 +17,7 @@ from .fiscal_source_closure import (
     _FiscalSourceArtifactRead,
 )
 from .fiscal_source_contracts import FiscalFilingV1
-from .fiscal_validation_contracts import (
-    FiscalCandidateV1 as FiscalCandidateV1,
-    FiscalDiscoveryEvidenceV1 as FiscalDiscoveryEvidenceV1,
-    FiscalDiscoveryRequestV1 as FiscalDiscoveryRequestV1,
-    FiscalSelectionV1 as FiscalSelectionV1,
-    FiscalSourceCaptureV1 as FiscalSourceCaptureV1,
-)
+from . import fiscal_validation_contracts
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
 from .sec_capture import (
     RetainedSecSourceAdapter,
@@ -39,7 +33,8 @@ from .source_errors import SnapshotError
 
 
 def required_fiscal_history_files(
-    source: SecSubmissionsV1, request: FiscalDiscoveryRequestV1
+    source: SecSubmissionsV1,
+    request: fiscal_validation_contracts.FiscalDiscoveryRequestV1,
 ) -> tuple[str, ...]:
     lower_bound = request.valuation_timestamp.date() - timedelta(
         days=request.lookback_days
@@ -108,11 +103,11 @@ def _preferred_originals(
 
 
 def select_fiscal_filings(
-    request: FiscalDiscoveryRequestV1,
+    request: fiscal_validation_contracts.FiscalDiscoveryRequestV1,
     sources: Iterable[tuple[str, SecRecentFilingsV1]],
     *,
     target_accession: str | None = None,
-) -> FiscalSelectionV1:
+) -> fiscal_validation_contracts.FiscalSelectionV1:
     records: dict[tuple[str, str], tuple[dict[str, object], set[str]]] = {}
     for source_digest, rows in sources:
         rows.require_aligned_columns()
@@ -152,7 +147,7 @@ def select_fiscal_filings(
     conflicts = {
         accession for accession, digests in by_accession.items() if len(digests) > 1
     }
-    candidates: list[FiscalCandidateV1] = []
+    candidates: list[fiscal_validation_contracts.FiscalCandidateV1] = []
     eligible: list[FiscalFilingV1] = []
     global_issues: set[str] = set()
     amendments_by_period: dict[date, list[str]] = defaultdict(list)
@@ -225,7 +220,7 @@ def select_fiscal_filings(
                 else:
                     global_issues.add("FISCAL_METADATA_INVALID")
         candidates.append(
-            FiscalCandidateV1(
+            fiscal_validation_contracts.FiscalCandidateV1(
                 accession_number=accession,
                 raw_form=raw_form,
                 record_digest=digest,
@@ -253,7 +248,7 @@ def select_fiscal_filings(
                 (target.form, target_accession)
             }:
                 global_issues.add("FISCAL_REPORT_PERIOD_CONFLICT")
-        return FiscalSelectionV1(
+        return fiscal_validation_contracts.FiscalSelectionV1(
             candidates=tuple(candidates),
             selected=tuple(matches) if not global_issues else (),
             issue_codes=tuple(sorted(global_issues)),
@@ -286,7 +281,7 @@ def select_fiscal_filings(
             global_issues.add("FISCAL_LATEST_PERIOD_UNAVAILABLE")
             continue
         selected.append(chosen)
-    return FiscalSelectionV1(
+    return fiscal_validation_contracts.FiscalSelectionV1(
         candidates=tuple(candidates),
         selected=tuple(selected) if not global_issues else (),
         issue_codes=tuple(sorted(global_issues)),
@@ -299,7 +294,7 @@ class FiscalDiscoveryStore(EvidenceArtifactStore, SecCaptureStore, Protocol):
 
 @dataclass(frozen=True)
 class _CapturedPage:
-    source: FiscalSourceCaptureV1
+    source: fiscal_validation_contracts.FiscalSourceCaptureV1
     record: ArtifactRecordV1 | None = None
     payload: bytes | None = None
 
@@ -343,7 +338,9 @@ class FiscalDiscovery:
         return now
 
     def _adapter(
-        self, request: FiscalDiscoveryRequestV1, check_deadline: Callable[[], datetime]
+        self,
+        request: fiscal_validation_contracts.FiscalDiscoveryRequestV1,
+        check_deadline: Callable[[], datetime],
     ) -> RetainedSecSourceAdapter:
         return RetainedSecSourceAdapter(
             self._provider,
@@ -383,18 +380,22 @@ class FiscalDiscovery:
         if retained is not None:
             receipt, record, response = retained
             return _CapturedPage(
-                FiscalSourceCaptureV1(filename=filename, receipt=receipt),
+                fiscal_validation_contracts.FiscalSourceCaptureV1(
+                    filename=filename, receipt=receipt
+                ),
                 record,
                 response.content,
             )
         return _CapturedPage(
-            FiscalSourceCaptureV1(
+            fiscal_validation_contracts.FiscalSourceCaptureV1(
                 filename=filename, receipt=None, issue_codes=codes, retryable=retryable
             )
         )
 
     def _history_names(
-        self, request: FiscalDiscoveryRequestV1, payload: bytes | None
+        self,
+        request: fiscal_validation_contracts.FiscalDiscoveryRequestV1,
+        payload: bytes | None,
     ) -> tuple[str, ...]:
         if payload is None:
             return ()
@@ -406,11 +407,11 @@ class FiscalDiscovery:
 
     def _assess(
         self,
-        request: FiscalDiscoveryRequestV1,
+        request: fiscal_validation_contracts.FiscalDiscoveryRequestV1,
         pages: tuple[_CapturedPage, ...],
         *,
         target_accession: str | None = None,
-    ) -> FiscalSelectionV1:
+    ) -> fiscal_validation_contracts.FiscalSelectionV1:
         sources = tuple(page.source for page in pages)
         if not sources or sources[0].filename != f"CIK{request.cik}.json":
             raise ValueError("fiscal discovery must start with issuer submissions")
@@ -462,7 +463,7 @@ class FiscalDiscovery:
             )
         )
         issues.update(selection.issue_codes)
-        return FiscalSelectionV1(
+        return fiscal_validation_contracts.FiscalSelectionV1(
             candidates=selection.candidates,
             selected=() if issues else selection.selected,
             issue_codes=tuple(sorted(issues)),
@@ -495,7 +496,7 @@ class FiscalDiscovery:
 
     def read(
         self, artifact_id: str, *, deadline_at: datetime
-    ) -> FiscalDiscoveryEvidenceV1:
+    ) -> fiscal_validation_contracts.FiscalDiscoveryEvidenceV1:
         with self._operation(deadline_at):
             check_deadline = partial(self._before_deadline, deadline_at)
             record = self._current_record(artifact_id, check_deadline)
@@ -525,7 +526,9 @@ class FiscalDiscovery:
             reader = _FiscalSourceArtifactRead(self._artifacts, check, artifact_id)
             content = FiscalSourceContentRead(self._content, check)
             raw = reader.read(artifact_id)
-            evidence = FiscalDiscoveryEvidenceV1.model_validate_json(raw)
+            evidence = fiscal_validation_contracts.FiscalDiscoveryEvidenceV1.model_validate_json(
+                raw
+            )
             record = reader.get(artifact_id)
             if (
                 evidence.artifact_id != artifact_id
@@ -597,20 +600,21 @@ class FiscalDiscovery:
     def read_current_with_metadata(
         self, artifact_id: str, *, deadline_at: datetime
     ) -> tuple[
-        FiscalDiscoveryEvidenceV1, tuple[tuple[str, ArtifactRecordV1 | None], ...]
+        fiscal_validation_contracts.FiscalDiscoveryEvidenceV1,
+        tuple[tuple[str, ArtifactRecordV1 | None], ...],
     ]:
         current = self.read_current_inputs(artifact_id, deadline_at=deadline_at)
         return current.evidence, current.records
 
     def read_current(
         self, artifact_id: str, *, deadline_at: datetime
-    ) -> FiscalDiscoveryEvidenceV1:
+    ) -> fiscal_validation_contracts.FiscalDiscoveryEvidenceV1:
         return self.read_current_inputs(artifact_id, deadline_at=deadline_at).evidence
 
     def read_for_validation(
         self, artifact_id: str, accession_number: str, *, deadline_at: datetime
     ) -> tuple[
-        FiscalDiscoveryRequestV1,
+        fiscal_validation_contracts.FiscalDiscoveryRequestV1,
         FiscalFilingV1,
         tuple[tuple[str, ArtifactRecordV1 | None], ...],
     ]:
@@ -659,7 +663,9 @@ class FiscalDiscovery:
             check_deadline()
             raw = reader.read(artifact_id)
             check_deadline()
-            evidence = FiscalDiscoveryEvidenceV1.model_validate_json(raw)
+            evidence = fiscal_validation_contracts.FiscalDiscoveryEvidenceV1.model_validate_json(
+                raw
+            )
             if (
                 record.artifact_id != artifact_id
                 or record.status != "valid"
@@ -760,9 +766,14 @@ class FiscalDiscovery:
 
     def _completed(
         self,
-        request: FiscalDiscoveryRequestV1,
+        request: fiscal_validation_contracts.FiscalDiscoveryRequestV1,
         check_deadline: Callable[[], datetime],
-    ) -> tuple[FiscalDiscoveryEvidenceV1, ArtifactPublicationV1] | None:
+    ) -> (
+        tuple[
+            fiscal_validation_contracts.FiscalDiscoveryEvidenceV1, ArtifactPublicationV1
+        ]
+        | None
+    ):
         artifact_id = f"fiscal-discovery:{request.digest}"
         record = self._current_record(artifact_id, check_deadline)
         if record is None:
@@ -775,19 +786,29 @@ class FiscalDiscovery:
 
     def execute(
         self,
-        request: FiscalDiscoveryRequestV1,
+        request: fiscal_validation_contracts.FiscalDiscoveryRequestV1,
         *,
         deadline_at: datetime,
-    ) -> tuple[FiscalDiscoveryEvidenceV1, ArtifactPublicationV1]:
+    ) -> tuple[
+        fiscal_validation_contracts.FiscalDiscoveryEvidenceV1, ArtifactPublicationV1
+    ]:
         with self._operation(deadline_at):
             return self._execute(request, deadline_at)
 
     def _execute(
-        self, request: FiscalDiscoveryRequestV1, deadline_at: datetime
-    ) -> tuple[FiscalDiscoveryEvidenceV1, ArtifactPublicationV1]:
+        self,
+        request: fiscal_validation_contracts.FiscalDiscoveryRequestV1,
+        deadline_at: datetime,
+    ) -> tuple[
+        fiscal_validation_contracts.FiscalDiscoveryEvidenceV1, ArtifactPublicationV1
+    ]:
         check_deadline = partial(self._before_deadline, deadline_at)
         check_deadline()
-        request = FiscalDiscoveryRequestV1.model_validate_json(canonical_bytes(request))
+        request = (
+            fiscal_validation_contracts.FiscalDiscoveryRequestV1.model_validate_json(
+                canonical_bytes(request)
+            )
+        )
         if completed := self._completed(request, check_deadline):
             return completed
         with self._capture_lock(sha256_digest(("fiscal-discovery", request.digest))):
@@ -800,10 +821,12 @@ class FiscalDiscovery:
 
     def _publish(
         self,
-        request: FiscalDiscoveryRequestV1,
+        request: fiscal_validation_contracts.FiscalDiscoveryRequestV1,
         deadline_at: datetime,
         check_deadline: Callable[[], datetime],
-    ) -> tuple[FiscalDiscoveryEvidenceV1, ArtifactPublicationV1]:
+    ) -> tuple[
+        fiscal_validation_contracts.FiscalDiscoveryEvidenceV1, ArtifactPublicationV1
+    ]:
         if request.valuation_timestamp > check_deadline():
             raise SecSourceError(
                 "FISCAL_CUTOFF_IN_FUTURE",
@@ -821,7 +844,7 @@ class FiscalDiscovery:
             ),
         )
         check_deadline()
-        evidence = FiscalDiscoveryEvidenceV1(
+        evidence = fiscal_validation_contracts.FiscalDiscoveryEvidenceV1(
             request=request,
             sources=tuple(page.source for page in pages),
             selection=self._assess(request, pages),

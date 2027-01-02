@@ -30,6 +30,8 @@ from fundamental_service.operating_scenario_contracts import (
     OperatingScenarioV1,
     ScenarioObservationSetV1,
     ScenarioPeriodCalendarV1,
+)
+from fundamental_service.operating_scenario_policy import (
     UNRESOLVED_CLASSES,
     BASELINE_SOURCE_POLICY,
     scenario_policy_digest,

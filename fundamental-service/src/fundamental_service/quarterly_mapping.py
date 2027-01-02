@@ -79,10 +79,9 @@ from .quarterly_accounting_contracts import (
     Q3_PERIOD_END,
     Q3_RAW_CONTENT_HASH,
     QuarterlyCurrentDebtMappingDecisionV1,
-    QuarterlyMappingDecisionV1 as QuarterlyMappingDecisionArtifactV1,
     QuarterlyParserEvidencePackageV1,
-    QuarterlySourceReceiptRefV1 as QuarterlySourceReceiptRefV1,
 )
+from . import quarterly_accounting_contracts
 from .quarterly_capital_fact_set import (
     QuarterlyCapitalFactSetV1,
     build_quarterly_capital_fact_set,
@@ -405,7 +404,9 @@ def _read_content(
 
 
 def _read_receipt(
-    ref: QuarterlySourceReceiptRefV1, *, artifacts: MappingInputReader
+    ref: quarterly_accounting_contracts.QuarterlySourceReceiptRefV1,
+    *,
+    artifacts: MappingInputReader,
 ) -> tuple[SecResponseReceiptV1, bytes]:
     record = require_retained_artifact(artifacts, ref.receipt_ref)
     raw = read_retained_artifact(artifacts, ref.receipt_ref)
@@ -1469,8 +1470,8 @@ def prepare_quarterly_capital_fact_set(
         artifacts=artifacts,
         build_checks=build_checks or ParserBuildChecks(),
     )
-    adapter = TypeAdapter(QuarterlyMappingDecisionArtifactV1)
-    decisions: list[QuarterlyMappingDecisionArtifactV1] = []
+    adapter = TypeAdapter(quarterly_accounting_contracts.QuarterlyMappingDecisionV1)
+    decisions: list[quarterly_accounting_contracts.QuarterlyMappingDecisionV1] = []
     for ref in request.mapping_decision_refs:
         record = require_retained_artifact(artifacts, ref)
         raw = read_retained_artifact(artifacts, ref)

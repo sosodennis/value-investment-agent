@@ -10,10 +10,10 @@ import pytest
 import fundamental_service.fiscal_discovery as discovery_module
 from fundamental_service.fiscal_discovery import (
     FiscalDiscovery,
-    FiscalDiscoveryRequestV1,
     required_fiscal_history_files,
     select_fiscal_filings,
 )
+from fundamental_service.fiscal_validation_contracts import FiscalDiscoveryRequestV1
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_capture import (
     SecFiscalSubmissionsCaptureScopeV1,

@@ -281,7 +281,7 @@ from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
 from fundamental_service.fiscal_source_producer_runtime import FiscalSourceProducerInstallationV1, FiscalSourceProducerRuntime
 from fundamental_service.fiscal_source_closure import FiscalSourceClosure
-from fundamental_service.fiscal_discovery import FiscalDiscoveryEvidenceV1
+from fundamental_service.fiscal_validation_contracts import FiscalDiscoveryEvidenceV1
 from fundamental_service.fiscal_validation_contracts import FiscalOriginalValidationEvidenceV1
 from fundamental_service.metadata import PostgresMetadataStore, PostgresArtifactStore, PostgresContentStore
 from fundamental_service.serialization import canonical_bytes
@@ -396,7 +396,9 @@ def test_preparation_orphan_restore_refuses_old_epoch_and_fresh_job_succeeds(
         FiscalSourceProducerRuntime,
     )
     from fundamental_service.fiscal_source_closure import FiscalSourceClosure
-    from fundamental_service.fiscal_discovery import FiscalDiscoveryEvidenceV1
+    from fundamental_service.fiscal_validation_contracts import (
+        FiscalDiscoveryEvidenceV1,
+    )
     from test_fiscal_history_recovery import target_pin
     from test_fiscal_admission_history import _temporary_database
 

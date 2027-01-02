@@ -11,7 +11,8 @@ from .operating_label_contracts import (
     OperatingScenarioComparisonV1,
     OperatingScenarioErrorV1,
 )
-from .operating_scenario_contracts import ScenarioPeriodInputsV1, scenario_policy_digest
+from .operating_scenario_contracts import ScenarioPeriodInputsV1
+from .operating_scenario_policy import scenario_policy_digest
 from .operating_scenarios import (
     build_scenario_history,
     replay_operating_scenarios,

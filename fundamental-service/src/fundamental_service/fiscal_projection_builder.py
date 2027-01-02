@@ -38,16 +38,9 @@ from .fiscal_candidate_contracts import (
     VerifiedRawSourceForCandidateV1,
     _TrustedCandidateCorrectness,
 )
-from .fiscal_discovery import FiscalDiscovery, FiscalDiscoveryEvidenceV1
-from .fiscal_preparation_ports import (
-    CurrentFiscalCandidate,
-    FiscalCandidateMaterialization as FiscalCandidateMaterialization,
-    FiscalCandidatePreparationPort,
-    FiscalCandidateReadOperation,
-    FiscalDisplayCandidateRead,
-    FiscalReleaseCandidateRead,
-    _ActualDerivationInput,
-)
+from .fiscal_discovery import FiscalDiscovery
+from .fiscal_validation_contracts import FiscalDiscoveryEvidenceV1
+from . import fiscal_preparation_ports
 from .fiscal_projection_storage import (
     INPUT_STORAGE_ROLE,
     RESULT_STORAGE_ROLE,
@@ -218,8 +211,12 @@ class _MaterializationRead:
         self.children = ExitStack()
         self.sources: list[_RawMaterializedSource | _ClassifiedMaterializedSource] = []
         self.approvals: list[tuple[FiscalStatementMappingBatchV1, ArtifactRefV1]] = []
-        self.image: FiscalCandidateMaterialization | None = None
-        self._actual_input: _ActualDerivationInput | None = None
+        self.image: fiscal_preparation_ports.FiscalCandidateMaterialization | None = (
+            None
+        )
+        self._actual_input: fiscal_preparation_ports._ActualDerivationInput | None = (
+            None
+        )
         self._actual_content_readsets: tuple[FiscalSourceContentReadSet, ...] = ()
         self._owners = (
             owner.discovery,
@@ -315,7 +312,9 @@ class _MaterializationRead:
         ):
             raise _invalid("fiscal materialization configured owner or policy changed")
 
-    def _actual_derivation_input(self) -> _ActualDerivationInput:
+    def _actual_derivation_input(
+        self,
+    ) -> fiscal_preparation_ports._ActualDerivationInput:
         try:
             self._require_local()
             if self._actual_input is not None or isinstance(
@@ -323,7 +322,7 @@ class _MaterializationRead:
             ):
                 raise _invalid("actual derivation input is not available")
             assert self.image is not None
-            baseline = _ActualDerivationInput(
+            baseline = fiscal_preparation_ports._ActualDerivationInput(
                 self,
                 self.reader,
                 deepcopy(self.image),
@@ -336,7 +335,9 @@ class _MaterializationRead:
             self.close()
             raise
 
-    def _require_actual_input(self, baseline: _ActualDerivationInput) -> None:
+    def _require_actual_input(
+        self, baseline: fiscal_preparation_ports._ActualDerivationInput
+    ) -> None:
         self._require_local()
         if (
             self._actual_input is not baseline
@@ -348,7 +349,7 @@ class _MaterializationRead:
         ):
             raise _invalid("actual derivation input changed")
 
-    def current(self) -> FiscalCandidateMaterialization:
+    def current(self) -> fiscal_preparation_ports.FiscalCandidateMaterialization:
         try:
             self._require_local()
             owner = self.owner
@@ -396,7 +397,7 @@ class _MaterializationRead:
                     "current owner consumption differs from its prepared correctness"
                 )
             owner._budget(self.deadline_at)
-            return FiscalCandidateMaterialization(
+            return fiscal_preparation_ports.FiscalCandidateMaterialization(
                 self.image.content,
                 self.image.projection,
                 tuple(
@@ -414,7 +415,9 @@ class _MaterializationRead:
 
 
 class _CurrentMaterializationRead(_MaterializationRead):
-    def _bind_actual_input(self, baseline: _ActualDerivationInput) -> None:
+    def _bind_actual_input(
+        self, baseline: fiscal_preparation_ports._ActualDerivationInput
+    ) -> None:
         self._require_local()
         baseline.owner._require_actual_input(baseline)
         if (
@@ -462,7 +465,8 @@ class FiscalProjectionBuilder:
         pin: FiscalValidationPinV1,
         mapping_approvals: FiscalMappingVerifier | None,
         mapping_publications: FiscalMappingApprovalOwner | None = None,
-        preparation: FiscalCandidatePreparationPort | None = None,
+        preparation: fiscal_preparation_ports.FiscalCandidatePreparationPort
+        | None = None,
         classifications: FiscalCandidateClassificationPort | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
@@ -916,7 +920,7 @@ class FiscalProjectionBuilder:
             deadline_at=deadline_at,
         )
         correctness = self._correctness(content, read)
-        read.image = FiscalCandidateMaterialization(
+        read.image = fiscal_preparation_ports.FiscalCandidateMaterialization(
             content,
             projection,
             tuple(record for _, record in reader.records if record is not None),
@@ -1108,7 +1112,7 @@ class FiscalProjectionBuilder:
         command: FiscalPrepareCandidateCommandV2,
         *,
         deadline_at: datetime,
-    ) -> CurrentFiscalCandidate:
+    ) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         if self.preparation is None:
             raise SnapshotError(
                 "FISCAL_CANDIDATE_PREPARATION_UNCONFIGURED",
@@ -1126,7 +1130,7 @@ class FiscalProjectionBuilder:
 
     def verify_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
-    ) -> CurrentFiscalCandidate:
+    ) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         if self.preparation is None:
             raise SnapshotError(
                 "FISCAL_CANDIDATE_PREPARATION_UNCONFIGURED",
@@ -1136,7 +1140,7 @@ class FiscalProjectionBuilder:
 
     def open_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
-    ) -> FiscalCandidateReadOperation:
+    ) -> fiscal_preparation_ports.FiscalCandidateReadOperation:
         if self.preparation is None:
             raise SnapshotError(
                 "FISCAL_CANDIDATE_PREPARATION_UNCONFIGURED",
@@ -1146,7 +1150,7 @@ class FiscalProjectionBuilder:
 
     def _open_display_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
-    ) -> FiscalDisplayCandidateRead:
+    ) -> fiscal_preparation_ports.FiscalDisplayCandidateRead:
         if self.preparation is None:
             raise _invalid("candidate reader is not configured")
         return self.preparation._open_display_candidate(
@@ -1159,7 +1163,7 @@ class FiscalProjectionBuilder:
         *,
         deadline_at: datetime,
         budget: FiscalClosureReadBudget,
-    ) -> FiscalReleaseCandidateRead:
+    ) -> fiscal_preparation_ports.FiscalReleaseCandidateRead:
         if self.preparation is None:
             raise _invalid("candidate reader is not configured")
         return self.preparation._open_release_candidate(
@@ -1168,7 +1172,7 @@ class FiscalProjectionBuilder:
 
     def replay_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
-    ) -> CurrentFiscalCandidate:
+    ) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         if self.preparation is None:
             raise _invalid("full replay requires its read-only deployment composition")
         return self.preparation.replay_candidate(reference, deadline_at=deadline_at)
@@ -1712,7 +1716,7 @@ class FiscalProjectionBuilder:
             basis_review_ref=review_ref,
             source_replay_refs=tuple(source_replay_refs),
         )
-        read.image = FiscalCandidateMaterialization(
+        read.image = fiscal_preparation_ports.FiscalCandidateMaterialization(
             content=candidate,
             projection=projection,
             source_evidence=tuple(source_evidence),

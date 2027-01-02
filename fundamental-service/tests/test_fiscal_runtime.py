@@ -18,7 +18,7 @@ from fundamental_service.annual_discovery import AnnualDiscoveryRequestV1
 from fundamental_service.app import create_runtime_app
 from fundamental_service.arelle_parser import _directory_hash
 from fundamental_service.data_releases import DataReleaseTrustRootsV1
-from fundamental_service.fiscal_discovery import FiscalDiscoveryRequestV1
+from fundamental_service.fiscal_validation_contracts import FiscalDiscoveryRequestV1
 from fundamental_service.metadata import (
     PostgresMetadataStore,
     _BoundedArtifactObservation,

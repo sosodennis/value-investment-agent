@@ -10,12 +10,14 @@ from pydantic import ValidationError
 from fundamental_service.operating_label_contracts import ConditionalLabelRequestV1
 from fundamental_service.operating_labels import replay_operating_comparison
 from fundamental_service.operating_scenario_contracts import (
+    OperatingScenarioRequestV1,
+)
+from fundamental_service.operating_scenario_policy import (
     BASELINE_SCENARIO_POLICY,
     BASELINE_SOURCE_POLICY,
-    OperatingScenarioRequestV1,
+    UnconsumedBaselineCapexV1,
     scenario_policy_digest,
 )
-from fundamental_service.operating_scenario_policy import UnconsumedBaselineCapexV1
 from fundamental_service.operating_scenarios import (
     build_scenario_history,
     replay_operating_scenarios,

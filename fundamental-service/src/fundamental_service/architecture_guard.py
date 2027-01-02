@@ -17,10 +17,76 @@ LEGACY_AUTH_MARKERS = (
     "require" + "_auth",
 )
 PROHIBITED_SYMBOL_IMPORTS = {
+    "fundamental_service.automatic_mapping": frozenset({"AutomaticMappingSourceV1"}),
     "fundamental_service.snapshots": frozenset({"SnapshotError"}),
     "fundamental_service.arelle_parser": frozenset({"ParsedXbrlFactV1"}),
+    "fundamental_service.fiscal_candidate_preparation": frozenset(
+        {
+            "CurrentFiscalCandidate",
+            "FiscalCandidateRead",
+            "FiscalCandidateMaterialization",
+            "FiscalCandidateMaterializer",
+            "FiscalMaterializationRead",
+        }
+    ),
+    "fundamental_service.fiscal_projection_builder": frozenset(
+        {
+            "CurrentFiscalCandidate",
+            "FiscalCandidateMaterialization",
+            "FiscalCandidatePreparationPort",
+            "FiscalCandidateReadOperation",
+            "FiscalDisplayCandidateRead",
+            "FiscalReleaseCandidateRead",
+            "_ActualDerivationInput",
+        }
+    ),
+    "fundamental_service.fiscal_display_admission": frozenset(
+        {
+            "CurrentFiscalCandidate",
+            "FiscalCandidateRead",
+            "FiscalCandidateReaderPort",
+            "FiscalDisplayCandidateRead",
+        }
+    ),
+    "fundamental_service.fiscal_display_contracts": frozenset(
+        {"CurrentFiscalCandidate"}
+    ),
+    "fundamental_service.fiscal_discovery": frozenset(
+        {
+            "FiscalCandidateV1",
+            "FiscalDiscoveryEvidenceV1",
+            "FiscalDiscoveryRequestV1",
+            "FiscalSelectionV1",
+            "FiscalSourceCaptureV1",
+        }
+    ),
+    "fundamental_service.fiscal_parser_evidence": frozenset(
+        {"fiscal_source_closure_contract_digest"}
+    ),
+    "fundamental_service.operating_scenario_contracts": frozenset(
+        {
+            "BASELINE_SCENARIO_POLICY",
+            "BASELINE_SOURCE_POLICY",
+            "CORE_FIELDS",
+            "PARENT_CONCEPTS",
+            "SCENARIO_POLICY",
+            "UNRESOLVED_CLASSES",
+            "UnconsumedBaselineCapexV1",
+            "scenario_policy_digest",
+        }
+    ),
+    "fundamental_service.quarterly_capital_fact_set": frozenset(
+        {"QuarterlyMappingDecisionV1"}
+    ),
     "fundamental_service.quarterly_mapping": frozenset(
-        {"Q3_VALIDATION_PROFILE_DIGEST"}
+        {
+            "QuarterlyMappingDecisionArtifactV1",
+            "QuarterlySourceReceiptRefV1",
+            "Q3_VALIDATION_PROFILE_DIGEST",
+        }
+    ),
+    "fundamental_service.release.fiscal_releases": frozenset(
+        {"assemble_fiscal_result"}
     ),
     "fundamental_service.uncertainty": frozenset(
         {"ScenarioV1", "SensitivityRequestV1"}

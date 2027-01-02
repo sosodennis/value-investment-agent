@@ -53,8 +53,11 @@ from fundamental_service.quarterly_mapping import (
     QuarterlyCurrentDebtMappingDecisionV1,
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
     QuarterlyAssetPerimeterMappingPreparationRequestV1,
-    QuarterlySourceReceiptRefV1,
     _read_receipt,
+)
+from fundamental_service.quarterly_accounting_contracts import (
+    QuarterlyMappingDecisionV1,
+    QuarterlySourceReceiptRefV1,
 )
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_capture import (
@@ -490,20 +493,16 @@ def test_public_quarterly_capital_fact_set_route_has_typed_openapi_contract():
     ].endswith("QuarterlyCapitalFactSetV1_")
 
 
-def test_quarterly_decision_contract_preserves_legacy_class_and_union_identity():
+def test_quarterly_decision_contract_is_imported_from_its_owner():
     from fundamental_service import quarterly_accounting_contracts
     from fundamental_service import quarterly_capital_fact_set
 
-    assert (
-        QuarterlyCurrentDebtMappingDecisionV1
-        is quarterly_accounting_contracts.QuarterlyCurrentDebtMappingDecisionV1
-        is quarterly_capital_fact_set.QuarterlyCurrentDebtMappingDecisionV1
+    assert QuarterlyMappingDecisionV1 is (
+        quarterly_accounting_contracts.QuarterlyMappingDecisionV1
     )
-    assert (
-        quarterly_mapping.QuarterlyMappingDecisionArtifactV1
-        is quarterly_capital_fact_set.QuarterlyMappingDecisionV1
-        is quarterly_accounting_contracts.QuarterlyMappingDecisionV1
-    )
+    assert not hasattr(quarterly_mapping, "QuarterlyMappingDecisionArtifactV1")
+    assert not hasattr(quarterly_mapping, "QuarterlySourceReceiptRefV1")
+    assert not hasattr(quarterly_capital_fact_set, "QuarterlyMappingDecisionV1")
 
 
 def test_public_fact_set_preparation_resolves_canonical_retained_decision_artifacts(

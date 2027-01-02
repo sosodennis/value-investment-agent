@@ -23,7 +23,10 @@ from .fiscal_candidate_contracts import (
     FiscalStatementCandidateV3,
 )
 from .fiscal_preparation_runtime import configured_fiscal_candidate_runtime
-from .fiscal_discovery import FiscalDiscoveryEvidenceV1, FiscalDiscoveryRequestV1
+from .fiscal_validation_contracts import (
+    FiscalDiscoveryEvidenceV1,
+    FiscalDiscoveryRequestV1,
+)
 from .fiscal_focus_witness import SignedFiscalDiagnosticFocusWitnessV1
 from .fiscal_source_validation import fiscal_validation_budget
 from .fiscal_validation_contracts import (

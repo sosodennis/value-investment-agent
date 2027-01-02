@@ -30,7 +30,7 @@ from ..fiscal_admission_history import (
     PostgresFiscalAdmissionHistory,
     ReadOnlyFiscalAdmissionHistory,
 )
-from ..fiscal_display_admission import FiscalCandidateReaderPort
+from ..fiscal_preparation_ports import FiscalCandidateReaderPort
 from ..fiscal_display_runtime import build_fiscal_display_reader
 from ..fiscal_preparation_runtime import (
     FiscalPreparationDeploymentV1,

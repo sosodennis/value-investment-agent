@@ -28,10 +28,10 @@ from .fiscal_candidate_contracts import (
     FiscalStatementCandidateV3,
 )
 from .fiscal_display_admission import (
-    FiscalCandidateReaderPort,
     FiscalDisplayAdmission,
     fiscal_display_executable_digest,
 )
+from .fiscal_preparation_ports import FiscalCandidateReaderPort
 from .fiscal_display_contracts import (
     CurrentFiscalDisplay,
     FiscalDisplayRequestV2,

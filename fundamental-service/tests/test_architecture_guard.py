@@ -119,6 +119,222 @@ def test_guard_rejects_removed_internal_symbol_imports(
     assert not check(tmp_path)
 
 
+@pytest.mark.parametrize(
+    ("module", "symbol", "owner"),
+    [
+        ("automatic_mapping", "AutomaticMappingSourceV1", "automatic_mapping_evidence"),
+        (
+            "fiscal_candidate_preparation",
+            "CurrentFiscalCandidate",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_candidate_preparation",
+            "FiscalCandidateRead",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_candidate_preparation",
+            "FiscalCandidateMaterialization",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_candidate_preparation",
+            "FiscalCandidateMaterializer",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_candidate_preparation",
+            "FiscalMaterializationRead",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "CurrentFiscalCandidate",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "FiscalCandidateMaterialization",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "FiscalCandidatePreparationPort",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "FiscalCandidateReadOperation",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "FiscalDisplayCandidateRead",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "FiscalReleaseCandidateRead",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "_ActualDerivationInput",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_display_admission",
+            "CurrentFiscalCandidate",
+            "fiscal_preparation_ports",
+        ),
+        ("fiscal_display_admission", "FiscalCandidateRead", "fiscal_preparation_ports"),
+        (
+            "fiscal_display_admission",
+            "FiscalCandidateReaderPort",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_display_admission",
+            "FiscalDisplayCandidateRead",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_display_contracts",
+            "CurrentFiscalCandidate",
+            "fiscal_preparation_ports",
+        ),
+        ("fiscal_discovery", "FiscalCandidateV1", "fiscal_validation_contracts"),
+        (
+            "fiscal_discovery",
+            "FiscalDiscoveryEvidenceV1",
+            "fiscal_validation_contracts",
+        ),
+        ("fiscal_discovery", "FiscalDiscoveryRequestV1", "fiscal_validation_contracts"),
+        ("fiscal_discovery", "FiscalSelectionV1", "fiscal_validation_contracts"),
+        ("fiscal_discovery", "FiscalSourceCaptureV1", "fiscal_validation_contracts"),
+        (
+            "fiscal_parser_evidence",
+            "fiscal_source_closure_contract_digest",
+            "fiscal_source_closure",
+        ),
+        (
+            "operating_scenario_contracts",
+            "BASELINE_SCENARIO_POLICY",
+            "operating_scenario_policy",
+        ),
+        (
+            "operating_scenario_contracts",
+            "BASELINE_SOURCE_POLICY",
+            "operating_scenario_policy",
+        ),
+        ("operating_scenario_contracts", "CORE_FIELDS", "operating_scenario_policy"),
+        (
+            "operating_scenario_contracts",
+            "PARENT_CONCEPTS",
+            "operating_scenario_policy",
+        ),
+        (
+            "operating_scenario_contracts",
+            "SCENARIO_POLICY",
+            "operating_scenario_policy",
+        ),
+        (
+            "operating_scenario_contracts",
+            "UNRESOLVED_CLASSES",
+            "operating_scenario_policy",
+        ),
+        (
+            "operating_scenario_contracts",
+            "UnconsumedBaselineCapexV1",
+            "operating_scenario_policy",
+        ),
+        (
+            "operating_scenario_contracts",
+            "scenario_policy_digest",
+            "operating_scenario_policy",
+        ),
+        (
+            "quarterly_capital_fact_set",
+            "QuarterlyMappingDecisionV1",
+            "quarterly_accounting_contracts",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyMappingDecisionArtifactV1",
+            "quarterly_accounting_contracts",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlySourceReceiptRefV1",
+            "quarterly_accounting_contracts",
+        ),
+        ("release.fiscal_releases", "assemble_fiscal_result", "fiscal_read_projection"),
+    ],
+)
+def test_guard_rejects_removed_owner_reexport_paths(tmp_path, module, symbol, owner):
+    source = tmp_path / "src/fundamental_service/consumer.py"
+    source.parent.mkdir(parents=True)
+    source.write_text(f"from fundamental_service.{module} import {symbol}\n")
+
+    failures = check(tmp_path)
+
+    assert any(
+        "prohibited compatibility symbol import" in failure and symbol in failure
+        for failure in failures
+    )
+
+    source.write_text(f"from fundamental_service.{owner} import {symbol}\n")
+    assert not check(tmp_path)
+
+
+def test_removed_owner_reexports_are_absent_at_runtime():
+    from importlib import import_module
+
+    removed = {
+        "fundamental_service.automatic_mapping": ("AutomaticMappingSourceV1",),
+        "fundamental_service.fiscal_candidate_preparation": (
+            "CurrentFiscalCandidate",
+            "FiscalCandidateRead",
+            "FiscalCandidateMaterialization",
+        ),
+        "fundamental_service.fiscal_projection_builder": (
+            "CurrentFiscalCandidate",
+            "FiscalCandidateMaterialization",
+        ),
+        "fundamental_service.fiscal_display_admission": (
+            "CurrentFiscalCandidate",
+            "FiscalCandidateReaderPort",
+        ),
+        "fundamental_service.fiscal_discovery": (
+            "FiscalDiscoveryEvidenceV1",
+            "FiscalDiscoveryRequestV1",
+        ),
+        "fundamental_service.fiscal_parser_evidence": (
+            "fiscal_source_closure_contract_digest",
+        ),
+        "fundamental_service.operating_scenario_contracts": (
+            "CORE_FIELDS",
+            "scenario_policy_digest",
+        ),
+        "fundamental_service.quarterly_capital_fact_set": (
+            "QuarterlyMappingDecisionV1",
+        ),
+        "fundamental_service.quarterly_mapping": (
+            "QuarterlySourceReceiptRefV1",
+            "QuarterlyMappingDecisionArtifactV1",
+        ),
+        "fundamental_service.release.fiscal_releases": ("assemble_fiscal_result",),
+    }
+
+    for module_name, symbols in removed.items():
+        module = import_module(module_name)
+        for symbol in symbols:
+            assert not hasattr(module, symbol), (
+                f"{module_name}.{symbol} remains exported"
+            )
+
+
 def test_release_codec_cannot_depend_on_compatibility_facade(tmp_path):
     import runpy
 

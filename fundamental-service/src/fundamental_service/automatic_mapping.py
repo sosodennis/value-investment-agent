@@ -26,10 +26,8 @@ from .data_releases import (
     ReleaseModel,
 )
 from .facts import CanonicalMappingV1, MappingObservationScopeV1, select_fact
-from .automatic_mapping_evidence import (
-    AutomaticMappingEvidenceChecks,
-    AutomaticMappingSourceV1 as AutomaticMappingSourceV1,
-)
+from . import automatic_mapping_evidence
+from .automatic_mapping_evidence import AutomaticMappingEvidenceChecks
 from .parser_action_evidence import require_current_parser_action_refs
 from .mapping_computation import (
     MappingComputationIdentityV1,
@@ -478,7 +476,7 @@ def _direct_balance_present(
     )
 
 
-class AutomaticMappingRequestV1(AutomaticMappingSourceV1):
+class AutomaticMappingRequestV1(automatic_mapping_evidence.AutomaticMappingSourceV1):
     protocol: Literal["fundamental.automatic-mapping-input.v1"] = (
         "fundamental.automatic-mapping-input.v1"
     )

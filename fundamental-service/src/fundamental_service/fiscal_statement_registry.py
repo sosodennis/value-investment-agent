@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 from pydantic import AwareDatetime, ConfigDict, Field, model_validator
 
 from .contracts import StrictModel
-from .fiscal_discovery import FiscalDiscoveryEvidenceV1
+from .fiscal_validation_contracts import FiscalDiscoveryEvidenceV1
 from .fiscal_statement_contracts import FiscalDurationPeriodV1, FiscalStatement
 from .serialization import sha256_digest
 from .source_errors import SnapshotError
