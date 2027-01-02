@@ -107,6 +107,10 @@
       "target": "fundamental_service.publication_codec"
     },
     {
+      "source": "fundamental_service.fiscal_release_runner",
+      "target": "fundamental_service.fiscal_release_runtime"
+    },
+    {
       "source": "fundamental_service.fiscal_releases",
       "target": "fundamental_service.publication_codec"
     },
@@ -132,6 +136,10 @@
     },
     {
       "source": "fundamental_service.persistence_recovery",
+      "target": "fundamental_service.fiscal_release_recovery"
+    },
+    {
+      "source": "fundamental_service.persistence_recovery",
       "target": "fundamental_service.publication_codec"
     },
     {
@@ -139,8 +147,24 @@
       "target": "fundamental_service.quarterly_mapping"
     },
     {
+      "source": "fundamental_service.release.fiscal_release_recovery",
+      "target": "fundamental_service.fiscal_release_recovery"
+    },
+    {
+      "source": "fundamental_service.release.fiscal_release_runtime",
+      "target": "fundamental_service.fiscal_release_runtime"
+    },
+    {
+      "source": "fundamental_service.release.fiscal_releases",
+      "target": "fundamental_service.fiscal_releases"
+    },
+    {
       "source": "fundamental_service.release.publication_codec",
       "target": "fundamental_service.publication_codec"
+    },
+    {
+      "source": "fundamental_service.release_runner",
+      "target": "fundamental_service.fiscal_releases"
     },
     {
       "source": "fundamental_service.release_runner",

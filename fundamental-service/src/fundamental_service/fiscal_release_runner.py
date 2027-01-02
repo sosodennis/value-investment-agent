@@ -13,7 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .content_publication import configured_content_publication_access
 from .fiscal_preparation_runtime import configured_fiscal_candidate_runtime
-from .fiscal_release_runtime import (
+from .release.fiscal_release_runtime import (
     FiscalReleaseInstallationV2,
     FiscalReleaseRuntime,
     protected_release_file,

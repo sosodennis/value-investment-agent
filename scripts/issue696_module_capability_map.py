@@ -72,6 +72,11 @@ def build(repo: Path) -> dict[str, object]:
     for source, target in sorted(all_edges):
         callers.setdefault(target, set()).add(source)
     caller_paths = []
+    release_module_names = (
+        "fiscal_releases",
+        "fiscal_release_runtime",
+        "fiscal_release_recovery",
+    )
     for path in sorted(
         [
             *(repo / "fundamental-service" / "src").rglob("*.py"),
@@ -79,7 +84,10 @@ def build(repo: Path) -> dict[str, object]:
         ]
     ):
         text = path.read_text(encoding="utf-8")
-        if "publication_codec" in text and path.name != "publication_codec.py":
+        if (
+            "publication_codec" in text
+            or any(name in text for name in release_module_names)
+        ) and path.name not in {"publication_codec.py", *release_module_names}:
             caller_paths.append(str(path.relative_to(repo)))
     return {
         "protocol": "issue696-fundamental-module-capability-map-v1",
@@ -111,55 +119,76 @@ def build(repo: Path) -> dict[str, object]:
             ),
         },
         "selected_boundary": {
-            "from": "fundamental_service.publication_codec",
-            "to": "fundamental_service.release.publication_codec",
-            "owner": "release",
-            "compatibility_facade": "fundamental_service.publication_codec",
-            "production_callers": sorted(
-                callers.get("fundamental_service.release.publication_codec", set())
-            ),
-            "caller_paths": caller_paths,
-            "v76_pinned_compatibility_callers": [
-                "fundamental_service.app",
-                "fundamental_service.automatic_data_release",
-                "fundamental_service.metadata",
+            "from": [
+                "fundamental_service.fiscal_releases",
+                "fundamental_service.fiscal_release_runtime",
+                "fundamental_service.fiscal_release_recovery",
             ],
-            "v76_pinned_caller_reason": "These three source files are in the V76 executing-source closure and remain on the original compatibility import path in this slice. Their bytes are unchanged, and the compatibility module delegates to the release-owned implementation.",
+            "to": [
+                "fundamental_service.release.fiscal_releases",
+                "fundamental_service.release.fiscal_release_runtime",
+                "fundamental_service.release.fiscal_release_recovery",
+            ],
+            "owner": "release",
+            "contracts_owner": "fundamental_service.fiscal_release_contracts remains the shared typed release-contract surface because statement readers and release runtime both consume it.",
+            "allowed_dependency_direction": [
+                "release runtime/service -> fiscal candidate and projection owners",
+                "release runtime/service -> shared fiscal/data release contracts",
+                "release runtime/service -> existing persistence/runtime adapters for this incremental slice",
+            ],
+            "forbidden_dependency_direction": [
+                "release implementation -> root compatibility facade for its own moved module",
+                "migrated production callers -> root compatibility facade where exact owner imports have moved",
+            ],
+            "compatibility_facades": [
+                "fundamental_service.fiscal_releases",
+                "fundamental_service.fiscal_release_runtime",
+                "fundamental_service.fiscal_release_recovery",
+            ],
+            "moved_implementation_modules": [
+                "fiscal_releases.py",
+                "fiscal_release_runtime.py",
+                "fiscal_release_recovery.py",
+            ],
+            "production_callers_moved": [
+                "fundamental_service.fiscal_release_runner",
+                "fundamental_service.release_runner",
+                "fundamental_service.persistence_recovery",
+            ],
+            "caller_paths": caller_paths,
+            "v76_pinned_compatibility_callers": ["fundamental_service.app"],
+            "v76_pinned_caller_reason": "app.py is a V76 executing-source member and keeps its old import path through the compatibility facade. The moved release implementation modules are outside the V76 closure.",
             "graph_before": {
-                "modules": 305,
-                "edges": 2230,
-                "runtime_edges": 2225,
-                "all_cycle_edges": 0,
-            },
-            "graph_after": {
                 "modules": 307,
                 "edges": 2231,
                 "runtime_edges": 2226,
                 "all_cycle_edges": 0,
             },
-            "direct_caller_edges_moved": [
-                "fundamental_service.application.service",
-                "fundamental_service.fiscal_published",
-                "fundamental_service.fiscal_release_recovery",
-                "fundamental_service.fiscal_releases",
-                "fundamental_service.persistence_recovery",
-                "fundamental_service.release_runner",
-            ],
-            "implementation_dependencies_moved": [
-                "fundamental_service.data_releases",
-                "fundamental_service.fiscal_release_contracts",
-                "fundamental_service.serialization",
-            ],
-            "release_suite_digest_before": "49650b536c50b049f29cbf8a1f79a8a476a6597a0f0cdc4072e1c3c012356cb8",
-            "release_suite_digest_after": "eafc1f0d59ced39da20573390dcaab1b65d85962fec8fdc15ff6d0d2f4eed370",
+            "graph_after": {
+                "modules": 310,
+                "edges": 2234,
+                "runtime_edges": 2229,
+                "all_cycle_edges": 0,
+            },
+            "release_suite_digest_before": "eafc1f0d59ced39da20573390dcaab1b65d85962fec8fdc15ff6d0d2f4eed370",
+            "release_suite_digest_after": "582ba5cfec3f1736a9a31ccf4d33efb98f31c0c43d890fba4782b37bedabf777",
+            "prior_slice": {
+                "pr": 765,
+                "merge_sha": "dfaea1c4feaee3bb3f456c31f453a95b5a720780",
+                "moved_module": "fundamental_service.publication_codec",
+                "target_owner": "fundamental_service.release",
+            },
             "public_characterization": [
+                "tests/test_fiscal_release_owner.py",
+                "tests/test_fiscal_release_deadline_errors.py",
+                "tests/test_fiscal_service_integration.py",
                 "tests/test_fiscal_releases.py",
                 "tests/test_published_statement_serving.py",
                 "tests/test_persistence_recovery_trust.py",
-                "tests/test_publication_codec_owner.py",
+                "tests/test_fiscal_runtime.py",
             ],
-            "rollback": "restore direct imports and remove release/publication_codec.py and its facade prohibition before merge",
-            "qualification": "V76 annual executing closure unchanged because publication_codec.py is not a pinned executing source; release suite digest changes and requires fresh release trust identity",
+            "rollback": "restore the three implementation files and direct callers to their prior paths, remove release-package facades and boundary prohibitions, then restore the prior map/ledger blobs",
+            "qualification": "The three moved fiscal release implementation files are outside V76's 92-source annual closure. Preserve app.py's pinned bytes. The global automatic release suite digest changes and requires fresh release trust identity.",
         },
     }
 

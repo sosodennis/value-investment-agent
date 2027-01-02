@@ -70,6 +70,78 @@ def test_release_codec_cannot_depend_on_compatibility_facade(tmp_path):
 
 
 @pytest.mark.parametrize(
+    ("source", "target", "statement"),
+    [
+        (
+            "release.fiscal_releases",
+            "fiscal_releases",
+            "from ..fiscal_releases import FiscalReleaseReader",
+        ),
+        (
+            "release.fiscal_release_runtime",
+            "fiscal_release_runtime",
+            "from .. import fiscal_release_runtime",
+        ),
+        (
+            "release.fiscal_release_recovery",
+            "fiscal_release_recovery",
+            "import fundamental_service.fiscal_release_recovery",
+        ),
+        (
+            "fiscal_release_runner",
+            "fiscal_release_runtime",
+            "from .fiscal_release_runtime import FiscalReleaseRuntime",
+        ),
+        (
+            "release_runner",
+            "fiscal_releases",
+            "from . import fiscal_releases",
+        ),
+        (
+            "persistence_recovery",
+            "fiscal_release_recovery",
+            "from .fiscal_release_recovery import verify_retained_fiscal_publication",
+        ),
+        (
+            "release.fiscal_release_runtime",
+            "fiscal_release_runtime",
+            "from .. import fiscal_release_runtime",
+        ),
+        (
+            "release_runner",
+            "fiscal_releases",
+            "from .fiscal_releases import FiscalReleaseReader",
+        ),
+        (
+            "persistence_recovery",
+            "fiscal_release_recovery",
+            "from . import fiscal_release_recovery",
+        ),
+    ],
+)
+def test_release_owner_cannot_fall_back_to_fiscal_compatibility_facades(
+    tmp_path, source, target, statement
+):
+    import runpy
+
+    package = tmp_path / "fundamental_service"
+    source_path = package.joinpath(*source.split(".")).with_suffix(".py")
+    source_path.parent.mkdir(parents=True, exist_ok=True)
+    module_name = f"fundamental_service.{source}"
+    (package / f"{target}.py").write_text("value = 1\n")
+    source_path.write_text(statement + "\n")
+    repo = Path(__file__).resolve().parents[1]
+    graph_guard = runpy.run_path(str(repo / "scripts/architecture_guard.py"))
+    failures, _ = graph_guard["check"](
+        package, repo / "architecture-import-contract.json"
+    )
+    assert any(
+        f"{module_name} -> fundamental_service.{target}" in failure
+        for failure in failures
+    )
+
+
+@pytest.mark.parametrize(
     "module",
     ["source_plan_contracts", "current_preparation", "original_source_plan"],
 )

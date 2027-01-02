@@ -44,7 +44,7 @@ from .fiscal_release_contracts import (
     FiscalReleaseManifestV2,
     FiscalStoredVerificationV2,
 )
-from .fiscal_releases import FiscalReleaseReader
+from .release.fiscal_releases import FiscalReleaseReader
 from .release.publication_codec import (
     PublicationManifest,
     PublicationVerification,
