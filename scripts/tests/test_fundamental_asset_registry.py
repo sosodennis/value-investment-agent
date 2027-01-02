@@ -245,6 +245,19 @@ def test_jurisdiction_fixture_pair_binds_parser_reader_and_controls():
             asset_registry.jurisdiction_fixture_references(root, blobs)
     finally:
         xsd.write_bytes(original)
+    html = root / asset_registry.JURISDICTION_HTML
+    original_html = html.read_bytes()
+    try:
+        mutated = original_html.replace(
+            b'xmlns:dei="http://xbrl.sec.gov/dei/2024"',
+            b'xmlns:dei="http://xbrl.sec.gov/dei/2025"',
+        )
+        assert len(mutated) == len(original_html)
+        html.write_bytes(mutated)
+        with pytest.raises(ValueError, match="jurisdiction HTML bytes differ"):
+            asset_registry.jurisdiction_fixture_references(root, blobs)
+    finally:
+        html.write_bytes(original_html)
 
 
 def test_replay_test_loads_bundle_and_direct_resource(tmp_path):
