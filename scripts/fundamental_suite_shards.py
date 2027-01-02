@@ -135,12 +135,21 @@ def profile(receipt):
     }
 
 
-def check_workflow_results(event, scope, shard, boundary, serial):
+def check_workflow_results(
+    event, scope, shard, boundary, serial, *, verified_push=False
+):
+    if verified_push and event != "push":
+        raise ValueError("only a push may reuse verified PR evidence")
     actual = (scope, shard, boundary, serial)
     if event == "pull_request":
         expected = ("success", "success", "success", "skipped")
-    elif event in {"push", "workflow_dispatch"}:
-        expected = ("success", "skipped", "skipped", "success")
+    elif event in {"push", "schedule", "workflow_dispatch"}:
+        expected = (
+            "success",
+            "skipped",
+            "skipped",
+            "skipped" if verified_push else "success",
+        )
     else:
         raise ValueError(f"unexpected workflow event: {event}")
     if actual != expected:
@@ -173,6 +182,7 @@ def main():
     gate = commands.add_parser("gate")
     for field in ("event", "scope", "shard", "boundary", "serial"):
         gate.add_argument(field)
+    gate.add_argument("--verified-push", choices=("true", "false"), default="false")
     args = parser.parse_args()
 
     try:
@@ -194,7 +204,12 @@ def main():
             print(json.dumps(profile(json.loads(read_json(args.receipt))), indent=2))
         elif args.command == "gate":
             check_workflow_results(
-                args.event, args.scope, args.shard, args.boundary, args.serial
+                args.event,
+                args.scope,
+                args.shard,
+                args.boundary,
+                args.serial,
+                verified_push=args.verified_push == "true",
             )
         else:
             matrix = json.loads(read_json(args.matrix))["include"]

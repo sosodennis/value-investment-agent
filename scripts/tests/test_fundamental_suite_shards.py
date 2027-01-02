@@ -144,3 +144,24 @@ def test_workflow_requires_the_expected_complete_path_for_each_event(event):
             incomplete[index] = "cancelled"
             with pytest.raises(ValueError, match="incomplete"):
                 check_workflow_results(event, *incomplete)
+
+
+def test_workflow_requires_skipped_serial_only_for_verified_push():
+    check_workflow_results(
+        "push", "success", "skipped", "skipped", "skipped", verified_push=True
+    )
+    with pytest.raises(ValueError, match="serial=skipped"):
+        check_workflow_results("push", "success", "skipped", "skipped", "skipped")
+    for event in ("pull_request", "schedule", "workflow_dispatch"):
+        with pytest.raises(ValueError, match="only a push"):
+            check_workflow_results(
+                event, "success", "skipped", "skipped", "skipped", verified_push=True
+            )
+
+
+@pytest.mark.parametrize("event", ["schedule", "workflow_dispatch"])
+@pytest.mark.parametrize("status", ["failure", "cancelled", "skipped"])
+def test_full_serial_events_require_success(event, status):
+    check_workflow_results(event, "success", "skipped", "skipped", "success")
+    with pytest.raises(ValueError, match=f"serial={status}"):
+        check_workflow_results(event, "success", "skipped", "skipped", status)

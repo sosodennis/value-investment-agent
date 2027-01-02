@@ -124,7 +124,25 @@ Choose checks by the changed owner. Keep required final-head CI gates in force.
 | Formal product acceptance | Runtime tuple, exact input and artifact identities, observed positive or partial/refusal result, independent oracle when required, and cleanup result |
 | CI or verification workflow | The workflow entrypoint, affected gates, before/after run links and measured time when efficiency is claimed |
 
-For a completed main push, the Fundamental CI workflow owner can recover
+The required `fundamental-service-contract-gate` audits the complete PR
+collection against 16 shards. Each shard checks PostgreSQL with commit
+timestamp tracking on and off. The boundary job checks the typed caller.
+
+On a protected `main` push, the aggregate reuses the PR run only when the
+collection receipt proves the same tree and parents and the full aggregate
+passed before merge. A missing or mismatched receipt routes the push to
+the full serial suite. The architecture check and independent calculator
+release check still run on pushes.
+
+The full serial suite runs every Monday at 06:23 UTC. To verify it on
+`main` immediately without running the separate Agent Core live release
+gate, use the Service-only dispatch option.
+
+```sh
+gh workflow run monorepo-contract-gates.yml --ref main -f service_serial_only=true
+```
+
+For a completed run with a serial job, the Fundamental CI workflow owner can recover
 Service and typed caller counts with [the CI receipt collector](../scripts/fundamental_ci_receipt.py).
 Read the run attempt and serial job ID from GitHub Actions and supply the exact
 main SHA. The collector checks the job, workflow attempt, and independent check
