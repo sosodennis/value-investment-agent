@@ -370,32 +370,36 @@
   },
   "retained_current_packet": [
     {
-      "path": "docs/acceptance/issue-500-evidence/retained-execution-v76/",
-      "reason": "Current parser output contract qualification. The installed annual loader reads the packaged V76 resource."
-    },
-    {
-      "path": "docs/acceptance/issue-500-evidence/retained-execution-v75/",
-      "reason": "The V76 freeze and verifier read the V75 resource and both replay outputs. The installed annual loader checks the packaged V75 resource."
-    },
-    {
-      "path": "docs/acceptance/issue-500-evidence/retained-execution-v74/",
-      "reason": "Keep the direct predecessor packet. The V75 freeze and verifier read its resource and original candidate and installed replay outputs. The annual loader reads the packaged V74 resource."
-    },
-    {
-      "path": "docs/acceptance/issue-500-evidence/retained-execution-v73/",
-      "reason": "Keep the direct predecessor packet. The V74 freeze and verifier read its resource and original candidate and installed replay outputs. The annual loader reads the packaged V73 resource."
-    },
-    {
-      "path": "docs/acceptance/issue-500-evidence/retained-execution-v72/",
-      "reason": "Keep the direct predecessor packet. The V73 freeze and verifier compare its resource and original candidate and installed replay outputs. The annual loader reads the packaged V72 resource."
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v21/",
+      "reason": "Current V21 retained annual closure qualification after the automatic award coverage owner repair."
     },
     {
       "path": "docs/acceptance/issue-500-evidence/retained-execution-v71/",
       "reason": "Keep the complete V71 packet for recovery at its recorded revisions. V72 verifies pinned V71 output copies and the installed loader reads the packaged V71 resource."
     },
     {
-      "path": "docs/acceptance/issue-500-evidence/retained-execution-v21/",
-      "reason": "Current V21 retained annual closure qualification after the automatic award coverage owner repair."
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v72/",
+      "reason": "Keep the direct predecessor packet. The V73 freeze and verifier compare its resource and original candidate and installed replay outputs. The annual loader reads the packaged V72 resource."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v73/",
+      "reason": "Keep the direct predecessor packet. The V74 freeze and verifier read its resource and original candidate and installed replay outputs. The annual loader reads the packaged V73 resource."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v74/",
+      "reason": "Keep the direct predecessor packet. The V75 freeze and verifier read its resource and original candidate and installed replay outputs. The annual loader reads the packaged V74 resource."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v75/",
+      "reason": "Retain as a transitive predecessor. The V76 verifier reads its resource and replay outputs, and the installed annual loader verifies the packaged V75 resource."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v76/",
+      "reason": "Direct predecessor packet. The V77 freeze and verifier read the V76 resource and both replay outputs. The installed annual loader verifies the packaged V76 resource."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v77/",
+      "reason": "Current clean source, release and valuation module-path cutover. The installed annual loader reads the packaged V77 resource, and the V77 verifier reads V76 replay outputs."
     },
     {
       "path": "docs/acceptance/issue-500-evidence/v18-source-diagnostics/",

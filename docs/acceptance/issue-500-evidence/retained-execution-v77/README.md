@@ -10,6 +10,30 @@ V76 remains an immutable predecessor. The V77 executing closure keeps the same
 the predecessor's 500 mapping decisions (490 approvals and 10 abstentions),
 four publications, and 20 classifications.
 
+The verified candidate commit is `14e5711f2415b19f8bebc824745642ce2a10c262`.
+The installation commit is `6b91bdbf5d9bcf3ce75bd88487bf4ba87c744979`. The
+executing-closure digest is
+`d4203540f9555591077b8f8084ecfd6f065e5a11b6cd4d124f48fbb0a5b5f10d`, and the
+resource SHA-256 is
+`25e89c3b0fc6785f67b83a1d8b317f4ef93ca3167e1c14cc8e219592a175e99f`. Candidate
+and installed-loader mapping digests both equal
+`60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225`. The
+verifier reports `PASS_CANDIDATE_AND_INSTALLED_LOADER`.
+
+All candidate and installed replay commands below exited 0 from
+`/tmp/issue696-valuation-enterprise-research`. The installed-loader probe
+reported 92. The V76 loader refusal was observed before installation while
+`app.py` had changed: `test_api.py::test_runtime_injects_deployment_data_release_trust_roots`
+exited 1 with `DataReleaseError: retained annual mapping policy is not approved
+for this deployment`. The same public test exits 0 with the V77 resource.
+
+Candidate historical output SHA-256 is
+`6e78bb571c3f5c3412f385c74bb2219afba8bfccb204b584081bcbb4d7fbc3aa`; installed
+historical output SHA-256 is
+`bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4`. The
+verifier compares the publication and classification contents while allowing
+the candidate and installed replay identity marker to differ.
+
 ## Replay
 
 Use an isolated checkout at the candidate and installed revisions. Copy this
@@ -40,5 +64,5 @@ replay from that commit.
 "$SERVICE_PYTHON" -B "$tools_path/verify-v77.py"
 ```
 
-The predecessor loader must reject the changed pinned callers. The installed V77
-loader must report 92 executing sources and refuse any later source hash change.
+The installed V77 loader reports 92 executing sources and refuses any later
+source hash change.

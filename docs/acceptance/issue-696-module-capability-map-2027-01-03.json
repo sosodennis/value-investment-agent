@@ -4544,6 +4544,7 @@
       "fundamental_service.capabilities.valuation.api"
     ],
     "qualification": {
+      "candidate_revision": "14e5711f2415b19f8bebc824745642ce2a10c262",
       "changed_pinned_callers": [
         "app.py",
         "automatic_data_release.py",
@@ -4555,10 +4556,21 @@
         "sec_jurisdiction_source.py",
         "statement_issuer_scope.py"
       ],
-      "first_unproved_judgment": "Candidate and installed V77 replay reproduce V76 decisions, publications, classifications, and refusal controls.",
+      "executing_closure_digest": "d4203540f9555591077b8f8084ecfd6f065e5a11b6cd4d124f48fbb0a5b5f10d",
+      "first_unproved_judgment": "Final PR exact-head required checks and post-merge main verification.",
+      "historical_classifications": 20,
+      "historical_publications": 4,
+      "installation_revision": "6b91bdbf5d9bcf3ce75bd88487bf4ba87c744979",
+      "mapping_decisions": 500,
+      "mapping_statuses": {
+        "abstain": 10,
+        "approved": 490
+      },
       "predecessor": "V76",
       "predecessor_manifest": "docs/acceptance/issue-500-evidence/retained-execution-v76/official/qualification-executing-sources.json",
       "predecessor_manifest_entries": 92,
+      "resource_sha256": "25e89c3b0fc6785f67b83a1d8b317f4ef93ca3167e1c14cc8e219592a175e99f",
+      "status": "PASS_CANDIDATE_AND_INSTALLED_LOADER",
       "successor": "V77",
       "successor_required": true
     },
@@ -4585,7 +4597,7 @@
       "fundamental_service.enterprise_research_runner",
       "fundamental_service.enterprise_sensitivity"
     ],
-    "status": "clean-cutover-in-progress",
+    "status": "V77-candidate-and-installed-loader-replay-passed",
     "to": [
       "fundamental_service.release.*",
       "fundamental_service.capabilities.source.*",
