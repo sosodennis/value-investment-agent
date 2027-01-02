@@ -46,5 +46,48 @@ replay passed with four publications and 20 classifications at SHA-256
 outputs match V78. The candidate resource SHA-256 is
 `5ef0dbfc8b31008ba72b8f68404134735939b00eeb71f4ac39361f572e8b476c`.
 
-The candidate packet is complete. Installed-loader acceptance and the V78
-stale-identity refusal control remain pending.
+## Installed-loader replay
+
+Installation revision is
+`096675b3277d0d045c9ea118f688d27abd556a92`. From the same repository root and
+Python 3.12.12, the installed loader printed `92`. The official mapping and
+historical replay commands and verifier exited 0.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core uv run --project fundamental-service --python 3.12.12 --locked python -B -c 'from fundamental_service.retained_annual_mapping import retained_annual_mapping_policy; print(len(retained_annual_mapping_policy()._executing_sources))'
+ISSUE500_QUALIFICATION_ROOT=docs/acceptance/issue-500-evidence/retained-execution-v79 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json PYTHONPATH=fundamental-service/src:finance-agent-core uv run --project fundamental-service --python 3.12.12 --locked python -B docs/acceptance/issue-500-evidence/retained-execution-v79/tools/replay-scripts/candidate-replay.py --official
+ISSUE500_QUALIFICATION_ROOT=docs/acceptance/issue-500-evidence/retained-execution-v79 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json PYTHONPATH=fundamental-service/src:finance-agent-core uv run --project fundamental-service --python 3.12.12 --locked python -B docs/acceptance/issue-500-evidence/retained-execution-v79/tools/replay-scripts/candidate-historical.py --official
+ISSUE500_QUALIFICATION_ROOT=docs/acceptance/issue-500-evidence/retained-execution-v79 ISSUE500_REPLAY_INPUT_LOCATOR=/Users/denniswong/.codex/issue-evidence/500-qualified/research/replay-input-locator-v10.json PYTHONPATH=fundamental-service/src:finance-agent-core uv run --project fundamental-service --python 3.12.12 --locked python -B docs/acceptance/issue-500-evidence/retained-execution-v79/tools/verify-v79.py
+```
+
+Installed mapping returned `PASS_SAVED_CANONICAL_500`, 500 decisions with 490
+approved and 10 abstained, at SHA-256
+`60ac3d693120bcaadca58c6d6eb4d847737b054f8efc585cb1a385637f3c3225`.
+Historical replay returned `PASS`, four publications and 20 classifications,
+at SHA-256
+`bb5469da37f0c8bb50a0a10931eecc20b7462fe2d1bcfa4312ec5b1cc4f605e4`. The V79
+verifier returned `PASS_CANDIDATE_AND_INSTALLED_LOADER`. The installed resource
+SHA-256 is
+`5ef0dbfc8b31008ba72b8f68404134735939b00eeb71f4ac39361f572e8b476c`.
+`verification-summary.json` stores the exact candidate and installation
+revisions, closure and resource hashes, output digests and locator digest.
+
+V78 and V77 stale-identity refusal controls passed at the installed revision
+with the supported V79 resource check. The command exited 0 with three passed
+tests.
+
+```sh
+PYTHONPATH=fundamental-service/src:finance-agent-core uv run --project fundamental-service --extra dev --python 3.12.12 --locked python -B -m pytest -p no:cacheprovider -q fundamental-service/tests/test_retained_annual_mapping.py::test_v79_resource_uses_a_supported_qualification_id fundamental-service/tests/test_retained_annual_mapping.py::test_v77_execution_identity_refuses_symbol_cutover_sources fundamental-service/tests/test_retained_annual_mapping.py::test_v78_execution_identity_refuses_alias_cutover_sources
+```
+
+## Failed probes and correction
+
+The first V79 resource owner test was run before the resource was installed. It
+exited 1 with `FileNotFoundError` for
+`retained-annual-mapping-31b-execution-500-v79.json`, which supplied the red
+control before installing the candidate resource. After installation, the
+loader preflight exited 1 because the qualification model's supported-ID
+`Literal` ended at V78. The V79 ID was added to that owner contract. The same
+loader preflight then printed `92`, and the affected test suite passed 608 with
+795 skipped in 52.37 seconds. These failures were local owner-contract gaps;
+the source-bound refusal behavior remained intact throughout.

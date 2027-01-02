@@ -1,4 +1,47 @@
 {
+  "clean_symbol_cutover": {
+    "canonical_owner_migrations": {
+      "automatic_mapping.AutomaticMappingSourceV1": "automatic_mapping_evidence.AutomaticMappingSourceV1",
+      "fiscal_candidate_preparation candidate/read/materialization contracts": "fiscal_preparation_ports",
+      "fiscal_discovery validation contracts": "fiscal_validation_contracts",
+      "fiscal_display_admission candidate/read/reader contracts": "fiscal_preparation_ports",
+      "fiscal_parser_evidence.fiscal_source_closure_contract_digest": "fiscal_source_closure",
+      "fiscal_projection_builder candidate/materialization contracts": "fiscal_preparation_ports",
+      "operating_scenario_contracts policy values": "operating_scenario_policy",
+      "quarterly_capital_fact_set and quarterly_mapping decision/receipt types": "quarterly_accounting_contracts",
+      "release.fiscal_releases.assemble_fiscal_result": "fiscal_read_projection"
+    },
+    "first_unproved_judgment": "Exact-head branch-required CI and independent review have not run for this PR candidate.",
+    "historical_packet_policy": "Keep V44/V49/V75 and other versioned qualification/probe scripts byte-identical at their recorded Git revisions. Their old imports are only executable under those historical source trees and are preserved for replay, not supported by the current Service.",
+    "objective": "Remove internal symbol re-exports and migrate active callers to canonical contract owners. Preserve HTTP/OpenAPI/CLI product behavior and historical packet bytes.",
+    "qualification": {
+      "candidate_revision": "bb0f1da867b958872b382732dc1515d71fccbdf3",
+      "changed_executing_sources": [
+        "automatic_mapping.py",
+        "automatic_mapping_batch.py",
+        "automatic_mapping_runner.py",
+        "quarterly_capital_fact_set.py",
+        "quarterly_mapping.py"
+      ],
+      "executing_closure_digest": "d3c2548a3a47d47a4df8f1b02db0242792a0d563697cf2d2bb04923008cb01b0",
+      "executing_source_count": 92,
+      "historical_classifications": 20,
+      "historical_publications": 4,
+      "installation_revision": "096675b3277d0d045c9ea118f688d27abd556a92",
+      "mapping_decisions": 500,
+      "mapping_statuses": {
+        "abstain": 10,
+        "approved": 490
+      },
+      "predecessor": "V78",
+      "predecessor_resource_sha256": "8eab443b84ab6eebe2cef625b88a1bd4709dff1aaf2ceab4c1ad60c584e60fb0",
+      "resource_sha256": "5ef0dbfc8b31008ba72b8f68404134735939b00eeb71f4ac39361f572e8b476c",
+      "status": "PASS_CANDIDATE_AND_INSTALLED_LOADER"
+    },
+    "same_name_reexports_after": 0,
+    "same_name_reexports_before": 18,
+    "status": "local-exact-head-replay-passed-pending-pr"
+  },
   "completed_boundaries": [
     {
       "merge_sha": "dfaea1c4feaee3bb3f456c31f453a95b5a720780",
@@ -108,13 +151,33 @@
         "fundamental_service.terminal_growth"
       ],
       "qualification": "At PR #770, all six moved implementations were outside V75/V76, while app.py and automatic_data_release.py were temporarily preserved by root facades. PR #771/V77 superseded that state by migrating pinned callers and removing the root facades."
+    },
+    {
+      "merge_sha": "01f6b0bbd5566fc4bb6949e5240757cd47f83993",
+      "moved_implementation_modules": [
+        "fundamental_service.capabilities.valuation.enterprise_projection",
+        "fundamental_service.capabilities.valuation.enterprise_research",
+        "fundamental_service.capabilities.valuation.enterprise_research_api",
+        "fundamental_service.capabilities.valuation.enterprise_research_runner",
+        "fundamental_service.capabilities.valuation.enterprise_sensitivity",
+        "fundamental_service.capabilities.source.providers.bea_source",
+        "fundamental_service.capabilities.source.providers.damodaran_source",
+        "fundamental_service.capabilities.source.providers.macro_series",
+        "fundamental_service.capabilities.source.providers.market_reference",
+        "fundamental_service.capabilities.source.providers.sofr_source",
+        "fundamental_service.capabilities.source.providers.treasury_source"
+      ],
+      "owner": "release, source, valuation",
+      "pr": 771,
+      "qualification": "PR #771 migrated all in-repository callers and removed the 15 root compatibility facades. V77 candidate and installed replay, exact-head required checks and the merge-tree main push passed.",
+      "removed_compatibility_modules": 15
     }
   ],
   "metrics": {
     "all_scc_edges": 0,
-    "edges": 2262,
+    "edges": 2278,
     "modules": 313,
-    "runtime_edges": 2257,
+    "runtime_edges": 2273,
     "runtime_scc_edges": 0,
     "type_only_edges": 5
   },
@@ -122,7 +185,19 @@
     {
       "callers": [
         "fundamental_service.arelle_parser",
+        "fundamental_service.automatic_mapping",
+        "fundamental_service.fiscal_candidate_preparation",
+        "fundamental_service.fiscal_discovery",
+        "fundamental_service.fiscal_display_admission",
+        "fundamental_service.fiscal_display_contracts",
+        "fundamental_service.fiscal_parser_evidence",
+        "fundamental_service.fiscal_projection_builder",
         "fundamental_service.historical_dqc_plugin",
+        "fundamental_service.operating_scenario_contracts",
+        "fundamental_service.operating_scenarios",
+        "fundamental_service.quarterly_capital_fact_set",
+        "fundamental_service.quarterly_mapping",
+        "fundamental_service.release.fiscal_releases",
         "fundamental_service.snapshots"
       ],
       "module": "fundamental_service",
@@ -367,7 +442,6 @@
     {
       "callers": [
         "fundamental_service.accounting_fields",
-        "fundamental_service.automatic_mapping_batch",
         "fundamental_service.automatic_mapping_runner",
         "fundamental_service.automatic_release_evidence",
         "fundamental_service.automatic_source_mapping",
@@ -409,6 +483,7 @@
     {
       "callers": [
         "fundamental_service.automatic_mapping",
+        "fundamental_service.automatic_mapping_batch",
         "fundamental_service.automatic_mapping_runner",
         "fundamental_service.automatic_release_evidence",
         "fundamental_service.release_runner",
@@ -1532,7 +1607,6 @@
     {
       "callers": [
         "fundamental_service.fiscal_display_admission",
-        "fundamental_service.fiscal_display_contracts",
         "fundamental_service.fiscal_preparation_runtime",
         "fundamental_service.release.fiscal_releases"
       ],
@@ -1592,9 +1666,7 @@
         "fundamental_service.fiscal_classification_source",
         "fundamental_service.fiscal_preparation_runtime",
         "fundamental_service.fiscal_projection_builder",
-        "fundamental_service.fiscal_source_runner",
         "fundamental_service.fiscal_source_validation",
-        "fundamental_service.fiscal_statement_registry",
         "fundamental_service.source_acquisition"
       ],
       "module": "fundamental_service.fiscal_discovery",
@@ -1604,7 +1676,6 @@
     {
       "callers": [
         "fundamental_service.fiscal_display_runtime",
-        "fundamental_service.release.fiscal_release_runtime",
         "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.fiscal_display_admission",
@@ -1688,7 +1759,11 @@
       "callers": [
         "fundamental_service.fiscal_candidate_preparation",
         "fundamental_service.fiscal_display_admission",
-        "fundamental_service.fiscal_projection_builder"
+        "fundamental_service.fiscal_display_contracts",
+        "fundamental_service.fiscal_display_runtime",
+        "fundamental_service.fiscal_projection_builder",
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.fiscal_preparation_ports",
       "owner": "statements",
@@ -2019,6 +2094,7 @@
         "fundamental_service.fiscal_source_runner",
         "fundamental_service.fiscal_source_validation",
         "fundamental_service.fiscal_statement_mapping",
+        "fundamental_service.fiscal_statement_registry",
         "fundamental_service.release.fiscal_release_runtime",
         "fundamental_service.source_acquisition"
       ],
@@ -2629,7 +2705,10 @@
     {
       "callers": [
         "fundamental_service.annual_history",
+        "fundamental_service.operating_label_contracts",
+        "fundamental_service.operating_labels",
         "fundamental_service.operating_scenario_contracts",
+        "fundamental_service.operating_scenarios",
         "fundamental_service.valuation_preparation"
       ],
       "module": "fundamental_service.operating_scenario_policy",

@@ -119,3 +119,11 @@ Leave the source and receipt bytes in place when recovery is uncertain.
 This batch changes inventory tooling, tests and receipts. The V71 execution
 closure is unchanged. The installed loader preflight checks its 89 pinned
 sources without a successor qualification.
+
+V78 and V79 are retained annual qualification packets in the current asset
+inventory. V79 is the installed clean internal symbol cutover successor to
+V78. Its loader and verifier reproduce the same 92 executing sources, 500
+decisions (490 approved and 10 abstained), four publications and 20
+classifications. The V79 receipt records that no new valuation authority was
+added. Keep V78 immutable as V79's direct predecessor, and retain the V77 and
+V78 stale-identity refusal tests.

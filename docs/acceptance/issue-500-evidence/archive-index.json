@@ -406,6 +406,10 @@
       "reason": "Direct predecessor packet for the clean internal symbol cutover. The installed annual loader reads the packaged V78 resource, and V78 verifies its candidate and installed replay against V77."
     },
     {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v79/",
+      "reason": "Current clean internal symbol cutover qualification. The installed annual loader reads the packaged V79 resource, and the V79 verifier compares candidate and installed replay against V78."
+    },
+    {
       "path": "docs/acceptance/issue-500-evidence/v18-source-diagnostics/",
       "reason": "Exact CVR original parser and DQC refusal identities cited by the current CVR record."
     },
