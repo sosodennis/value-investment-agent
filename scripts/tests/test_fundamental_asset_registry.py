@@ -212,6 +212,41 @@ def test_development_trust_root_pair_binds_runtime_mounts_and_schema():
         asset_registry.development_trust_root_references(root, changed)
 
 
+def test_jurisdiction_fixture_pair_binds_parser_reader_and_controls():
+    root = Path(__file__).resolve().parents[2]
+    blobs = asset_registry.git_blobs(root, "HEAD")
+    references = asset_registry.jurisdiction_fixture_references(root, blobs)
+    assert set(references) == {
+        asset_registry.JURISDICTION_XSD,
+        asset_registry.JURISDICTION_HTML,
+    }
+    for path, ref in references.items():
+        assert ref["status"] == "test"
+        assert ref["consumer_paths"] == [asset_registry.JURISDICTION_TEST]
+        assert ref["recovery_locator"]["path"] == path
+        assert len(ref["negative_controls"]) == 4
+    incomplete = dict(blobs)
+    incomplete.pop(asset_registry.JURISDICTION_XSD)
+    with pytest.raises(ValueError, match="paired jurisdiction fixtures are incomplete"):
+        asset_registry.jurisdiction_fixture_references(root, incomplete)
+    changed = dict(blobs)
+    changed[asset_registry.JURISDICTION_HTML] = "0" * 40
+    with pytest.raises(ValueError, match="jurisdiction fixture blob differs"):
+        asset_registry.jurisdiction_fixture_references(root, changed)
+    xsd = root / asset_registry.JURISDICTION_XSD
+    original = xsd.read_bytes()
+    try:
+        xsd.write_bytes(
+            original.replace(
+                b"http://xbrl.sec.gov/dei/2024", b"http://xbrl.example/dei/2024"
+            )
+        )
+        with pytest.raises(ValueError, match="jurisdiction XSD bytes differ"):
+            asset_registry.jurisdiction_fixture_references(root, blobs)
+    finally:
+        xsd.write_bytes(original)
+
+
 def test_replay_test_loads_bundle_and_direct_resource(tmp_path):
     test_path = "fundamental-service/tests/test_example.py"
     source = tmp_path / test_path
