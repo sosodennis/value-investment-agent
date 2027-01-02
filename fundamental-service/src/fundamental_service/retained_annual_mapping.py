@@ -320,6 +320,18 @@ _CLEAN_SYMBOL_CUTOVER_V78_CHANGED_SOURCES = frozenset(
         "statement_issuer_scope.py",
     }
 )
+_CLEAN_SYMBOL_CUTOVER_V79_QUALIFICATION_SHA256 = (
+    "5ef0dbfc8b31008ba72b8f68404134735939b00eeb71f4ac39361f572e8b476c"
+)
+_CLEAN_SYMBOL_CUTOVER_V79_CHANGED_SOURCES = frozenset(
+    {
+        "automatic_mapping.py",
+        "automatic_mapping_batch.py",
+        "automatic_mapping_runner.py",
+        "quarterly_capital_fact_set.py",
+        "quarterly_mapping.py",
+    }
+)
 _APPROVED = object()
 
 
@@ -428,6 +440,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue500-original31b-execution-v76",
         "issue500-original31b-execution-v77",
         "issue500-original31b-execution-v78",
+        "issue500-original31b-execution-v79",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -1900,10 +1913,31 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         or sha256_digest(v78.executing_sources) != v78.executing_closure_digest
     ):
         raise _unavailable()
+    v79_path = path.with_name("retained-annual-mapping-31b-execution-500-v79.json")
+    v79_raw = v79_path.read_bytes()
+    if (
+        hashlib.sha256(v79_raw).hexdigest()
+        != _CLEAN_SYMBOL_CUTOVER_V79_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v79 = RetainedAnnualExecutionQualificationV1.model_validate_json(v79_raw)
+    if (
+        v79.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v79.qualification_id != "issue500-original31b-execution-v79"
+        or v79.executing_sources.keys() != v78.executing_sources.keys()
+        or {
+            name
+            for name, digest in v78.executing_sources.items()
+            if v79.executing_sources[name] != digest
+        }
+        != _CLEAN_SYMBOL_CUTOVER_V79_CHANGED_SOURCES
+        or sha256_digest(v79.executing_sources) != v79.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=v78.executing_sources,
+        executing_sources=v79.executing_sources,
     )
     policy._require_current()
     return policy
