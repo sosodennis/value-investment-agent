@@ -101,6 +101,24 @@ VERIFICATION_FIXTURES = "fundamental-service/tests/fixtures/verification"
 GOLDEN_COHORT = f"{VERIFICATION_FIXTURES}/golden_cohort.json"
 VERIFICATION_GATE = "fundamental-service/src/fundamental_service/verification_gate.py"
 VERIFICATION_TEST = "fundamental-service/tests/test_verification.py"
+CVR_CURRENT_DEBT_FIXTURE = (
+    "fundamental-service/tests/fixtures/issue500-cvr-current-debt-source-evidence.json"
+)
+CVR_CURRENT_DEBT_OWNER_TEST = (
+    "fundamental-service/tests/test_cvr_current_debt_mapping.py"
+)
+CVR_QUARTERLY_OWNER_TEST = (
+    "fundamental-service/tests/test_quarterly_current_debt_mapping.py"
+)
+CVR_PUBLIC_MAPPING_TEST = (
+    "fundamental-service/tests/test_quarterly_mapping_operation.py"
+)
+CVR_FACT_SET_TEST = "fundamental-service/tests/test_quarterly_capital_fact_set.py"
+CVR_V31_FIXTURE_REVISION = "a8354012b4352db9c9a6ec8bde729f1a3f6b67d9"
+CVR_V31_FIXTURE_SHA256 = (
+    "52aff68f3e565f679456f47efbbfc492cdbfccd2b590a921baa24d2efceba16d"
+)
+CVR_V31_FIXTURE_BLOB = "0e04bbf5017105d2aace7a4e597138395ebfa905"
 AUTOMATIC_ADMISSION = "fundamental-service/tests/fixtures/automatic-admission"
 CYD_DELTA = f"{AUTOMATIC_ADMISSION}/issue602-cyd-taxonomy-resource-delta.json"
 ISSUE602_ORACLE = f"{AUTOMATIC_ADMISSION}/issue602-oracle.json"
@@ -2460,6 +2478,174 @@ def verification_cohort_references(
     }
 
 
+def cvr_current_debt_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
+    """Bind the current CVR debt fixture to test and historical evidence use."""
+    if CVR_CURRENT_DEBT_FIXTURE not in blobs:
+        if (
+            any(
+                path.startswith("fundamental-service/tests/fixtures/") for path in blobs
+            )
+            and CVR_CURRENT_DEBT_OWNER_TEST in blobs
+        ):
+            raise ValueError("absent CVR current-debt fixture")
+        return {}
+    raw = (root / CVR_CURRENT_DEBT_FIXTURE).read_bytes()
+    payload = json.loads(raw)
+    expected_sources = {
+        "Q2": ("0000019871-26-000022", "2026-06-30"),
+        "Q3": ("0000019871-26-000025", "2026-09-30"),
+    }
+    if (
+        payload.get("protocol")
+        != "issue500-cvr-current-debt-source-evidence-fixture-v1"
+    ):
+        raise ValueError("CVR current-debt fixture protocol differs")
+    if set(payload.get("sources", {})) != set(expected_sources):
+        raise ValueError("CVR current-debt fixture source inventory differs")
+    for label, (accession, period_end) in expected_sources.items():
+        source = payload["sources"][label]
+        if (
+            source.get("cik") != "0000019871"
+            or source.get("accession_number") != accession
+            or source.get("period_end") != period_end
+            or source.get("cutoff_at") != "2026-12-21T14:15:50.918044Z"
+            or source.get("security_id") is not None
+            or not isinstance(source.get("facts"), list)
+        ):
+            raise ValueError(
+                f"CVR current-debt fixture {label} issuer/period/security differs"
+            )
+    q3_role_facts = [
+        fact
+        for fact in payload["sources"]["Q3"]["facts"]
+        if fact.get("concept") == "us-gaap:OtherLiabilitiesCurrent"
+        and fact.get("instant") == "2026-09-30"
+        and fact.get("unit") == "iso4217:USD"
+        and fact.get("value") == "1500000"
+    ]
+    if len(q3_role_facts) != 1:
+        raise ValueError("CVR current-debt fixture Q3 mapped debt role differs")
+    if (
+        sha256(raw)
+        != "918b4ecd64da2446a49d9b21d961838bc95e72a9cb5fd23ccf29094dbfb2a0ad"
+        or blobs[CVR_CURRENT_DEBT_FIXTURE] != "4520d5fc603e31567ba6f14e137bcd4cb30d191e"
+    ):
+        raise ValueError("CVR current-debt fixture bytes or Git blob differs")
+
+    historical_raw = subprocess.check_output(
+        [
+            "git",
+            "show",
+            f"{CVR_V31_FIXTURE_REVISION}:{CVR_CURRENT_DEBT_FIXTURE}",
+        ],
+        cwd=root,
+    )
+    if sha256(historical_raw) != CVR_V31_FIXTURE_SHA256:
+        raise ValueError("CVR V31 historical fixture recovery bytes differ")
+    historical_readmes = [
+        f"docs/acceptance/issue-500-evidence/retained-execution-v{version}/README.md"
+        for version in (31, 32, 33)
+    ]
+    if any(not (root / path).is_file() for path in historical_readmes):
+        raise ValueError("CVR historical fixture receipt reference is missing")
+
+    def reader(path: str, function: str, expression: str) -> dict:
+        return {
+            "path": path,
+            "function": function,
+            "line": resource_expression_line(
+                source_functions(root, path), function, expression
+            ),
+        }
+
+    reader_refs = []
+    for path, function, expression in (
+        (CVR_CURRENT_DEBT_OWNER_TEST, "_sources", "EVIDENCE_PATH.read_text()"),
+        (CVR_QUARTERLY_OWNER_TEST, "_request", "FIXTURE.read_text()"),
+        (
+            CVR_PUBLIC_MAPPING_TEST,
+            "test_public_current_debt_route_persists_current_only_owner_decision",
+            "fixture_path.read_text()",
+        ),
+        (
+            CVR_FACT_SET_TEST,
+            "test_quarterly_fact_set_rebuilds_current_debt_candidate_from_approved_owner",
+            "fixture_path.read_text()",
+        ),
+    ):
+        reader_refs.append(reader(path, function, expression))
+    test_refs = [
+        f"{CVR_CURRENT_DEBT_OWNER_TEST}::test_registered_cvr_current_debt_selects_one_balance_sheet_fact",
+        f"{CVR_CURRENT_DEBT_OWNER_TEST}::test_changed_or_incomplete_evidence_never_approves",
+        f"{CVR_QUARTERLY_OWNER_TEST}::test_quarterly_handoff_approves_only_the_bound_cvr_current_debt_role",
+        f"{CVR_QUARTERLY_OWNER_TEST}::test_quarterly_handoff_rejects_cutoff_or_accession_substitution",
+        f"{CVR_PUBLIC_MAPPING_TEST}::test_public_current_debt_route_persists_current_only_owner_decision",
+        f"{CVR_FACT_SET_TEST}::test_quarterly_fact_set_rebuilds_current_debt_candidate_from_approved_owner",
+    ]
+    return {
+        CVR_CURRENT_DEBT_FIXTURE: {
+            "status": "test",
+            "owner": "Fundamental Service CVR current-debt mapping owner",
+            "consumer_paths": [
+                CVR_CURRENT_DEBT_OWNER_TEST,
+                CVR_QUARTERLY_OWNER_TEST,
+                CVR_PUBLIC_MAPPING_TEST,
+                CVR_FACT_SET_TEST,
+            ],
+            "reader_refs": reader_refs,
+            "test_refs": test_refs,
+            "schema": {
+                "protocol": payload["protocol"],
+                "source_labels": ["Q2", "Q3"],
+                "common_cik": "0000019871",
+                "cutoff_at": "2026-12-21T14:15:50.918044Z",
+                "source_identities": {
+                    label: {"accession_number": accession, "period_end": period_end}
+                    for label, (accession, period_end) in expected_sources.items()
+                },
+                "q3_mapped_fact": {
+                    "concept": "us-gaap:OtherLiabilitiesCurrent",
+                    "instant": "2026-09-30",
+                    "unit": "iso4217:USD",
+                    "value": "1500000",
+                    "normalized_field": "current_interest_bearing_debt",
+                },
+                "fact_count": {
+                    label: len(source["facts"])
+                    for label, source in payload["sources"].items()
+                },
+            },
+            "historical_evidence": {
+                "receipt_paths": historical_readmes,
+                "revision": CVR_V31_FIXTURE_REVISION,
+                "blob": CVR_V31_FIXTURE_BLOB,
+                "sha256": CVR_V31_FIXTURE_SHA256,
+                "meaning": "V31-V33 receipts reference an earlier 44,886-byte fixture used for Q2/Q3 parser-report fact membership. These historical bytes differ from the current test fixture.",
+            },
+            "rationale": "Current exact readers are tests. The fixture supplies Q2 prior-instrument context and Q3 source facts for one current-debt role. No production application reader or package-data consumer is claimed.",
+            "required_replay": "Run current-debt mapping, quarterly handoff and public current-debt/fact-set owner tests against the exact fixture; preserve the earlier V31 Git bytes for its historical evidence receipt.",
+            "recovery_locator": {
+                "revision": git(root, "rev-parse", "HEAD").strip(),
+                "path": CVR_CURRENT_DEBT_FIXTURE,
+            },
+            "historical_recovery_locator": {
+                "revision": CVR_V31_FIXTURE_REVISION,
+                "path": CVR_CURRENT_DEBT_FIXTURE,
+                "blob": CVR_V31_FIXTURE_BLOB,
+                "sha256": CVR_V31_FIXTURE_SHA256,
+            },
+            "negative_controls": [
+                "missing file",
+                "same-length content mutation",
+                "wrong issuer/period/security",
+                "wrong Q3 debt concept/role",
+                "restore current bytes and reproduce result",
+            ],
+            "claims_boundary": "Current-debt mapping evidence only. This fixture does not establish cutoff-bound common shares or issuer-wide awards, convertibles, warrants, rights, or other share-claim completeness.",
+        }
+    }
+
+
 def verifier_tool_reads(source: str) -> list[str]:
     """Recognize the retained verifier's packet-local tool hash reads."""
     module = ast.parse(source)
@@ -2641,6 +2827,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     annual_statements = annual_statement_references(root, blobs)
     equity_reconciliation = equity_reconciliation_references(root, blobs)
     verification_cohort = verification_cohort_references(root, blobs)
+    cvr_current_debt = cvr_current_debt_references(root, blobs)
     automatic_admission = automatic_admission_references(root, blobs)
     development_trust_roots = development_trust_root_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
@@ -2704,6 +2891,9 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         annual = annual_statements.get(path)
         equity = equity_reconciliation.get(path)
         verification = verification_cohort.get(path)
+        cvr_debt = cvr_current_debt.get(path)
+        if cvr_debt:
+            test_paths.update(ref["path"] for ref in cvr_debt["reader_refs"])
         if verification:
             test_paths.update(
                 ref["node_id"].split("::", 1)[0] for ref in verification["test_refs"]
@@ -2797,6 +2987,9 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         if verification:
             status = verification["status"]
             rationale = verification["rationale"]
+        if cvr_debt:
+            status = cvr_debt["status"]
+            rationale = cvr_debt["rationale"]
         if admission:
             status = admission["status"]
             rationale = admission["rationale"]
@@ -2857,6 +3050,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             | (set(trust_root.get("consumer_paths", ())) if trust_root else set())
             | (set(equity.get("consumer_paths", ())) if equity else set())
             | (set(verification.get("consumer_paths", ())) if verification else set())
+            | (set(cvr_debt.get("consumer_paths", ())) if cvr_debt else set())
         )
         assets.append(
             {
@@ -2881,6 +3075,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                     if equity
                     else verification["owner"]
                     if verification
+                    else cvr_debt["owner"]
+                    if cvr_debt
                     else admission["owner"]
                     if admission
                     else trust_root["owner"]
@@ -2923,6 +3119,13 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             assets[-1]["recovery_locator"] = verification["recovery_locator"]
             assets[-1]["required_replay"] = verification["required_replay"]
             assets[-1]["test_refs"] = verification["test_refs"]
+        if cvr_debt:
+            assets[-1]["cvr_current_debt_evidence"] = cvr_debt
+            assets[-1]["recovery_locator"] = cvr_debt["recovery_locator"]
+            assets[-1]["required_replay"] = cvr_debt["required_replay"]
+            assets[-1]["test_refs"] = [
+                {"node_id": node_id} for node_id in cvr_debt["test_refs"]
+            ]
         if historical:
             assets[-1]["historical_loader_evidence"] = historical
             assets[-1]["recovery_locator"] = {

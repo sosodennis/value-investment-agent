@@ -1125,6 +1125,78 @@ def test_golden_cohort_rejects_integrity_mutations(tmp_path, mutation):
         registry.verification_cohort_references(tmp_path, blobs)
 
 
+def test_cvr_current_debt_fixture_is_a_test_asset_with_historical_identity():
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    refs = registry.cvr_current_debt_references(root, registry.git_blobs(root, "HEAD"))
+    asset = refs[registry.CVR_CURRENT_DEBT_FIXTURE]
+    assert asset["status"] == "test"
+    assert asset["owner"] == "Fundamental Service CVR current-debt mapping owner"
+    assert asset["schema"]["source_identities"] == {
+        "Q2": {"accession_number": "0000019871-26-000022", "period_end": "2026-06-30"},
+        "Q3": {"accession_number": "0000019871-26-000025", "period_end": "2026-09-30"},
+    }
+    assert (
+        asset["schema"]["q3_mapped_fact"]["normalized_field"]
+        == "current_interest_bearing_debt"
+    )
+    assert asset["historical_evidence"]["sha256"] == registry.CVR_V31_FIXTURE_SHA256
+    assert len(asset["reader_refs"]) == 4
+    assert len(asset["test_refs"]) == 6
+    assert "does not establish cutoff-bound common shares" in asset["claims_boundary"]
+
+
+@pytest.mark.parametrize(
+    ("mutation", "expected_message"),
+    [
+        ("missing", "absent CVR current-debt fixture"),
+        ("tamper", "fixture bytes or Git blob differs"),
+        ("issuer", "issuer/period/security differs"),
+        ("period", "issuer/period/security differs"),
+        ("security", "issuer/period/security differs"),
+        ("debt_role", "Q3 mapped debt role differs"),
+    ],
+)
+def test_cvr_current_debt_registry_refuses_mutated_source_identity(
+    tmp_path, mutation, expected_message
+):
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    path = registry.CVR_CURRENT_DEBT_FIXTURE
+    destination = tmp_path / path
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    copyfile(root / path, destination)
+    blobs = {path: "4520d5fc603e31567ba6f14e137bcd4cb30d191e"}
+    if mutation == "missing":
+        destination.unlink()
+        blobs = {
+            "fundamental-service/tests/fixtures/other.json": "other",
+            registry.CVR_CURRENT_DEBT_OWNER_TEST: "test-owner",
+        }
+    elif mutation == "tamper":
+        raw = destination.read_bytes()
+        destination.write_bytes(raw[:-1] + (b" " if raw[-1:] != b" " else b"!"))
+    else:
+        payload = json.loads(destination.read_bytes())
+        source = payload["sources"]["Q3"]
+        if mutation == "issuer":
+            source["cik"] = "0000000000"
+        elif mutation == "period":
+            source["period_end"] = "2026-08-31"
+        elif mutation == "security":
+            source["security_id"] = "CVR-OTHER"
+        else:
+            for fact in source["facts"]:
+                if fact.get("concept") == "us-gaap:OtherLiabilitiesCurrent":
+                    fact["concept"] = "us-gaap:DebtInstrumentCarryingAmount"
+                    break
+        destination.write_bytes(canonical_json(payload))
+    with pytest.raises(ValueError, match=expected_message):
+        registry.cvr_current_debt_references(tmp_path, blobs)
+
+
 @pytest.mark.parametrize("mutation", ["missing", "tamper", "wrong_protocol"])
 def test_issue613_oracle_rejects_mutated_evidence(tmp_path, mutation):
     root = Path(__file__).resolve().parents[2]
