@@ -260,6 +260,28 @@ def test_jurisdiction_fixture_pair_binds_parser_reader_and_controls():
         html.write_bytes(original_html)
 
 
+def test_final_unknown_fixtures_bind_distinct_readers_and_integrity():
+    root = Path(__file__).resolve().parents[2]
+    blobs = asset_registry.git_blobs(root, "HEAD")
+    refs = asset_registry.final_unknown_fixture_references(root, blobs)
+    assert refs[asset_registry.ANNUAL_TRANSFER_FIXTURE]["status"] == "evidence"
+    assert refs[asset_registry.SIMPLE_XBRL]["status"] == "test"
+    assert refs[asset_registry.SIMPLE_XBRL]["consumer_paths"] == [
+        asset_registry.SIMPLE_XBRL_TEST,
+        asset_registry.PARSER_BUDGET_TEST,
+    ]
+    incomplete = dict(blobs)
+    incomplete.pop(asset_registry.SIMPLE_XBRL)
+    assert (
+        asset_registry.SIMPLE_XBRL
+        not in asset_registry.final_unknown_fixture_references(root, incomplete)
+    )
+    changed = dict(blobs)
+    changed[asset_registry.SIMPLE_XBRL] = "0" * 40
+    with pytest.raises(ValueError, match="simple XBRL fixture bytes differ"):
+        asset_registry.final_unknown_fixture_references(root, changed)
+
+
 def test_replay_test_loads_bundle_and_direct_resource(tmp_path):
     test_path = "fundamental-service/tests/test_example.py"
     source = tmp_path / test_path

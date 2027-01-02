@@ -123,6 +123,17 @@ JURISDICTION_FIXTURES = "fundamental-service/tests/fixtures/jurisdiction"
 JURISDICTION_XSD = f"{JURISDICTION_FIXTURES}/dei.xsd"
 JURISDICTION_HTML = f"{JURISDICTION_FIXTURES}/original.htm"
 JURISDICTION_TEST = "fundamental-service/tests/test_jurisdiction_parser.py"
+ANNUAL_TRANSFER_FIXTURE = (
+    "fundamental-service/tests/fixtures/retained-annual-transfer/README.md"
+)
+ANNUAL_TRANSFER_GUIDE = "docs/acceptance/issue-561-retained-annual-transfer.md"
+SIMPLE_XBRL = "fundamental-service/tests/fixtures/simple.xbrl"
+SIMPLE_XBRL_TEST = "fundamental-service/tests/test_arelle_parser.py"
+PARSER_BUDGET_TEST = "fundamental-service/tests/test_parser_process_budget.py"
+JURISDICTION_FIXTURES = "fundamental-service/tests/fixtures/jurisdiction"
+JURISDICTION_XSD = f"{JURISDICTION_FIXTURES}/dei.xsd"
+JURISDICTION_HTML = f"{JURISDICTION_FIXTURES}/original.htm"
+JURISDICTION_TEST = "fundamental-service/tests/test_jurisdiction_parser.py"
 AUTOMATIC_ADMISSION = "fundamental-service/tests/fixtures/automatic-admission"
 CYD_DELTA = f"{AUTOMATIC_ADMISSION}/issue602-cyd-taxonomy-resource-delta.json"
 ISSUE602_ORACLE = f"{AUTOMATIC_ADMISSION}/issue602-oracle.json"
@@ -2234,6 +2245,105 @@ def jurisdiction_fixture_references(
     }
 
 
+def final_unknown_fixture_references(
+    root: Path, blobs: dict[str, str]
+) -> dict[str, dict]:
+    """Bind the final two unknown fixtures to their distinct consumers."""
+    refs = {}
+    if ANNUAL_TRANSFER_FIXTURE in blobs:
+        if blobs[ANNUAL_TRANSFER_FIXTURE] != "2566f4be345370f705ab36cb076133f8126a0201":
+            raise ValueError("retained annual transfer README blob differs")
+        raw = (root / ANNUAL_TRANSFER_FIXTURE).read_bytes()
+        if (
+            sha256(raw)
+            != "9c77963d9f2ee6c38a10284e4e6cbebb8a4b8f408fb5a21cec6f0eff25141b32"
+        ):
+            raise ValueError("retained annual transfer README bytes differ")
+        refs[ANNUAL_TRANSFER_FIXTURE] = {
+            "status": "evidence",
+            "owner": "Issue #561 retained annual transfer evidence",
+            "consumer_paths": [ANNUAL_TRANSFER_GUIDE],
+            "reader_refs": [
+                {"path": ANNUAL_TRANSFER_GUIDE, "kind": "retention/navigation contract"}
+            ],
+            "schema_contract": {
+                "protocol": "retained-annual-transfer.v1",
+                "referenced_members": [
+                    "e45-observed-semantic-parents.json.gz",
+                    "e45-observed-parser-report.json.gz",
+                ],
+            },
+            "recovery_locator": {
+                "revision": git(root, "rev-parse", "HEAD").strip(),
+                "path": ANNUAL_TRANSFER_FIXTURE,
+            },
+            "required_replay": "Read the #561 retention contract and replay the paired retained-annual-transfer tests before moving the guide.",
+            "negative_controls": [
+                "missing README",
+                "same-length README mutation",
+                "restored byte-identical README",
+            ],
+            "rationale": "The README is retained evidence/navigation for the #561 transfer specimen. It is not a production reader or a complete transfer/release proof.",
+        }
+    if SIMPLE_XBRL in blobs:
+        if blobs[SIMPLE_XBRL] != "24e634903a220fff496b232b10b3242acdaeba26":
+            raise ValueError("simple XBRL fixture bytes differ")
+        raw = (root / SIMPLE_XBRL).read_bytes()
+        if (
+            sha256(raw)
+            != "0c0c57187041ae40a14b5b156452f707d0102b373252378ce2623ddea314acdd"
+        ):
+            raise ValueError("simple XBRL fixture bytes differ")
+        refs[SIMPLE_XBRL] = {
+            "status": "test",
+            "owner": "Fundamental Service Arelle parser tests",
+            "consumer_paths": [SIMPLE_XBRL_TEST, PARSER_BUDGET_TEST],
+            "reader_refs": [
+                {
+                    "path": SIMPLE_XBRL_TEST,
+                    "functions": [
+                        "test_pinned_arelle_parses_captured_xbrl_without_network",
+                        "test_parser_hashes_complete_taxonomy_after_model_teardown",
+                        "test_parser_uses_deadline_worker_for_isolated_replay",
+                    ],
+                },
+                {
+                    "path": PARSER_BUDGET_TEST,
+                    "functions": [
+                        "_parse",
+                        "test_independent_parser_workers_share_capacity_and_release_after_exit",
+                    ],
+                },
+            ],
+            "schema_contract": {
+                "format": "XBRL 2.1 instance XML",
+                "encoding": "UTF-8",
+                "namespaces": [
+                    "http://www.xbrl.org/2003/instance",
+                    "http://www.xbrl.org/2003/linkbase",
+                    "http://example.test/gaap",
+                    "http://www.xbrl.org/2003/iso4217",
+                ],
+                "schema_reference": "simple.xsd",
+                "context": "c1 / SEC CIK 0000000001 / instant 2025-12-31",
+                "unit": "USD / iso4217:USD",
+            },
+            "recovery_locator": {
+                "revision": git(root, "rev-parse", "HEAD").strip(),
+                "path": SIMPLE_XBRL,
+            },
+            "required_replay": "Run the Arelle parser and parser-process-budget owner tests with valid, missing/altered schema markers, and restored bytes.",
+            "negative_controls": [
+                "missing fixture",
+                "same-length XML mutation",
+                "wrong namespace/context/unit/schema reference",
+                "restored byte-identical parser output",
+            ],
+            "rationale": "The tracked XBRL instance is a synthetic parser and process-budget test input. It is not a retained SEC filing or valuation source.",
+        }
+    return refs
+
+
 def annual_statement_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
     """Record annual fixture reads with the existing taxonomy and oracle pins."""
     if not any(path.startswith(f"{ANNUAL_FIXTURES}/") for path in blobs):
@@ -2932,6 +3042,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     verification_cohort = verification_cohort_references(root, blobs)
     cvr_current_debt = cvr_current_debt_references(root, blobs)
     jurisdiction = jurisdiction_fixture_references(root, blobs)
+    final_unknown = final_unknown_fixture_references(root, blobs)
     automatic_admission = automatic_admission_references(root, blobs)
     development_trust_roots = development_trust_root_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
@@ -2997,10 +3108,13 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         verification = verification_cohort.get(path)
         cvr_debt = cvr_current_debt.get(path)
         jurisdiction_ref = jurisdiction.get(path)
+        final_unknown_ref = final_unknown.get(path)
         if cvr_debt:
             test_paths.update(ref["path"] for ref in cvr_debt["reader_refs"])
         if jurisdiction_ref:
             test_paths.update(ref["path"] for ref in jurisdiction_ref["reader_refs"])
+        if final_unknown_ref:
+            test_paths.update(final_unknown_ref["consumer_paths"])
         if verification:
             test_paths.update(
                 ref["node_id"].split("::", 1)[0] for ref in verification["test_refs"]
@@ -3100,6 +3214,9 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         if jurisdiction_ref:
             status = jurisdiction_ref["status"]
             rationale = jurisdiction_ref["rationale"]
+        if final_unknown_ref:
+            status = final_unknown_ref["status"]
+            rationale = final_unknown_ref["rationale"]
         if admission:
             status = admission["status"]
             rationale = admission["rationale"]
@@ -3166,6 +3283,11 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 if jurisdiction_ref
                 else set()
             )
+            | (
+                set(final_unknown_ref.get("consumer_paths", ()))
+                if final_unknown_ref
+                else set()
+            )
         )
         assets.append(
             {
@@ -3194,6 +3316,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                     if cvr_debt
                     else jurisdiction_ref["owner"]
                     if jurisdiction_ref
+                    else final_unknown_ref["owner"]
+                    if final_unknown_ref
                     else admission["owner"]
                     if admission
                     else trust_root["owner"]
@@ -3251,6 +3375,10 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 {"path": ref["path"], "function": ref["function"], "line": ref["line"]}
                 for ref in jurisdiction_ref["reader_refs"]
             ]
+        if final_unknown_ref:
+            assets[-1]["final_unknown_fixture_evidence"] = final_unknown_ref
+            assets[-1]["recovery_locator"] = final_unknown_ref["recovery_locator"]
+            assets[-1]["required_replay"] = final_unknown_ref["required_replay"]
         if historical:
             assets[-1]["historical_loader_evidence"] = historical
             assets[-1]["recovery_locator"] = {
