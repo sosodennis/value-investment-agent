@@ -6,14 +6,26 @@ on:
     branches:
       - main
       - master
+  schedule:
+    - cron: "23 6 * * 1"
   workflow_dispatch:
+    inputs:
+      service_serial_only:
+        description: Skip the separate Agent Core live release gate
+        type: boolean
+        default: false
 
 jobs:
   fundamental-ci-scope:
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
     outputs:
       fundamental_service: ${{ steps.scope.outputs.fundamental_service }}
       fundamental_matrix: ${{ steps.plan.outputs.matrix }}
+      verified_push: ${{ steps.push.outputs.verified_push }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,7 +41,8 @@ jobs:
         run: |
           python3 -m pip install pytest==8.4.2
           python3 -m pytest -q scripts/tests/test_select_fundamental_service_gate.py \
-            scripts/tests/test_fundamental_suite_shards.py
+            scripts/tests/test_fundamental_suite_shards.py \
+            scripts/tests/test_fundamental_verified_push.py
 
       - name: Select the full Fundamental Service gate
         id: scope
@@ -44,6 +57,17 @@ jobs:
           git diff --name-only --no-renames -z "${PR_BASE_SHA}" HEAD \
             | python3 scripts/select_fundamental_service_gate.py \
                 --github-output "${GITHUB_OUTPUT}"
+
+      - name: Check for full Service evidence on the merged PR tree
+        id: push
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: >-
+          python3 scripts/fundamental_verified_push.py --repo "${GITHUB_REPOSITORY}"
+          --ref "${GITHUB_REF}" --before "${PUSH_BEFORE}" --head "${GITHUB_SHA}"
+          --github-output "${GITHUB_OUTPUT}"
 
       - name: Plan module-weighted Fundamental Service shards
         id: plan
@@ -82,7 +106,8 @@ jobs:
     needs: fundamental-ci-scope
     if: >-
       github.event_name != 'pull_request' &&
-      needs.fundamental-ci-scope.outputs.fundamental_service == 'true'
+      needs.fundamental-ci-scope.outputs.fundamental_service == 'true' &&
+      needs.fundamental-ci-scope.outputs.verified_push != 'true'
     runs-on: ubuntu-latest
     services: &fundamental-postgres-services
       fundamental-postgres:
@@ -296,9 +321,11 @@ jobs:
           SHARD_RESULT: ${{ needs.fundamental-service-shard.result }}
           BOUNDARY_RESULT: ${{ needs.fundamental-service-boundary.result }}
           SERIAL_RESULT: ${{ needs.fundamental-service-serial.result }}
+          VERIFIED_PUSH: ${{ needs.fundamental-ci-scope.outputs.verified_push }}
         run: >-
           python3 scripts/fundamental_suite_shards.py gate "${GITHUB_EVENT_NAME}"
           "${SCOPE_RESULT}" "${SHARD_RESULT}" "${BOUNDARY_RESULT}" "${SERIAL_RESULT}"
+          --verified-push "${VERIFIED_PUSH:-false}"
       - uses: actions/download-artifact@v4
         if: github.event_name == 'pull_request'
         with:
@@ -469,7 +496,7 @@ jobs:
         run: uv run pytest tests
 
   fundamental-release-gate:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && !inputs.service_serial_only
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -849,7 +876,7 @@ jobs:
           if-no-files-found: warn
 
   # Let PR shards acquire the runner slots first. On push or dispatch the
-  # skipped shard matrix lets peer checks run alongside the serial suite.
+  # skipped shard matrix lets peer checks start without waiting for serial.
   backend-lint-test:
     needs: fundamental-service-shard
     if: ${{ !cancelled() }}
