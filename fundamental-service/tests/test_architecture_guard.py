@@ -291,43 +291,9 @@ def test_guard_rejects_removed_owner_reexport_paths(tmp_path, module, symbol, ow
 def test_removed_owner_reexports_are_absent_at_runtime():
     from importlib import import_module
 
-    removed = {
-        "fundamental_service.automatic_mapping": ("AutomaticMappingSourceV1",),
-        "fundamental_service.fiscal_candidate_preparation": (
-            "CurrentFiscalCandidate",
-            "FiscalCandidateRead",
-            "FiscalCandidateMaterialization",
-        ),
-        "fundamental_service.fiscal_projection_builder": (
-            "CurrentFiscalCandidate",
-            "FiscalCandidateMaterialization",
-        ),
-        "fundamental_service.fiscal_display_admission": (
-            "CurrentFiscalCandidate",
-            "FiscalCandidateReaderPort",
-        ),
-        "fundamental_service.fiscal_discovery": (
-            "FiscalDiscoveryEvidenceV1",
-            "FiscalDiscoveryRequestV1",
-        ),
-        "fundamental_service.fiscal_parser_evidence": (
-            "fiscal_source_closure_contract_digest",
-        ),
-        "fundamental_service.operating_scenario_contracts": (
-            "CORE_FIELDS",
-            "scenario_policy_digest",
-        ),
-        "fundamental_service.quarterly_capital_fact_set": (
-            "QuarterlyMappingDecisionV1",
-        ),
-        "fundamental_service.quarterly_mapping": (
-            "QuarterlySourceReceiptRefV1",
-            "QuarterlyMappingDecisionArtifactV1",
-        ),
-        "fundamental_service.release.fiscal_releases": ("assemble_fiscal_result",),
-    }
+    from fundamental_service.architecture_guard import PROHIBITED_SYMBOL_IMPORTS
 
-    for module_name, symbols in removed.items():
+    for module_name, symbols in PROHIBITED_SYMBOL_IMPORTS.items():
         module = import_module(module_name)
         for symbol in symbols:
             assert not hasattr(module, symbol), (
