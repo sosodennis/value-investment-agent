@@ -19,7 +19,7 @@
       "release fiscal verification calls": "release.publication_codec.verify_publication_pair",
       "release.fiscal_releases.assemble_fiscal_result": "fiscal_read_projection"
     },
-    "first_unproved_judgment": "Exact-head branch-required CI for the current PR candidate is pending. The retained Q3 V49 fact-set verifier's saved pass is not reproducible at its recorded source commit.",
+    "first_unproved_judgment": "The retained Q3 V49 fact-set verifier's saved pass is not reproducible at its recorded source commit.",
     "historical_packet_policy": "Keep V44/V45/V47/V48/V49/V62/V63/V75 and other versioned qualification/probe scripts byte-identical at their recorded Git revisions. Their former imports are only executable under pinned historical source trees and are not supported by the current Service. Current V25 probes use source_errors.py. The V49 Q3 verifier's recorded pass is retained, while exact-source replay fails because the preferred decision omits a required reason code.",
     "objective": "Remove internal symbol re-exports and migrate active callers to canonical contract owners. Preserve HTTP/OpenAPI/CLI product behavior and historical packet bytes.",
     "qualification": {
@@ -51,7 +51,7 @@
     },
     "same_name_reexports_after": 0,
     "same_name_reexports_before": 18,
-    "status": "local-v80-replay-passed-pending-exact-head-ci"
+    "status": "v80-replay-passed"
   },
   "completed_boundaries": [
     {

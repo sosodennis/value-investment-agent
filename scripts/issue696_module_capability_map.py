@@ -366,7 +366,7 @@ def build(repo: Path) -> dict[str, object]:
             "release_identity": "The source and valuation cutovers change the automatic-release suite identity. Preserve V76 as an immutable stale-identity control and require a freshly signed V77 identity for new releases.",
         },
         "clean_symbol_cutover": {
-            "status": "local-v80-replay-passed-pending-exact-head-ci",
+            "status": "v80-replay-passed",
             "objective": "Remove internal symbol re-exports and migrate active callers to canonical contract owners. Preserve HTTP/OpenAPI/CLI product behavior and historical packet bytes.",
             "same_name_reexports_before": 18,
             "same_name_reexports_after": 0,
@@ -414,7 +414,7 @@ def build(repo: Path) -> dict[str, object]:
                 "historical_classifications": 20,
                 "status": "PASS_CANDIDATE_AND_INSTALLED_LOADER",
             },
-            "first_unproved_judgment": "Exact-head branch-required CI for the current PR candidate is pending. The retained Q3 V49 fact-set verifier's saved pass is not reproducible at its recorded source commit.",
+            "first_unproved_judgment": "The retained Q3 V49 fact-set verifier's saved pass is not reproducible at its recorded source commit.",
         },
     }
 
