@@ -119,6 +119,10 @@ CVR_V31_FIXTURE_SHA256 = (
     "52aff68f3e565f679456f47efbbfc492cdbfccd2b590a921baa24d2efceba16d"
 )
 CVR_V31_FIXTURE_BLOB = "0e04bbf5017105d2aace7a4e597138395ebfa905"
+JURISDICTION_FIXTURES = "fundamental-service/tests/fixtures/jurisdiction"
+JURISDICTION_XSD = f"{JURISDICTION_FIXTURES}/dei.xsd"
+JURISDICTION_HTML = f"{JURISDICTION_FIXTURES}/original.htm"
+JURISDICTION_TEST = "fundamental-service/tests/test_jurisdiction_parser.py"
 AUTOMATIC_ADMISSION = "fundamental-service/tests/fixtures/automatic-admission"
 CYD_DELTA = f"{AUTOMATIC_ADMISSION}/issue602-cyd-taxonomy-resource-delta.json"
 ISSUE602_ORACLE = f"{AUTOMATIC_ADMISSION}/issue602-oracle.json"
@@ -2131,6 +2135,105 @@ def development_trust_root_references(
     }
 
 
+def jurisdiction_fixture_references(
+    root: Path, blobs: dict[str, str]
+) -> dict[str, dict]:
+    """Bind the paired jurisdiction parser fixtures to their real test reader."""
+    paths = (JURISDICTION_XSD, JURISDICTION_HTML)
+    if not any(path in blobs for path in paths):
+        return {}
+    if any(path not in blobs for path in paths):
+        raise ValueError("paired jurisdiction fixtures are incomplete")
+    expected = {
+        JURISDICTION_XSD: "0ca45b7bbf39f0e1638252947bcfd97d1481ec4e",
+        JURISDICTION_HTML: "bd5724b6068112a9bead42568c03de07a802f7ad",
+    }
+    for path, blob in expected.items():
+        if blobs[path] != blob:
+            raise ValueError(f"jurisdiction fixture blob differs: {path}")
+    xsd = (root / JURISDICTION_XSD).read_bytes()
+    html = (root / JURISDICTION_HTML).read_bytes()
+    if (
+        sha256(xsd)
+        != "1a3957ac395c02c1375ba283ff0dabeadb759a2689546d4bae9e0336ee37c19a"
+    ):
+        raise ValueError("jurisdiction XSD bytes differ")
+    if (
+        sha256(html)
+        != "e9544d6ea339b29dc8574fa981142d0c3606c450d8eff734de6116dd3a49aa97"
+    ):
+        raise ValueError("jurisdiction HTML bytes differ")
+    if b'targetNamespace="http://xbrl.sec.gov/dei/2024"' not in xsd:
+        raise ValueError("jurisdiction XSD namespace marker differs")
+    markers = (
+        b'xmlns:ix="http://www.xbrl.org/2013/inlineXBRL"',
+        b'xmlns:dei="http://xbrl.sec.gov/dei/2024"',
+        b'xlink:href="dei.xsd"',
+        b'context id="annual"',
+    )
+    if any(marker not in html for marker in markers):
+        raise ValueError("jurisdiction HTML schema/doctype markers differ")
+    reader_refs = [
+        {
+            "path": JURISDICTION_TEST,
+            "function": "test_parser_retains_lexical_location_without_changing_fact_identity",
+            "line": 17,
+            "expression": 'Path(__file__).parent / "fixtures/jurisdiction"',
+        }
+    ]
+    common = {
+        "status": "test",
+        "owner": "Fundamental Service Arelle jurisdiction parser tests",
+        "consumer_paths": [JURISDICTION_TEST],
+        "reader_refs": reader_refs,
+        "required_replay": (
+            "Run the retained jurisdiction parser test with both files, then repeat "
+            "with missing, same-length mutated, and restored bytes."
+        ),
+        "negative_controls": [
+            "missing paired file",
+            "same-length content/hash mutation",
+            "wrong XSD target namespace",
+            "wrong HTML schema reference or jurisdiction marker",
+        ],
+        "schema_contract": {
+            "xsd_target_namespace": "http://xbrl.sec.gov/dei/2024",
+            "html_namespace_markers": [
+                "xbrl.sec.gov/dei/2024",
+                "www.xbrl.org/2013/inlineXBRL",
+            ],
+            "encoding": "UTF-8-compatible bytes",
+        },
+        "rationale": (
+            "The parser test copies both tracked bytes into one scratch package and "
+            "the Arelle parser reads the HTML schema reference and DEI namespace."
+        ),
+    }
+    return {
+        path: {
+            **common,
+            "recovery_locator": {
+                "revision": git(root, "rev-parse", "HEAD").strip(),
+                "path": path,
+            },
+            "sha256": sha256(raw),
+            "role": role,
+        }
+        for path, raw, role in (
+            (
+                JURISDICTION_XSD,
+                xsd,
+                "DEI schema referenced by the paired HTML parser input",
+            ),
+            (
+                JURISDICTION_HTML,
+                html,
+                "synthetic inline XBRL original containing the jurisdiction fact",
+            ),
+        )
+    }
+
+
 def annual_statement_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
     """Record annual fixture reads with the existing taxonomy and oracle pins."""
     if not any(path.startswith(f"{ANNUAL_FIXTURES}/") for path in blobs):
@@ -2828,6 +2931,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     equity_reconciliation = equity_reconciliation_references(root, blobs)
     verification_cohort = verification_cohort_references(root, blobs)
     cvr_current_debt = cvr_current_debt_references(root, blobs)
+    jurisdiction = jurisdiction_fixture_references(root, blobs)
     automatic_admission = automatic_admission_references(root, blobs)
     development_trust_roots = development_trust_root_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
@@ -2892,8 +2996,11 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         equity = equity_reconciliation.get(path)
         verification = verification_cohort.get(path)
         cvr_debt = cvr_current_debt.get(path)
+        jurisdiction_ref = jurisdiction.get(path)
         if cvr_debt:
             test_paths.update(ref["path"] for ref in cvr_debt["reader_refs"])
+        if jurisdiction_ref:
+            test_paths.update(ref["path"] for ref in jurisdiction_ref["reader_refs"])
         if verification:
             test_paths.update(
                 ref["node_id"].split("::", 1)[0] for ref in verification["test_refs"]
@@ -2990,6 +3097,9 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         if cvr_debt:
             status = cvr_debt["status"]
             rationale = cvr_debt["rationale"]
+        if jurisdiction_ref:
+            status = jurisdiction_ref["status"]
+            rationale = jurisdiction_ref["rationale"]
         if admission:
             status = admission["status"]
             rationale = admission["rationale"]
@@ -3051,6 +3161,11 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             | (set(equity.get("consumer_paths", ())) if equity else set())
             | (set(verification.get("consumer_paths", ())) if verification else set())
             | (set(cvr_debt.get("consumer_paths", ())) if cvr_debt else set())
+            | (
+                set(jurisdiction_ref.get("consumer_paths", ()))
+                if jurisdiction_ref
+                else set()
+            )
         )
         assets.append(
             {
@@ -3077,6 +3192,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                     if verification
                     else cvr_debt["owner"]
                     if cvr_debt
+                    else jurisdiction_ref["owner"]
+                    if jurisdiction_ref
                     else admission["owner"]
                     if admission
                     else trust_root["owner"]
@@ -3125,6 +3242,14 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             assets[-1]["required_replay"] = cvr_debt["required_replay"]
             assets[-1]["test_refs"] = [
                 {"node_id": node_id} for node_id in cvr_debt["test_refs"]
+            ]
+        if jurisdiction_ref:
+            assets[-1]["jurisdiction_fixture_evidence"] = jurisdiction_ref
+            assets[-1]["recovery_locator"] = jurisdiction_ref["recovery_locator"]
+            assets[-1]["required_replay"] = jurisdiction_ref["required_replay"]
+            assets[-1]["test_refs"] = [
+                {"path": ref["path"], "function": ref["function"], "line": ref["line"]}
+                for ref in jurisdiction_ref["reader_refs"]
             ]
         if historical:
             assets[-1]["historical_loader_evidence"] = historical
