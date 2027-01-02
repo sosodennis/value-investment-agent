@@ -20,6 +20,21 @@ def certificate():
     )
 
 
+def test_v78_resource_uses_a_supported_qualification_id():
+    resource_root = Path(__file__).resolve().parents[1] / (
+        "src/fundamental_service/resources"
+    )
+    raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v78.json"
+    ).read_bytes()
+
+    qualification = retained.RetainedAnnualExecutionQualificationV1.model_validate_json(
+        raw
+    )
+
+    assert qualification.qualification_id == "issue500-original31b-execution-v78"
+
+
 def _assert_latest_successor_chain(resource_root, v71, policy):
     v72_raw = (
         resource_root / "retained-annual-mapping-31b-execution-500-v72.json"
@@ -126,7 +141,21 @@ def _assert_latest_successor_chain(resource_root, v71, policy):
         "sec_jurisdiction_source.py",
         "statement_issuer_scope.py",
     }
-    assert policy._executing_sources == v77["executing_sources"]
+    v78_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v78.json"
+    ).read_bytes()
+    v78 = json.loads(v78_raw)
+    assert hashlib.sha256(v78_raw).hexdigest() == (
+        retained._CLEAN_SYMBOL_CUTOVER_V78_QUALIFICATION_SHA256
+    )
+    assert v78["qualification_id"] == "issue500-original31b-execution-v78"
+    assert v78["executing_sources"].keys() == v77["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v77["executing_sources"].items()
+        if digest != v78["executing_sources"][source]
+    } == set(retained._CLEAN_SYMBOL_CUTOVER_V78_CHANGED_SOURCES)
+    assert policy._executing_sources == v78["executing_sources"]
 
 
 def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current():
@@ -795,6 +824,10 @@ def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_cu
         "automatic_mapping_evidence.py",
         "parser_output_contracts.py",
         "mapping_computation.py",
+        "arelle_parser.py",
+        "snapshots.py",
+        "quarterly_mapping.py",
+        "automatic_data_release.py",
     ],
 )
 def test_changed_executing_source_refuses_without_running_mapping(
@@ -810,6 +843,30 @@ def test_changed_executing_source_refuses_without_running_mapping(
     monkeypatch.setattr(Path, "read_bytes", changed)
     with pytest.raises(DataReleaseError, match="not approved"):
         policy.finish()
+
+
+def test_v77_execution_identity_refuses_symbol_cutover_sources():
+    from fundamental_service.retained_annual_mapping import (
+        RetainedAnnualMappingCertificateV1,
+        RetainedAnnualMappingPolicy,
+    )
+
+    resource_root = Path(__file__).resolve().parents[1] / (
+        "src/fundamental_service/resources"
+    )
+    v77 = json.loads(
+        (
+            resource_root / "retained-annual-mapping-31b-execution-500-v77.json"
+        ).read_bytes()
+    )
+    prior_policy = RetainedAnnualMappingPolicy(
+        RetainedAnnualMappingCertificateV1.model_validate(certificate()),
+        approval=retained._APPROVED,
+        executing_sources=v77["executing_sources"],
+    )
+
+    with pytest.raises(DataReleaseError, match="not approved"):
+        prior_policy._require_current()
 
 
 def test_certificate_cannot_be_selected_from_untrusted_bytes(monkeypatch):
