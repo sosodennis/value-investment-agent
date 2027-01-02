@@ -71,7 +71,8 @@ from .sec_capture import (
 from .sec_source import SecSourceCapturePort, SecSourceError
 from .sec_taxonomy_namespace import package_us_gaap_namespace
 from .serialization import canonical_bytes
-from .snapshots import CapturedSource, ContentAddressedStore, SnapshotError
+from .snapshots import CapturedSource, ContentAddressedStore
+from .source_errors import SnapshotError
 
 
 class _FiscalOriginalPackage(Protocol):

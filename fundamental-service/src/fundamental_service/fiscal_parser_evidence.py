@@ -10,9 +10,7 @@ from .arelle_parser import ArelleParseReportV1, ArelleValidationProfileV1
 from .artifact_evidence import EvidenceArtifactReader
 from .contracts import SecIngestionRejectionEvidenceV1
 from .data_releases import ArtifactRefV1
-from .fiscal_source_closure import (
-    fiscal_source_closure_contract_digest as fiscal_source_closure_contract_digest,
-)
+from . import fiscal_source_closure
 from .parser_action_contracts import (
     ParserActionDeliveryV2,
     ParserActionInputV3,
@@ -41,7 +39,8 @@ from .fiscal_validation_contracts import (
     FiscalValidationIncompleteV1,
     FiscalRetainedInputOriginV1,
 )
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 
 
 def _invalid(message: str) -> SnapshotError:
@@ -205,7 +204,7 @@ def bind_fiscal_retained_inputs(
         )
     return FiscalRetainedInputBindingV1(
         source_validation_ref=source_ref,
-        source_contract_digest=fiscal_source_closure_contract_digest(),
+        source_contract_digest=fiscal_source_closure.fiscal_source_closure_contract_digest(),
         inputs=tuple(inputs),
     )
 

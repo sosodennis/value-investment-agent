@@ -34,7 +34,7 @@ from .fiscal_source_accounting_policy import (
 )
 from .fiscal_validation_contracts import FiscalOriginalValidationEvidenceV1
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 def _budget(condition: bool, message: str) -> None:

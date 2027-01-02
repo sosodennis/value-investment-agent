@@ -16,7 +16,7 @@ from .fiscal_published import prepare_published_fiscal_snapshot
 from .metadata import PostgresArtifactStore, PostgresContentStore
 from .process_output import write_stdout
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 async def _run(manifest_digest: str, deadline_at: datetime) -> bytes:

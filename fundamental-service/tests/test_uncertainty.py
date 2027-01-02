@@ -4,6 +4,7 @@ import pytest
 from fundamental_service.contracts import (
     DistributionProvenanceV1,
     QualityStatus,
+    SensitivityInputV1,
     UncertaintyV1,
     ScenarioInputV1,
 )
@@ -11,12 +12,18 @@ from fundamental_service.calculator import calculate
 from fundamental_service.testsupport import make_valuation
 from fundamental_service.uncertainty import (
     MonteCarloRequestV1,
-    SensitivityRequestV1,
     run_uncertainty,
     validate_uncertainty_controls,
 )
 from fundamental_service.uncertainty_policy import build_default_uncertainty
 from fundamental_service.valuation_preparation import HistoricalMetricV1
+
+
+def test_uncertainty_does_not_reexport_legacy_scenario_type_names():
+    import fundamental_service.uncertainty as uncertainty
+
+    assert not hasattr(uncertainty, "ScenarioV1")
+    assert not hasattr(uncertainty, "SensitivityRequestV1")
 
 
 def test_seeded_monte_carlo_reproduces_and_sensitivity_is_explicit():
@@ -38,7 +45,7 @@ def test_seeded_monte_carlo_reproduces_and_sensitivity_is_explicit():
         )
     )
     sensitivity = (
-        SensitivityRequestV1(
+        SensitivityInputV1(
             path="assumptions.terminal_growth",
             values=(Decimal("0.01"), Decimal("0.02")),
         ),
@@ -80,8 +87,8 @@ def test_joint_capital_scenarios_match_the_existing_calculator_and_replay():
             ),
         ),
         sensitivity=(
-            SensitivityRequestV1(path=prefix + "preferred_stock", values=("0", "10")),
-            SensitivityRequestV1(path=prefix + "diluted_shares", values=("100", "125")),
+            SensitivityInputV1(path=prefix + "preferred_stock", values=("0", "10")),
+            SensitivityInputV1(path=prefix + "diluted_shares", values=("100", "125")),
         ),
     )
     request = request.model_copy(update={"uncertainty": controls}).with_digest()
@@ -132,7 +139,7 @@ def test_capital_sensitivity_changes_only_the_declared_operand(field):
     path = f"assumptions.capital_bridge.{field}"
     report = run_uncertainty(
         request,
-        sensitivity=(SensitivityRequestV1(path=path, values=("20", "40")),),
+        sensitivity=(SensitivityInputV1(path=path, values=("20", "40")),),
     )
     expected = []
     for value in (Decimal("20"), Decimal("40")):
@@ -205,7 +212,7 @@ def test_non_numeric_or_nonfinite_capital_controls_are_refused_before_execution(
         validate_uncertainty_controls(
             make_valuation(),
             sensitivity=(
-                SensitivityRequestV1(
+                SensitivityInputV1(
                     path="assumptions.capital_bridge.debt", values=("0", value)
                 ),
             ),
@@ -220,7 +227,7 @@ def test_invalid_capital_operands_are_refused(field, value):
         run_uncertainty(
             make_valuation(),
             sensitivity=(
-                SensitivityRequestV1(
+                SensitivityInputV1(
                     path=f"assumptions.capital_bridge.{field}", values=("1", value)
                 ),
             ),
@@ -244,7 +251,7 @@ def test_unknown_or_noncanonical_sensitivity_paths_are_refused(path):
     with pytest.raises(ValueError, match="unsupported assumption path"):
         run_uncertainty(
             make_valuation(),
-            sensitivity=(SensitivityRequestV1(path=path, values=("1", "2")),),
+            sensitivity=(SensitivityInputV1(path=path, values=("1", "2")),),
         )
 
 
@@ -254,7 +261,7 @@ def test_duplicate_scenario_names_and_sensitivity_paths_are_refused():
     )
     with pytest.raises(ValueError, match="exactly once"):
         run_uncertainty(make_valuation(), scenarios=scenarios)
-    sensitivity = SensitivityRequestV1(
+    sensitivity = SensitivityInputV1(
         path="assumptions.capital_bridge.debt", values=("0", "1")
     )
     with pytest.raises(ValueError, match="paths must be unique"):
@@ -273,7 +280,7 @@ def test_capital_scenarios_preserve_provisional_quality():
     report = run_uncertainty(
         request,
         sensitivity=(
-            SensitivityRequestV1(
+            SensitivityInputV1(
                 path="assumptions.capital_bridge.debt", values=("0", "1")
             ),
         ),

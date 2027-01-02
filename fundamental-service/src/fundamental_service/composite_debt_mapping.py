@@ -21,7 +21,8 @@ from .accounting_roles import (
     IssuerAccountingRoleRuleSetV1,
     evaluate_period_rule,
 )
-from .arelle_parser import ParsedXbrlFactV1, fact_semantic_digest
+from .arelle_parser import fact_semantic_digest
+from .parser_output_contracts import ParsedXbrlFactV1
 from .original_issuer import OriginalIssuerEvidenceV1
 from .serialization import sha256_digest
 

@@ -8,7 +8,8 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from .arelle_parser import ArelleParseReportV1, ParsedXbrlFactV1, fact_semantic_digest
+from .arelle_parser import ArelleParseReportV1, fact_semantic_digest
+from .parser_output_contracts import ParsedXbrlFactV1
 from .data_releases import ReleaseModel
 from .serialization import sha256_digest
 from .xbrl_statement_structure import XbrlStatementRowV1

@@ -30,7 +30,7 @@ from fundamental_service.registered_liability_residuals import (
 )
 from fundamental_service.sec_rebuild import parsed_facts_to_candidates
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.standard_accounting_representations import (
     standard_accounting_representation,
 )

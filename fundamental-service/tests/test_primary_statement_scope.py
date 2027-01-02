@@ -226,7 +226,7 @@ def segment_note_candidate(
     unowned_concept=None,
     conflicting_unowned=False,
 ):
-    from fundamental_service.arelle_parser import ParsedXbrlFactV1
+    from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 
     original = structured_original(tmp_path)
     report = original.report

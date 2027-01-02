@@ -260,6 +260,93 @@ _PARSER_OUTPUT_V76_QUALIFICATION_SHA256 = (
 _CLEAN_CAPABILITY_CUTOVER_V77_QUALIFICATION_SHA256 = (
     "25e89c3b0fc6785f67b83a1d8b317f4ef93ca3167e1c14cc8e219592a175e99f"
 )
+_CLEAN_SYMBOL_CUTOVER_V78_QUALIFICATION_SHA256 = (
+    "8eab443b84ab6eebe2cef625b88a1bd4709dff1aaf2ceab4c1ad60c584e60fb0"
+)
+_CLEAN_SYMBOL_CUTOVER_V78_CHANGED_SOURCES = frozenset(
+    {
+        "arelle_parser.py",
+        "automatic_data_release.py",
+        "automatic_mapping.py",
+        "automatic_mapping_disclosures.py",
+        "automatic_mapping_runner.py",
+        "automatic_source_mapping.py",
+        "award_disclosure_mapping.py",
+        "common_stock_mapping.py",
+        "composite_debt_mapping.py",
+        "current_debt_mapping.py",
+        "equity_coverage.py",
+        "facts.py",
+        "ingestion.py",
+        "issuer_classification.py",
+        "issuer_identity.py",
+        "issuer_release_evidence.py",
+        "lease_liability_mapping.py",
+        "mapping_input_identity.py",
+        "mapping_input_storage.py",
+        "metadata.py",
+        "original_preparation.py",
+        "parser_action_evidence.py",
+        "parser_action_identity.py",
+        "parser_actions.py",
+        "preparation_runner.py",
+        "primary_statement_scope.py",
+        "q3_asset_perimeter_mapping.py",
+        "q3_lease_mapping.py",
+        "quarterly_capital_fact_set.py",
+        "quarterly_mapping.py",
+        "registered_accrued_operating_liabilities.py",
+        "registered_capital_expenditure.py",
+        "registered_depreciation.py",
+        "registered_investment_assets.py",
+        "registered_liability_residuals.py",
+        "registered_noncontrolling_equity.py",
+        "registered_revenue.py",
+        "registered_statement_rows.py",
+        "regulatory_validation.py",
+        "replay.py",
+        "sec_capture.py",
+        "sec_classification_source.py",
+        "sec_integrity.py",
+        "sec_jurisdiction_source.py",
+        "sec_rebuild.py",
+        "sec_source.py",
+        "snapshots.py",
+        "source_acquisition.py",
+        "standard_accounting_representations.py",
+        "statement_cash.py",
+        "statement_cash_membership.py",
+        "statement_equity.py",
+        "statement_issuer_scope.py",
+    }
+)
+_CLEAN_SYMBOL_CUTOVER_V79_QUALIFICATION_SHA256 = (
+    "5ef0dbfc8b31008ba72b8f68404134735939b00eeb71f4ac39361f572e8b476c"
+)
+_CLEAN_SYMBOL_CUTOVER_V79_CHANGED_SOURCES = frozenset(
+    {
+        "automatic_mapping.py",
+        "automatic_mapping_batch.py",
+        "automatic_mapping_runner.py",
+        "quarterly_capital_fact_set.py",
+        "quarterly_mapping.py",
+    }
+)
+_CLEAN_SYMBOL_CUTOVER_V80_QUALIFICATION_SHA256 = (
+    "7ab1e4c3a2fc58dffb54b95a8a1bb29d19c26196397952a899a99b65810c665f"
+)
+_CLEAN_SYMBOL_CUTOVER_V80_CHANGED_SOURCES = frozenset(
+    {
+        "app.py",
+        "automatic_data_release.py",
+        "automatic_mapping.py",
+        "equity_award_evidence.py",
+        "facts.py",
+        "metadata.py",
+        "quarterly_mapping.py",
+        "source_acquisition.py",
+    }
+)
 _APPROVED = object()
 
 
@@ -367,6 +454,9 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue500-original31b-execution-v75",
         "issue500-original31b-execution-v76",
         "issue500-original31b-execution-v77",
+        "issue500-original31b-execution-v78",
+        "issue500-original31b-execution-v79",
+        "issue500-original31b-execution-v80",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -1818,10 +1908,73 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         or sha256_digest(v77.executing_sources) != v77.executing_closure_digest
     ):
         raise _unavailable()
+    v78_path = path.with_name("retained-annual-mapping-31b-execution-500-v78.json")
+    v78_raw = v78_path.read_bytes()
+    if (
+        hashlib.sha256(v78_raw).hexdigest()
+        != _CLEAN_SYMBOL_CUTOVER_V78_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v78 = RetainedAnnualExecutionQualificationV1.model_validate_json(v78_raw)
+    if (
+        v78.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v78.qualification_id != "issue500-original31b-execution-v78"
+        or v78.executing_sources.keys() != v77.executing_sources.keys()
+        or {
+            name
+            for name, digest in v77.executing_sources.items()
+            if v78.executing_sources[name] != digest
+        }
+        != _CLEAN_SYMBOL_CUTOVER_V78_CHANGED_SOURCES
+        or sha256_digest(v78.executing_sources) != v78.executing_closure_digest
+    ):
+        raise _unavailable()
+    v79_path = path.with_name("retained-annual-mapping-31b-execution-500-v79.json")
+    v79_raw = v79_path.read_bytes()
+    if (
+        hashlib.sha256(v79_raw).hexdigest()
+        != _CLEAN_SYMBOL_CUTOVER_V79_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v79 = RetainedAnnualExecutionQualificationV1.model_validate_json(v79_raw)
+    if (
+        v79.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v79.qualification_id != "issue500-original31b-execution-v79"
+        or v79.executing_sources.keys() != v78.executing_sources.keys()
+        or {
+            name
+            for name, digest in v78.executing_sources.items()
+            if v79.executing_sources[name] != digest
+        }
+        != _CLEAN_SYMBOL_CUTOVER_V79_CHANGED_SOURCES
+        or sha256_digest(v79.executing_sources) != v79.executing_closure_digest
+    ):
+        raise _unavailable()
+    v80_path = path.with_name("retained-annual-mapping-31b-execution-500-v80.json")
+    v80_raw = v80_path.read_bytes()
+    if (
+        hashlib.sha256(v80_raw).hexdigest()
+        != _CLEAN_SYMBOL_CUTOVER_V80_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v80 = RetainedAnnualExecutionQualificationV1.model_validate_json(v80_raw)
+    if (
+        v80.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v80.qualification_id != "issue500-original31b-execution-v80"
+        or v80.executing_sources.keys() != v79.executing_sources.keys()
+        or {
+            name
+            for name, digest in v79.executing_sources.items()
+            if v80.executing_sources[name] != digest
+        }
+        != _CLEAN_SYMBOL_CUTOVER_V80_CHANGED_SOURCES
+        or sha256_digest(v80.executing_sources) != v80.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=v77.executing_sources,
+        executing_sources=v80.executing_sources,
     )
     policy._require_current()
     return policy

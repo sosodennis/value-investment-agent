@@ -16,7 +16,7 @@ from .macro_series import (
     MacroObservationV1,
     MacroSeriesVintageV1,
 )
-from ....snapshots import SnapshotError
+from ....source_errors import SnapshotError
 from ..source_evidence import RetainedSourceV1, SourceArtifactV1
 
 TREASURY_SERIES = "us.treasury_par_yield_10y"

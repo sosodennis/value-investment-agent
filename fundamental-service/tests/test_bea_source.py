@@ -28,7 +28,7 @@ from fundamental_service.capabilities.source.source_admission import (
 )
 from fundamental_service.capabilities.source.source_evidence import RetainedSourceV1
 from fundamental_service.free_source_policy import free_market_source_policy
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.terminal_growth import NominalGdpGrowthCeilingV1
 
 CAPTURED_AT = datetime(2026, 11, 12, 9, tzinfo=UTC)

@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .contracts import CanonicalFactV1, QualityStatus, StrictModel
 from .facts import CanonicalMappingV1
 from .original_issuer import (
@@ -16,7 +16,7 @@ from .original_issuer import (
     fact_matches_original_source,
 )
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 DISCLOSURE_CONCEPTS = (
     "us-gaap:ConsolidationPolicyTextBlock",

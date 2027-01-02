@@ -402,6 +402,18 @@
       "reason": "Current clean source, release and valuation module-path cutover. The installed annual loader reads the packaged V77 resource, and the V77 verifier reads V76 replay outputs."
     },
     {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v78/",
+      "reason": "Direct predecessor packet for the clean internal symbol cutover. The installed annual loader reads the packaged V78 resource, and V78 verifies its candidate and installed replay against V77."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v79/",
+      "reason": "Direct predecessor packet for the clean internal symbol cutover. The installed annual loader reads the packaged V79 resource, and V79 verifies its candidate and installed replay against V78."
+    },
+    {
+      "path": "docs/acceptance/issue-500-evidence/retained-execution-v80/",
+      "reason": "Current clean internal symbol cutover qualification. The installed annual loader reads the packaged V80 resource, and the V80 verifier compares candidate and installed replay against V79."
+    },
+    {
       "path": "docs/acceptance/issue-500-evidence/v18-source-diagnostics/",
       "reason": "Exact CVR original parser and DQC refusal identities cited by the current CVR record."
     },

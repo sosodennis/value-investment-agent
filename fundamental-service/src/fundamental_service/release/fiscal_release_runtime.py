@@ -30,7 +30,7 @@ from ..fiscal_admission_history import (
     PostgresFiscalAdmissionHistory,
     ReadOnlyFiscalAdmissionHistory,
 )
-from ..fiscal_display_admission import FiscalCandidateReaderPort
+from ..fiscal_preparation_ports import FiscalCandidateReaderPort
 from ..fiscal_display_runtime import build_fiscal_display_reader
 from ..fiscal_preparation_runtime import (
     FiscalPreparationDeploymentV1,
@@ -52,17 +52,19 @@ from .fiscal_releases import (
     _CompletedFiscalReplay,
 )
 from ..history_recovery_contracts import FiscalIssuanceContextV1
+from ..metadata_budget import (
+    _metadata_budget,
+    metadata_operation_budget,
+)
 from ..metadata import (
     PostgresArtifactStore,
     PostgresMetadataStore,
     PostgresContentStore,
     PostgresSnapshotRepository,
     PostgresCanonicalFactRepository,
-    metadata_operation_budget,
-    _metadata_budget,
 )
 from ..serialization import canonical_bytes, sha256_digest
-from ..snapshots import SnapshotError
+from ..source_errors import SnapshotError
 from ..source_acquisition import SecAcquisitionUseCase, SecAcquisitionSettings
 from ..sec_source import (
     SecEdgarSourceAdapter,

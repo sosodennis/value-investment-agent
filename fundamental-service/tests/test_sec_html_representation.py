@@ -19,7 +19,8 @@ from fundamental_service.sec_html_representation_registry import (
     REGISTRATIONS,
 )
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import CapturedSource, SnapshotError
+from fundamental_service.snapshots import CapturedSource
+from fundamental_service.source_errors import SnapshotError
 
 
 ACCESSION = "0001564590-21-039151"

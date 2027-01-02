@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 
 from fundamental_service import automatic_mapping
-from fundamental_service.arelle_parser import ParsedXbrlFactV1
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.serialization import sha256_digest
 from test_automatic_mapping import case, evaluate
 from test_automatic_mapping_disclosures import expense_case

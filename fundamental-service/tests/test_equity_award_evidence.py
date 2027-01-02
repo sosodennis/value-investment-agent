@@ -10,8 +10,8 @@ import pytest
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.contracts import (
     DimensionV1,
     QualityStatus,
@@ -25,11 +25,11 @@ from fundamental_service.data_releases import (
 from fundamental_service.equity_award_evidence import (
     EQUITY_DILUTION_ARTIFACT_ROLE,
     EQUITY_DILUTION_ARTIFACT_ROLE_V3,
-    EQUITY_QUOTE_SOURCE_ROLE,
     EquityDilutionEvidenceV3,
     load_release_dilution_evidence,
     verify_dilution_fact_bindings,
 )
+from fundamental_service.quote_admission import EQUITY_QUOTE_SOURCE_ROLE
 from fundamental_service.equity_dilution import DilutionError, PerformanceStockAwardV1
 from fundamental_service.equity_coverage import (
     AwardSubmissionScopeSourceV1,

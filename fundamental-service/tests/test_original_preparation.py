@@ -27,7 +27,7 @@ from fundamental_service.parser_action_identity import ParserBuildChecks
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_source import SecSourceError, _SecResponse
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.public_acquisition import PostgresPublicCaptureLock
 from test_public_acquisition import BusyCaptureMetadata
 from test_annual_discovery_service import Locks, _inventory

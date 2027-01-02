@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from fundamental_service.contracts import SecCapturedSourceEvidenceV1
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_acquisition import SecAcquisitionUseCase
 
 

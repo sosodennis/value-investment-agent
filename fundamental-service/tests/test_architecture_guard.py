@@ -48,6 +48,335 @@ def test_guard_retains_legacy_marker_and_docker_composition_checks(tmp_path):
     assert any("internal-contract package" in failure for failure in failures)
 
 
+@pytest.mark.parametrize(
+    ("relative_path", "statement", "canonical_statement", "symbol"),
+    [
+        (
+            "src/fundamental_service/consumer.py",
+            "from .snapshots import SnapshotError",
+            "from .source_errors import SnapshotError",
+            "SnapshotError",
+        ),
+        (
+            "tests/test_consumer.py",
+            "from fundamental_service.snapshots import SnapshotError",
+            "from fundamental_service.source_errors import SnapshotError",
+            "SnapshotError",
+        ),
+        (
+            "src/fundamental_service/consumer.py",
+            "from .quarterly_mapping import Q3_VALIDATION_PROFILE_DIGEST",
+            "from .quarterly_accounting_contracts import Q3_VALIDATION_PROFILE_DIGEST",
+            "Q3_VALIDATION_PROFILE_DIGEST",
+        ),
+        (
+            "tests/test_consumer.py",
+            "from fundamental_service.quarterly_mapping import Q3_VALIDATION_PROFILE_DIGEST",
+            "from fundamental_service.quarterly_accounting_contracts import Q3_VALIDATION_PROFILE_DIGEST",
+            "Q3_VALIDATION_PROFILE_DIGEST",
+        ),
+        (
+            "src/fundamental_service/consumer.py",
+            "from .uncertainty import ScenarioV1",
+            "from .contracts import ScenarioInputV1",
+            "ScenarioV1",
+        ),
+        (
+            "tests/test_consumer.py",
+            "from fundamental_service.uncertainty import SensitivityRequestV1",
+            "from fundamental_service.contracts import SensitivityInputV1",
+            "SensitivityRequestV1",
+        ),
+        (
+            "src/fundamental_service/consumer.py",
+            "from .arelle_parser import ParsedXbrlFactV1",
+            "from .parser_output_contracts import ParsedXbrlFactV1",
+            "ParsedXbrlFactV1",
+        ),
+        (
+            "tests/test_consumer.py",
+            "from fundamental_service.arelle_parser import ParsedXbrlFactV1",
+            "from fundamental_service.parser_output_contracts import ParsedXbrlFactV1",
+            "ParsedXbrlFactV1",
+        ),
+    ],
+)
+def test_guard_rejects_removed_internal_symbol_imports(
+    tmp_path, relative_path, statement, canonical_statement, symbol
+):
+    source = tmp_path / relative_path
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_text(statement + "\n")
+
+    failures = check(tmp_path)
+
+    assert any(
+        "prohibited compatibility symbol import" in failure and symbol in failure
+        for failure in failures
+    )
+
+    source.write_text(canonical_statement + "\n")
+    assert not check(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("module", "symbol", "owner"),
+    [
+        ("automatic_mapping", "AutomaticMappingSourceV1", "automatic_mapping_evidence"),
+        (
+            "automatic_data_release",
+            "decode_release_manifest",
+            "release.publication_codec",
+        ),
+        (
+            "automatic_mapping",
+            "AutomaticMappingApprovalV1",
+            "data_releases",
+        ),
+        ("application.service", "ServiceError", "operations"),
+        (
+            "equity_award_evidence",
+            "EQUITY_QUOTE_SOURCE_ROLE",
+            "quote_admission",
+        ),
+        ("facts", "fact_semantic_digest", "arelle_parser"),
+        ("metadata", "_MetadataBudget", "metadata_budget"),
+        ("metadata", "_check_metadata_budget", "metadata_budget"),
+        ("metadata", "_metadata_budget", "metadata_budget"),
+        ("metadata", "metadata_operation_budget", "metadata_budget"),
+        (
+            "quarterly_mapping",
+            "QuarterlyAssetPerimeterDecisionV1",
+            "q3_asset_perimeter_mapping",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyCashMappingDecisionV1",
+            "q3_cash_mapping",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyCommonSharesMappingDecisionV1",
+            "q3_common_stock_mapping",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyCurrentDebtMappingDecisionV1",
+            "quarterly_accounting_contracts",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyHeldForSaleAssetMappingDecisionV1",
+            "q3_held_for_sale_mapping",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyNoncontrollingInterestMappingDecisionV1",
+            "q3_noncontrolling_interest_mapping",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyOperatingLeaseMappingDecisionV1",
+            "q3_lease_mapping",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyParserEvidencePackageV1",
+            "quarterly_accounting_contracts",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyPreferredStockMappingDecisionV1",
+            "q3_preferred_stock_mapping",
+        ),
+        (
+            "release.fiscal_release_recovery",
+            "verify_publication_pair",
+            "release.publication_codec",
+        ),
+        (
+            "release.fiscal_releases",
+            "verify_publication_pair",
+            "release.publication_codec",
+        ),
+        (
+            "fiscal_candidate_preparation",
+            "CurrentFiscalCandidate",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_candidate_preparation",
+            "FiscalCandidateRead",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_candidate_preparation",
+            "FiscalCandidateMaterialization",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_candidate_preparation",
+            "FiscalCandidateMaterializer",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_candidate_preparation",
+            "FiscalMaterializationRead",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "CurrentFiscalCandidate",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "FiscalCandidateMaterialization",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "FiscalCandidatePreparationPort",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "FiscalCandidateReadOperation",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "FiscalDisplayCandidateRead",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "FiscalReleaseCandidateRead",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_projection_builder",
+            "_ActualDerivationInput",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_display_admission",
+            "CurrentFiscalCandidate",
+            "fiscal_preparation_ports",
+        ),
+        ("fiscal_display_admission", "FiscalCandidateRead", "fiscal_preparation_ports"),
+        (
+            "fiscal_display_admission",
+            "FiscalCandidateReaderPort",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_display_admission",
+            "FiscalDisplayCandidateRead",
+            "fiscal_preparation_ports",
+        ),
+        (
+            "fiscal_display_contracts",
+            "CurrentFiscalCandidate",
+            "fiscal_preparation_ports",
+        ),
+        ("fiscal_discovery", "FiscalCandidateV1", "fiscal_validation_contracts"),
+        (
+            "fiscal_discovery",
+            "FiscalDiscoveryEvidenceV1",
+            "fiscal_validation_contracts",
+        ),
+        ("fiscal_discovery", "FiscalDiscoveryRequestV1", "fiscal_validation_contracts"),
+        ("fiscal_discovery", "FiscalSelectionV1", "fiscal_validation_contracts"),
+        ("fiscal_discovery", "FiscalSourceCaptureV1", "fiscal_validation_contracts"),
+        (
+            "fiscal_parser_evidence",
+            "fiscal_source_closure_contract_digest",
+            "fiscal_source_closure",
+        ),
+        (
+            "operating_scenario_contracts",
+            "BASELINE_SCENARIO_POLICY",
+            "operating_scenario_policy",
+        ),
+        (
+            "operating_scenario_contracts",
+            "BASELINE_SOURCE_POLICY",
+            "operating_scenario_policy",
+        ),
+        ("operating_scenario_contracts", "CORE_FIELDS", "operating_scenario_policy"),
+        (
+            "operating_scenario_contracts",
+            "PARENT_CONCEPTS",
+            "operating_scenario_policy",
+        ),
+        (
+            "operating_scenario_contracts",
+            "SCENARIO_POLICY",
+            "operating_scenario_policy",
+        ),
+        (
+            "operating_scenario_contracts",
+            "UNRESOLVED_CLASSES",
+            "operating_scenario_policy",
+        ),
+        (
+            "operating_scenario_contracts",
+            "UnconsumedBaselineCapexV1",
+            "operating_scenario_policy",
+        ),
+        (
+            "operating_scenario_contracts",
+            "scenario_policy_digest",
+            "operating_scenario_policy",
+        ),
+        (
+            "quarterly_capital_fact_set",
+            "QuarterlyMappingDecisionV1",
+            "quarterly_accounting_contracts",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyMappingDecisionArtifactV1",
+            "quarterly_accounting_contracts",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlySourceReceiptRefV1",
+            "quarterly_accounting_contracts",
+        ),
+        ("release.fiscal_releases", "assemble_fiscal_result", "fiscal_read_projection"),
+    ],
+)
+def test_guard_rejects_removed_owner_reexport_paths(tmp_path, module, symbol, owner):
+    source = tmp_path / "src/fundamental_service/consumer.py"
+    source.parent.mkdir(parents=True)
+    source.write_text(f"from fundamental_service.{module} import {symbol}\n")
+
+    failures = check(tmp_path)
+
+    assert any(
+        "prohibited compatibility symbol import" in failure and symbol in failure
+        for failure in failures
+    )
+
+    source.write_text(f"from fundamental_service.{owner} import {symbol}\n")
+    assert not check(tmp_path)
+
+
+def test_removed_owner_reexports_are_absent_at_runtime():
+    from importlib import import_module
+
+    from fundamental_service.architecture_guard import PROHIBITED_SYMBOL_IMPORTS
+
+    for module_name, symbols in PROHIBITED_SYMBOL_IMPORTS.items():
+        module = import_module(module_name)
+        for symbol in symbols:
+            assert not hasattr(module, symbol), (
+                f"{module_name}.{symbol} remains exported"
+            )
+
+
 def test_release_codec_cannot_depend_on_compatibility_facade(tmp_path):
     import runpy
 

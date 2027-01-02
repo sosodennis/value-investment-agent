@@ -20,7 +20,7 @@ from .facts import CanonicalMappingV1, FactCandidateV1
 from .original_issuer import OriginalIssuerEvidenceV1, OriginalOperatingSourceV1
 from .sec_rebuild import parsed_facts_to_candidates
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 FIELD_EXTRACTION_POLICY: Literal["source-bound-field-observations-v1"] = (
     "source-bound-field-observations-v1"

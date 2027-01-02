@@ -1,0 +1,49 @@
+{
+  "branch_base_revision": "01f6b0bbd5566fc4bb6949e5240757cd47f83993",
+  "candidate_revision": "bb0f1da867b958872b382732dc1515d71fccbdf3",
+  "changed_executing_sources": {
+    "automatic_mapping.py": {
+      "after": "7069cf98db7dbc27a74c8725e1312ac4b1e2d871d13cf59afc90908a639fcdb3",
+      "before": "86b0db300cd84a9b8314758ceb832b0bbfc2d98cdea330ec9f2bba25231b6f8e",
+      "before_exists": true
+    },
+    "automatic_mapping_batch.py": {
+      "after": "63663e5aa543b4790eb959a7dac42fcf9e9f029571fb44706f20cf6695efbcb7",
+      "before": "9df993fba147da942091fd6c2f992ffddea383a580d5082f361e05362cb2ebfd",
+      "before_exists": true
+    },
+    "automatic_mapping_runner.py": {
+      "after": "b01d1c5d04c27f4e633eef8e7a6d513ecf09e0cf77a337b476f57894b1a4529c",
+      "before": "d34ab1cc17c68a43b5ff3e97ec663680bc72f1ddb4e1402dd378f71503aff3c3",
+      "before_exists": true
+    },
+    "quarterly_capital_fact_set.py": {
+      "after": "17ecadf17e7dbdd0601660e35b6def73ee2cdef51cd67d24a2f2cb4119dc19ec",
+      "before": "49a9c7585540aa46d8f7e1d0356171d310d82903b57139d15b420d1c4245309b",
+      "before_exists": true
+    },
+    "quarterly_mapping.py": {
+      "after": "c0ade234b04bd578bc7828bbb9b62128d79b6da2efa1aedc2ed605d8adf5c4d3",
+      "before": "ea3b2d107f9db7c6d4c9440555472df7a0a6107e310436a3d162022c5aaba6e2",
+      "before_exists": true
+    }
+  },
+  "executing_closure_digest": "d3c2548a3a47d47a4df8f1b02db0242792a0d563697cf2d2bb04923008cb01b0",
+  "executing_source_count": 92,
+  "outside_closure_changes": {
+    "retained_annual_mapping.py": {
+      "after_sha256": "0e5b34e72d4360336b7836073a36d3bef6027d94bedf464cf24c1ca0897c5f79",
+      "before_exists": true,
+      "before_sha256": "0e5b34e72d4360336b7836073a36d3bef6027d94bedf464cf24c1ca0897c5f79"
+    }
+  },
+  "predecessor_qualification_id": "issue500-original31b-execution-v78",
+  "predecessor_resource_sha256": "8eab443b84ab6eebe2cef625b88a1bd4709dff1aaf2ceab4c1ad60c584e60fb0",
+  "protocol": "issue500-retained-annual-successor-freeze-v79",
+  "qualification_tool_source_hashes": {
+    "build-candidate-resource.py": "6c6f6793bef8428b927af968a184c3b41242fe7ace778ececb0db32c5fbf2cdc",
+    "freeze-v79.py": "51b03f1d5d2f78ff5c3cdc43039d4d011ffe0339a2927b1d348229166dc4d325",
+    "verify-v79.py": "09a6448a659b17bec71793fd8c8379c0c51311b048c54abbe7a55377c9af5424"
+  },
+  "revalidation_disposition": "full-candidate-and-installed-loader-replay"
+}

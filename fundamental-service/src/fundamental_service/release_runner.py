@@ -125,7 +125,8 @@ from .statement_releases import (
     read_statement_release,
     verify_statement_release_membership,
 )
-from .snapshots import FilesystemSnapshotRepository, SnapshotError
+from .snapshots import FilesystemSnapshotRepository
+from .source_errors import SnapshotError
 from .sec_rebuild import parsed_facts_to_candidates
 from .taxonomy_evidence import TaxonomyArchiveChecks, require_original_taxonomy
 from .original_issuer import IssuerOperatingSourceV1, OriginalOperatingSourceV1

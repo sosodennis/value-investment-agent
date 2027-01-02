@@ -19,7 +19,7 @@ from fundamental_service.fiscal_source_closure import (
 from fundamental_service.fiscal_validation_contracts import FiscalRetainedInputBindingV1
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from pydantic import ValidationError
 
 

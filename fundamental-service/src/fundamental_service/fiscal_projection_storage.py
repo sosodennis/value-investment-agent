@@ -25,7 +25,7 @@ from .serialization import (
     canonical_bytes,
     canonical_object_parts,
 )
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 _MAXIMUM_BYTES = 8 * 1024 * 1024
 _MAXIMUM_ENTRIES = 4096

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from fundamental_service.arelle_parser import ParsedXbrlFactV1
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.segment_analysis import calculate_segment_analysis
 from fundamental_service.segment_contracts import (
@@ -357,7 +357,7 @@ def test_saved_publication_survives_new_reader_without_preparation(
     from fundamental_service import segment_publications as publications
     from fundamental_service.replay import ArtifactStore
     from fundamental_service.segment_contracts import SegmentReadRequestV1
-    from fundamental_service.snapshots import SnapshotError
+    from fundamental_service.source_errors import SnapshotError
 
     bundle = frozen_bundle("0000789019")
     store = ArtifactStore(tmp_path)

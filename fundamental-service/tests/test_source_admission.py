@@ -32,7 +32,7 @@ from fundamental_service.capabilities.source.source_evidence import (
 )
 from fundamental_service.free_source_policy import free_market_source_policy
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.terms_content import HtmlTermsScopeV1
 from pydantic import ValidationError
 from reference_source_fixtures import country_xlsx

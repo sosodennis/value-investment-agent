@@ -69,7 +69,8 @@ from fundamental_service.policies import (
 )
 from fundamental_service.replay import ArtifactStore, replay_calculation
 from fundamental_service.serialization import sha256_digest
-from fundamental_service.snapshots import FilesystemContentStore, SnapshotError
+from fundamental_service.snapshots import FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_acquisition import (
     SecAcquisitionUseCase,
     SecIdentityResolutionUseCase,

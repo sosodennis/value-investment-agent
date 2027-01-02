@@ -18,7 +18,7 @@ from fundamental_service.facts import canonical_fact_digest
 from fundamental_service.issuer_release_evidence import original_rebuilt_facts
 from fundamental_service.original_issuer import compose_issuer_operating_source
 from fundamental_service.release_runner import DataReleaseCanaryRunner
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_automatic_mapping import approve, case, evaluate
 
 

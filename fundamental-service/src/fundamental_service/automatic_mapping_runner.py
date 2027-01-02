@@ -17,11 +17,11 @@ from .automatic_mapping import (
     AUTOMATIC_MAPPING_INPUT_ROLE,
     AutomaticMappingDecisionV1,
     AutomaticMappingRequestV1,
-    AutomaticMappingSourceV1,
     automatic_mapping_policy_digest,
     automatic_mapping_proposals,
     evaluate_automatic_mapping,
 )
+from .automatic_mapping_evidence import AutomaticMappingSourceV1
 from .automatic_mapping_batch import (
     AutomaticMappingBatchDecisionV1,
     AutomaticMappingBatchRequestV1,
@@ -46,7 +46,7 @@ from .parser_action_identity import ParserBuildChecks
 from .statement_profiles import annual_statement_profile, statement_executable_digest
 from .replay import ArtifactPublicationV1
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 class AutomaticMappingReceiptV1(ReleaseModel):

@@ -26,7 +26,7 @@ from fundamental_service.fiscal_registry_runtime import (
 )
 from fundamental_service.metadata import PostgresArtifactStore, PostgresContentStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_admission_authority import deadline
 
 pytest_plugins = ("test_fiscal_admission_authority",)
@@ -425,7 +425,7 @@ from datetime import UTC, datetime, timedelta
 from fundamental_service.fiscal_registry_runtime import FiscalRegistryInstallationV1, FiscalRegistryRuntime
 from fundamental_service.metadata import PostgresMetadataStore, PostgresArtifactStore, PostgresContentStore
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 installation = FiscalRegistryInstallationV1.model_validate_json(Path(sys.argv[1]).read_bytes())
 metadata = PostgresMetadataStore(sys.argv[2], auto_migrate=False)
 try:

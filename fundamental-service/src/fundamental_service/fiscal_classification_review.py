@@ -12,7 +12,7 @@ from .fiscal_classification_source import FiscalClassificationSource
 from .fiscal_statement_mapping import transcribe_fiscal_amount
 from .fiscal_validation_contracts import FiscalValidationCompleteRefusedV1
 from .ingestion import read_sec_xbrl_archive
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 def _invalid(message: str) -> SnapshotError:

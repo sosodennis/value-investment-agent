@@ -30,7 +30,8 @@ from fundamental_service.historical_dqc import (
     OFFICIAL_SOURCE_SHA256,
 )
 from fundamental_service.serialization import sha256_digest
-from fundamental_service.snapshots import FilesystemContentStore, SnapshotError
+from fundamental_service.snapshots import FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_acquisition import (
     SecAcquisitionUseCase,
     parse_supported_filing_forms,
@@ -1566,7 +1567,7 @@ def test_completed_acquisition_cannot_bypass_authorization_or_taxonomy(
 def test_invalid_retained_acquisition_does_not_fall_back_to_provider(
     tmp_path, monkeypatch
 ):
-    from fundamental_service.snapshots import SnapshotError
+    from fundamental_service.source_errors import SnapshotError
 
     use_case, metadata, fixture = _retained_acquisition_use_case(tmp_path)
 

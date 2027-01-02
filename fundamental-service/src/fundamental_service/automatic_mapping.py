@@ -12,7 +12,8 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from .arelle_parser import ParsedXbrlFactV1, fact_semantic_digest
+from .arelle_parser import fact_semantic_digest
+from .parser_output_contracts import ParsedXbrlFactV1
 from .artifact_evidence import retained_artifact_operation
 from .automatic_mapping_disclosures import (
     select_option_compensation_disclosure,
@@ -20,15 +21,13 @@ from .automatic_mapping_disclosures import (
     STOCK_COMPENSATION_DISCLOSURE,
 )
 from .data_releases import (
-    AutomaticMappingApprovalV1,
+    AutomaticMappingApprovalV1 as _AutomaticMappingApprovalV1,
     DataReleaseError,
     ReleaseModel,
 )
 from .facts import CanonicalMappingV1, MappingObservationScopeV1, select_fact
-from .automatic_mapping_evidence import (
-    AutomaticMappingEvidenceChecks,
-    AutomaticMappingSourceV1 as AutomaticMappingSourceV1,
-)
+from . import automatic_mapping_evidence
+from .automatic_mapping_evidence import AutomaticMappingEvidenceChecks
 from .parser_action_evidence import require_current_parser_action_refs
 from .mapping_computation import (
     MappingComputationIdentityV1,
@@ -86,7 +85,7 @@ from .mapping_input_storage import MappingInputReader, resolve_mapping_input
 from .mapping_input_identity import MappingInputDigests
 from .serialization import sha256_digest
 from .sec_rebuild import parsed_facts_to_candidates
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .standard_accounting_representations import standard_accounting_representation
 from .statement_profiles import (
     statement_row_definitions,
@@ -477,7 +476,7 @@ def _direct_balance_present(
     )
 
 
-class AutomaticMappingRequestV1(AutomaticMappingSourceV1):
+class AutomaticMappingRequestV1(automatic_mapping_evidence.AutomaticMappingSourceV1):
     protocol: Literal["fundamental.automatic-mapping-input.v1"] = (
         "fundamental.automatic-mapping-input.v1"
     )
@@ -1488,7 +1487,7 @@ def _evaluate_automatic_mapping(
 
 
 def verify_automatic_mapping_replay(
-    approval: AutomaticMappingApprovalV1,
+    approval: _AutomaticMappingApprovalV1,
     mapping: CanonicalMappingV1,
     *,
     artifacts: MappingInputReader,

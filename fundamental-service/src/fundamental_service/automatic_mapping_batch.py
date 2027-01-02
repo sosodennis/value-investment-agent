@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from .automatic_mapping import AutomaticMappingSourceV1
+from .automatic_mapping_evidence import AutomaticMappingSourceV1
 from .data_releases import ArtifactRefV1, ReleaseModel
 from .policies import executable_model_specs
 from .statement_contracts import StatementProfileV1

@@ -16,7 +16,8 @@ from fundamental_service.history_composition import (
     verify_history_components,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import FilesystemSnapshotRepository, SnapshotError
+from fundamental_service.snapshots import FilesystemSnapshotRepository
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.valuation_preparation import prepare_automatic_valuation
 from fundamental_service.uncertainty import run_uncertainty
 from test_valuation_preparation import _facts, _market_policy

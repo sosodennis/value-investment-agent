@@ -26,7 +26,7 @@ from .market_source_selection import (
     select_market_rate,
 )
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .capabilities.source.api import SourceAdmissionV1
 from .terminal_growth import (
     TerminalGrowthPlanV1,

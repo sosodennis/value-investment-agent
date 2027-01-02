@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
 from .accounting_roles import AccountingRoleRules
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .award_disclosures import AWARD_DISCLOSURE_ROLES
 from .award_disclosure_mapping import select_award_disclosure
 from .common_stock_mapping import (

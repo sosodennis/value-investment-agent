@@ -22,7 +22,6 @@ from .arelle_parser import (
     ArelleParserError,
     ArelleValidationFailureV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     ParserResourcePolicy,
     _apply_worker_memory_limit,
     _claim_parser_process_slot,
@@ -33,6 +32,7 @@ from .arelle_parser import (
     fact_semantic_digest,
     parser_worker_import_paths,
 )
+from .parser_output_contracts import ParsedXbrlFactV1
 from .dqc_applicability import DqcFilingContextV1
 from .parser_computation import logical_profile
 from .regulatory_validation import (
@@ -40,7 +40,7 @@ from .regulatory_validation import (
     require_sec_validation_evidence,
 )
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 _TARGET_DQC_CODE: Literal["DQC.US.0015.5970"] = "DQC.US.0015.5970"
 _MAX_CHILD_RESULT_BYTES = 128 * 1024 * 1024

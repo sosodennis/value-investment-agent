@@ -28,7 +28,7 @@ from .valuation_requirements import (
     operating_forecast_requirements_profile,
     composite_working_capital_requirements_profile,
 )
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .inline_xbrl import (
     InlineDocumentSetError,
     InlineDocumentSetInputV1,

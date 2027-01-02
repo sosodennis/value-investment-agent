@@ -36,7 +36,7 @@ from .fiscal_validation_contracts import (
     FiscalOriginalValidationEvidenceV1,
     FiscalValidationCompleteRefusedV1,
 )
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 AccountingAccreditationProvider = Callable[[], ArtifactRefV1]
 

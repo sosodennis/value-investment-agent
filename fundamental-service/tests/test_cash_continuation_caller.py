@@ -477,7 +477,7 @@ def test_actual_source_refusal_requires_the_complete_applicable_owner_evidence(
     import os
 
     from provider_baseline import Receipt, canonical, verify_source_validation_refusal
-    from fundamental_service.snapshots import SnapshotError
+    from fundamental_service.source_errors import SnapshotError
 
     source = os.getenv("ISSUE639_SOURCE_REFUSAL_SELECTION")
     if source is None:

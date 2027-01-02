@@ -70,12 +70,7 @@ from .facts import (
     canonical_fact_digest,
     resolve_canonical_facts,
 )
-from .metadata_budget import (
-    _check_metadata_budget,
-    _metadata_budget,
-    _MetadataBudget,
-    metadata_operation_budget,
-)
+from . import metadata_budget
 from .original_issuer import IssuerOperatingSourceV1
 from .policies import ModelSpecV1, PolicyRecordV1
 from .replay import (
@@ -86,7 +81,8 @@ from .replay import (
     check_publication_budget,
 )
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import FilesystemContentStore, SnapshotError, SnapshotRepository
+from .snapshots import FilesystemContentStore, SnapshotRepository
+from .source_errors import SnapshotError
 
 SCHEMA = "fundamental"
 SCHEMA_VERSION = "fundamental-metadata-v3"
@@ -115,7 +111,7 @@ def _async_database_url(database_url: str) -> str:
 @dataclass(frozen=True)
 class _FiscalCallBudget:
     deadline_at: datetime
-    parent: _MetadataBudget | None
+    parent: metadata_budget._MetadataBudget | None
     expired: Callable[[], BaseException]
 
     def check(self) -> float:
@@ -176,7 +172,7 @@ class _FiscalDriver:
         coroutine: Coroutine[object, object, _T],
         *,
         context: Context,
-        budget: _MetadataBudget | None,
+        budget: metadata_budget._MetadataBudget | None,
         publication_timeout: float | None,
         cleanup: bool,
         completion: Future[None],
@@ -296,7 +292,9 @@ class _AsyncRunner:
             raise RuntimeError("finite fiscal calls require an external caller")
         if not self._thread.is_alive():
             raise RuntimeError("database event loop is unavailable")
-        budget = _FiscalCallBudget(deadline_at, _metadata_budget.get(), expired)
+        budget = _FiscalCallBudget(
+            deadline_at, metadata_budget._metadata_budget.get(), expired
+        )
         budget.check()
         return asyncio.run_coroutine_threadsafe(
             self._fiscal_body(body, budget), self._loop
@@ -332,7 +330,7 @@ class _AsyncRunner:
         coroutine: Coroutine[object, object, _T],
         *,
         context: Context,
-        budget: _MetadataBudget | None,
+        budget: metadata_budget._MetadataBudget | None,
         call_budget: _FiscalCallBudget,
         publication_deadline: float | None,
         cleanup: bool,
@@ -437,12 +435,12 @@ class _AsyncRunner:
         if (driver := _current_fiscal_driver()) is not None:
             context = copy_context()
             if cleanup:
-                context.run(_metadata_budget.set, None)
+                context.run(metadata_budget._metadata_budget.set, None)
             return driver.query(
                 self,
                 coroutine,
                 context=context,
-                budget=_metadata_budget.get(),
+                budget=metadata_budget._metadata_budget.get(),
                 publication_timeout=publication_timeout,
                 cleanup=cleanup,
                 completion=Future(),
@@ -450,13 +448,13 @@ class _AsyncRunner:
         if get_ident() == self._thread.ident:
             coroutine.close()
             raise RuntimeError("database loop caller has no finite fiscal owner")
-        budget = _metadata_budget.get()
+        budget = metadata_budget._metadata_budget.get()
         if cleanup or budget is None:
-            token = _metadata_budget.set(None)
+            token = metadata_budget._metadata_budget.set(None)
             try:
                 future = asyncio.run_coroutine_threadsafe(coroutine, self._loop)
             finally:
-                _metadata_budget.reset(token)
+                metadata_budget._metadata_budget.reset(token)
             if publication_timeout is None:
                 return future.result(timeout=15)
             if wait((future,), timeout=publication_timeout).done:
@@ -466,7 +464,9 @@ class _AsyncRunner:
         return self._run_scoped(coroutine, budget)
 
     def _run_scoped(
-        self, coroutine: Coroutine[object, object, _T], budget: _MetadataBudget
+        self,
+        coroutine: Coroutine[object, object, _T],
+        budget: metadata_budget._MetadataBudget,
     ) -> _T:
         try:
             budget.check()
@@ -519,7 +519,7 @@ class _AsyncRunner:
 
     @asynccontextmanager
     async def transaction(self) -> AsyncIterator[AsyncConnection]:
-        budget = _metadata_budget.get()
+        budget = metadata_budget._metadata_budget.get()
 
         def check_commit_deadline(_connection: Connection) -> None:
             if budget is not None:
@@ -935,7 +935,7 @@ class PostgresMetadataStore:
                     self._runner,
                     self._try_acquire_ingestion_lock(lease),
                     context=copy_context(),
-                    budget=_metadata_budget.get(),
+                    budget=metadata_budget._metadata_budget.get(),
                     publication_timeout=None,
                     cleanup=False,
                     completion=terminal,
@@ -953,7 +953,7 @@ class PostgresMetadataStore:
         try:
             return self._runner.run(self._try_acquire_ingestion_lock(lease))
         except BaseException:
-            if _metadata_budget.get() is not None:
+            if metadata_budget._metadata_budget.get() is not None:
                 self._runner.defer_cleanup(self._release_ingestion_lock(lease.lease_id))
             raise
 
@@ -1014,12 +1014,12 @@ class PostgresMetadataStore:
                 {"advisory_key": lease.advisory_key},
             )
             acquired = bool(result.scalar_one())
-            _check_metadata_budget()
+            metadata_budget._check_metadata_budget()
             await connection.commit()
             if not acquired:
                 await connection.close()
                 return None
-            _check_metadata_budget()
+            metadata_budget._check_metadata_budget()
             self._ingestion_lock_connections[lease.lease_id] = (
                 lease.advisory_key,
                 connection,
@@ -1061,7 +1061,7 @@ class PostgresMetadataStore:
             .mappings()
             .one()
         )
-        _check_metadata_budget()
+        metadata_budget._check_metadata_budget()
         await connection.commit()
         if not row["held"]:
             raise SnapshotError(
@@ -2310,10 +2310,10 @@ class PostgresMetadataStore:
         publication_budget: Callable[[], float] | None = None,
     ) -> bool:
         self._require_ready()
-        if _metadata_budget.get() is not None:
+        if metadata_budget._metadata_budget.get() is not None:
             if publication_budget is None:
                 return self._runner.run(self._publish_scoped_artifact(record))
-            with metadata_operation_budget(
+            with metadata_budget.metadata_operation_budget(
                 publication_budget, ArtifactPublicationDeadlineExceeded
             ):
                 return self._runner.run(self._publish_scoped_artifact(record))
@@ -2498,7 +2498,7 @@ class PostgresMetadataStore:
                     },
                 )
                 for row in rows.mappings():
-                    _check_metadata_budget()
+                    metadata_budget._check_metadata_budget()
                     total_bytes += row["metadata_bytes"]
                     if (
                         len(contents) + len(artifacts) >= maximum_rows
@@ -2517,7 +2517,7 @@ class PostgresMetadataStore:
                         artifacts.append(
                             ArtifactRecordV1.model_validate(row["payload"])
                         )
-        _check_metadata_budget()
+        metadata_budget._check_metadata_budget()
         return RetainedContentMetadataV1(
             contents=tuple(contents), artifacts=tuple(artifacts)
         )
@@ -2945,7 +2945,7 @@ class PostgresContentStore:
             raise SnapshotError(
                 "READ_ONLY_STORAGE", "content publication capability is unavailable"
             )
-        _check_metadata_budget()
+        metadata_budget._check_metadata_budget()
         content_hash = self._filesystem.put(content, media_type=media_type)
         self._metadata.register_content(
             content_hash, media_type=media_type, byte_length=len(content)
@@ -2953,7 +2953,7 @@ class PostgresContentStore:
         return content_hash
 
     def get(self, content_hash: str, *, media_type: str) -> bytes:
-        _check_metadata_budget()
+        metadata_budget._check_metadata_budget()
         content = self._filesystem.get(content_hash, media_type=media_type)
         if self._read_only:
             if self._metadata.content_byte_length(
@@ -2967,13 +2967,13 @@ class PostgresContentStore:
             self._metadata.register_content(
                 content_hash, media_type=media_type, byte_length=len(content)
             )
-        _check_metadata_budget()
+        metadata_budget._check_metadata_budget()
         return content
 
     def get_bounded(
         self, content_hash: str, *, media_type: str, maximum_bytes: int
     ) -> bytes:
-        _check_metadata_budget()
+        metadata_budget._check_metadata_budget()
         length = self._metadata.content_byte_length(content_hash, media_type=media_type)
         if maximum_bytes < 0 or length > maximum_bytes:
             raise SnapshotError(
@@ -2990,7 +2990,7 @@ class PostgresContentStore:
             raise SnapshotError(
                 "CONTENT_METADATA_MISMATCH", "bounded content registration differs"
             )
-        _check_metadata_budget()
+        metadata_budget._check_metadata_budget()
         return content
 
 
@@ -3472,7 +3472,7 @@ class PostgresArtifactStore:
         maximum_bytes: int,
         after_lease: _ScopedAfterConnection | None = None,
     ) -> bytes:
-        _check_metadata_budget()
+        metadata_budget._check_metadata_budget()
         length = before.require_byte_length()
         if maximum_bytes < 0 or length > maximum_bytes:
             raise SnapshotError(
@@ -3504,7 +3504,7 @@ class PostgresArtifactStore:
             raise SnapshotError(
                 "CONTENT_METADATA_MISMATCH", "bounded content registration differs"
             )
-        _check_metadata_budget()
+        metadata_budget._check_metadata_budget()
         if after.record(artifact_id) != record:
             raise DataReleaseError(
                 "ARTIFACT_EVIDENCE_CHANGED", "bounded artifact metadata changed"

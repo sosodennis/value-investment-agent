@@ -12,11 +12,17 @@ from fundamental_service.snapshots import (
     FilesystemSnapshotRepository,
     LegalSource,
     SnapshotBuilder,
-    SnapshotError,
     SourceRegister,
     select_available_sources,
 )
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.testsupport import auth_headers, make_internal_envelope
+
+
+def test_snapshot_module_does_not_reexport_source_error():
+    import fundamental_service.snapshots as snapshots
+
+    assert not hasattr(snapshots, "SnapshotError")
 
 
 def identity() -> IdentityV1:

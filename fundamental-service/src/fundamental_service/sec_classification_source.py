@@ -13,7 +13,7 @@ from .issuer_classification import (
     IssuerClassificationObservationV1,
 )
 from .sec_source import SEC_TERMS
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 SEC_CLASSIFICATION_SOURCE = "sec-complete-submission"
 SEC_CLASSIFICATION_PROFILE = "sec-submission-header-classification-v1"

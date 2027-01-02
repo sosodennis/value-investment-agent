@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 from .fiscal_registry_runtime import configured_fiscal_registry_runtime
 from .process_output import write_stdout
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 def main() -> int:

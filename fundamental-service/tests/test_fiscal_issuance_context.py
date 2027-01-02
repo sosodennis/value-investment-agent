@@ -17,7 +17,7 @@ from fundamental_service.fiscal_classification_contracts import (
 )
 from fundamental_service.history_recovery_contracts import FiscalIssuanceContextV1
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_admission_authority import deadline
 
 environment = classification_cases.environment

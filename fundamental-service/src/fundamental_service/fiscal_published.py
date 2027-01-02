@@ -28,7 +28,7 @@ from .fiscal_statement_policy import fiscal_statement_policy
 from .release.publication_codec import PublicationManifest
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 MAX_PUBLISHED_SNAPSHOT_BYTES = 16 * 1024 * 1024
 _MAX_PREPARATION_BODY_BYTES = 64 * 1024 * 1024

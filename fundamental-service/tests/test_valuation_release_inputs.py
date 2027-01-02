@@ -17,10 +17,8 @@ from fundamental_service.data_releases import (
     DataReleaseManifestV1,
     MappingRefV1,
 )
-from fundamental_service.equity_award_evidence import (
-    EQUITY_DILUTION_ARTIFACT_ROLE,
-    EQUITY_QUOTE_SOURCE_ROLE,
-)
+from fundamental_service.equity_award_evidence import EQUITY_DILUTION_ARTIFACT_ROLE
+from fundamental_service.quote_admission import EQUITY_QUOTE_SOURCE_ROLE
 from fundamental_service.facts import (
     CanonicalMappingV1,
     FilesystemCanonicalFactRepository,

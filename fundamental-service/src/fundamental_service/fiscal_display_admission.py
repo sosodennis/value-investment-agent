@@ -34,16 +34,8 @@ from .fiscal_admission_history import (
 )
 from .fiscal_authority_contracts import CurrentFiscalAuthorityV1
 from .fiscal_candidate_contracts import VerifiedClassifiedCandidateSource
-from .fiscal_candidate_preparation import (
-    CurrentFiscalCandidate,
-    FiscalCandidateRead,
-    _candidate_actor,
-    _unretained_read_operation,
-)
-from .fiscal_preparation_ports import (
-    FiscalCandidateReaderPort as FiscalCandidateReaderPort,
-    FiscalDisplayCandidateRead,
-)
+from .fiscal_candidate_preparation import _candidate_actor, _unretained_read_operation
+from . import fiscal_preparation_ports
 from .fiscal_display_contracts import (
     CurrentFiscalDisplay,
     FiscalDecideDisplayCommandV3,
@@ -61,14 +53,17 @@ from .fiscal_source_closure import (
     fiscal_closure_read_operation,
 )
 from .fiscal_statement_policy import FiscalRowPolicyV1, fiscal_statement_policy
-from .metadata import _metadata_budget, metadata_operation_budget
+from .metadata_budget import (
+    _metadata_budget,
+    metadata_operation_budget,
+)
 from .replay import (
     ArtifactPublicationDeadlineExceeded,
     ArtifactPublicationV1,
     ArtifactRecordV1,
 )
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 _ConsumedValue = TypeVar("_ConsumedValue")
 
@@ -135,13 +130,13 @@ def _ref(record: ArtifactRecordV1, role: str) -> ArtifactRefV1:
 class FiscalDisplayAdmission:
     def replay_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
-    ) -> CurrentFiscalCandidate:
+    ) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         return self.candidates.replay_candidate(reference, deadline_at=deadline_at)
 
     def __init__(
         self,
         *,
-        candidates: FiscalCandidateReaderPort,
+        candidates: fiscal_preparation_ports.FiscalCandidateReaderPort,
         artifacts: EvidenceArtifactStore,
         read_artifacts: EvidenceArtifactStore,
         history: FiscalAdmissionHistoryReaderPort,
@@ -206,7 +201,8 @@ class FiscalDisplayAdmission:
 
     @staticmethod
     def _independent(
-        candidate: CurrentFiscalCandidate, execution: FiscalDisplayReviewExecutionV2
+        candidate: fiscal_preparation_ports.CurrentFiscalCandidate,
+        execution: FiscalDisplayReviewExecutionV2,
     ) -> None:
         activities = [candidate.preparation]
         for source in candidate.source_evidence:
@@ -223,7 +219,9 @@ class FiscalDisplayAdmission:
             )
 
     def _inspect(
-        self, candidate: CurrentFiscalCandidate, deadline_at: datetime
+        self,
+        candidate: fiscal_preparation_ports.CurrentFiscalCandidate,
+        deadline_at: datetime,
     ) -> FiscalDisplayReviewScopeV3:
         projection, content = candidate.projection, candidate.content
         policy = fiscal_statement_policy()
@@ -412,7 +410,7 @@ class FiscalDisplayAdmission:
     def _verify_review(
         self,
         body: FiscalDisplayDecisionBodyV3,
-        candidate: CurrentFiscalCandidate,
+        candidate: fiscal_preparation_ports.CurrentFiscalCandidate,
         authority: CurrentFiscalAuthorityV1,
         deadline_at: datetime,
     ) -> None:
@@ -441,7 +439,7 @@ class FiscalDisplayAdmission:
     def _verify(
         self,
         decision: SignedFiscalDisplayDecisionV3,
-        candidate: CurrentFiscalCandidate,
+        candidate: fiscal_preparation_ports.CurrentFiscalCandidate,
         authority: CurrentFiscalAuthorityV1,
         deadline_at: datetime,
     ) -> None:
@@ -462,7 +460,7 @@ class FiscalDisplayAdmission:
         *,
         deadline_at: datetime,
         configuration: str,
-        candidate: CurrentFiscalCandidate,
+        candidate: fiscal_preparation_ports.CurrentFiscalCandidate,
     ) -> CurrentFiscalDisplay:
         request = decision.body.command.request
         reader = FiscalArtifactRead(
@@ -684,7 +682,7 @@ class FiscalDisplayAdmission:
                 partial(self._budget, deadline_at), self._expired
             ),
         ):
-            candidate: FiscalDisplayCandidateRead | None = None
+            candidate: fiscal_preparation_ports.FiscalDisplayCandidateRead | None = None
             try:
                 value = (
                     FiscalDecideDisplayCommandV3.model_validate_json(
@@ -791,7 +789,7 @@ class FiscalDisplayAdmission:
         self,
         request: FiscalDisplayRequestV2,
         *,
-        candidate: FiscalDisplayCandidateRead,
+        candidate: fiscal_preparation_ports.FiscalDisplayCandidateRead,
         expected_head: FiscalHistoryHeadV1 | None,
         deadline_at: datetime,
     ) -> _DisplayDecisionOutcome:
@@ -888,7 +886,7 @@ class FiscalDisplayAdmission:
         self,
         command: FiscalDecideDisplayCommandV3,
         *,
-        candidate: FiscalDisplayCandidateRead,
+        candidate: fiscal_preparation_ports.FiscalDisplayCandidateRead,
         expected_head: FiscalHistoryHeadV1 | None,
         deadline_at: datetime,
     ) -> _DisplayDecisionOutcome:
@@ -990,7 +988,7 @@ class FiscalDisplayRead:
     def __init__(
         self,
         owner: FiscalDisplayAdmission,
-        candidate: FiscalCandidateRead,
+        candidate: fiscal_preparation_ports.FiscalCandidateRead,
         signed: SignedFiscalDisplayDecisionV3,
         publication: ArtifactPublicationV1,
         configuration: str,
@@ -1003,7 +1001,9 @@ class FiscalDisplayRead:
         self._completed: CurrentFiscalDisplay | None = None
         self._owners = owner._configured_owners()
 
-    def _finish(self, candidate: CurrentFiscalCandidate) -> CurrentFiscalDisplay:
+    def _finish(
+        self, candidate: fiscal_preparation_ports.CurrentFiscalCandidate
+    ) -> CurrentFiscalDisplay:
         owner = self._owner
         if self._closed or self._owners != owner._configured_owners():
             raise _invalid("display observation is closed or configured owner changed")
@@ -1026,7 +1026,9 @@ class FiscalDisplayRead:
             self._closed = True
             raise
 
-    def _complete(self, candidate: CurrentFiscalCandidate) -> None:
+    def _complete(
+        self, candidate: fiscal_preparation_ports.CurrentFiscalCandidate
+    ) -> None:
         self._completed = self._finish(candidate)
         self._closed = True
 
@@ -1147,7 +1149,9 @@ class _ReleaseDisplayRead:
         self._remaining()
         return signed, publication, configuration
 
-    def _finish(self, candidate: CurrentFiscalCandidate) -> CurrentFiscalDisplay:
+    def _finish(
+        self, candidate: fiscal_preparation_ports.CurrentFiscalCandidate
+    ) -> CurrentFiscalDisplay:
         with self._scope() as seal:
             result = self._owner._finish(
                 self._signed,

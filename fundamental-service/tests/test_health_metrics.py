@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from fundamental_service.app import create_app
-from fundamental_service.arelle_parser import ParsedXbrlFactV1
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.contracts import QualityStatus
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.health_contracts import (
@@ -31,7 +31,7 @@ from fundamental_service.health_publications import (
 from fundamental_service.operations import OperationsConfig
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.statement_contracts import StatementScopeV1
 from fundamental_service.testsupport import (
     TEST_SERVICE_TOKEN,

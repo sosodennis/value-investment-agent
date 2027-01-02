@@ -19,7 +19,7 @@ from .metadata_budget import metadata_operation_budget
 from .history_recovery_contracts import FiscalHistoryCutoverV1, FiscalHistoryEpochV1
 from .replay import ArtifactRecordV1
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Subject = Annotated[str, Field(min_length=1, max_length=1024)]

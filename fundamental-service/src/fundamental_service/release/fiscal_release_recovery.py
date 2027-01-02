@@ -15,7 +15,7 @@ from ..fiscal_release_contracts import (
     FiscalStoredVerificationV2,
     fiscal_manifest,
 )
-from .publication_codec import verify_publication_pair
+from .publication_codec import verify_publication_pair as _verify_publication_pair
 from ..serialization import canonical_bytes, sha256_digest
 
 
@@ -25,7 +25,7 @@ def verify_retained_fiscal_publication(
     roots: DataReleaseTrustRootsV1,
     read: Callable[[ArtifactRefV1], bytes],
 ) -> None:
-    verify_publication_pair(manifest, verification, roots)
+    _verify_publication_pair(manifest, verification, roots)
     envelope_raw = read(manifest.envelope_ref)
     envelope = FiscalReleaseEnvelopeV2.model_validate_json(envelope_raw)
     checks_raw = read(verification.signed.checked_ref)

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from fundamental_service.arelle_parser import ParsedXbrlFactV1
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.contracts import QualityStatus
 from fundamental_service.operating_disclosures import (
     DISCLOSURE_CONCEPTS,
@@ -24,7 +24,7 @@ from fundamental_service.original_issuer import (
 )
 from fundamental_service.sec_rebuild import parsed_facts_to_candidates
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.valuation_preparation import (
     PreparationError,
     _transition_filing_evidence,

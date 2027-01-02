@@ -21,7 +21,8 @@ from .annual_discovery_service import (
     AnnualDiscoveryArtifacts,
     AnnualDiscoveryEvidenceV1,
 )
-from .arelle_parser import ParsedXbrlFactV1, fact_semantic_digest
+from .arelle_parser import fact_semantic_digest
+from .parser_output_contracts import ParsedXbrlFactV1
 from .contracts import (
     IdentityV1,
     SecCapturedSourceEvidenceV1,
@@ -50,7 +51,8 @@ from .sec_capture import (
 )
 from .parser_computation import execution_validation_evidence
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 
 
 class OriginalValidationRuntimeV1(StrictModel):

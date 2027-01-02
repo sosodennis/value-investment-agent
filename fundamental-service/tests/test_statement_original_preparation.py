@@ -7,7 +7,7 @@ from fundamental_service.original_preparation import (
     OriginalValidationEvidenceV1,
     StatementOriginalPreparationRequestV1,
 )
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.original_source_plan import (
     OriginalSourcePlan,
     OriginalSourcePlanRequestV1,

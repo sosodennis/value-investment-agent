@@ -44,7 +44,7 @@ from .market_reference_evidence import MARKET_REFERENCE_PLAN_ROLE
 from .public_admission import AdmissionArtifactWriter
 from .replay import ArtifactPublicationV1
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .capabilities.source.api import SourceAdmissionV1
 from .terminal_growth_evidence import TERMINAL_GROWTH_PLAN_ROLE
 

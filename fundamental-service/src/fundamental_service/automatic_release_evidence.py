@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import hashlib
 
-from .automatic_mapping import (
-    AutomaticMappingSourceV1,
-    verify_automatic_mapping_replay,
-)
+from .automatic_mapping import verify_automatic_mapping_replay
 from .automatic_mapping_batch import AutomaticMappingBatchRequestV1
-from .automatic_mapping_evidence import AutomaticMappingEvidenceChecks
+from .automatic_mapping_evidence import (
+    AutomaticMappingEvidenceChecks,
+    AutomaticMappingSourceV1,
+)
 from .contracts import (
     QualityStatus,
     SecHistoryIntegrityEvidenceV1,

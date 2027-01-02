@@ -39,7 +39,8 @@ from .original_issuer import (
 )
 from .serialization import canonical_bytes, sha256_digest
 from .sec_rebuild import parsed_facts_to_candidates
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
+from . import operating_scenario_policy
 from .valuation_preparation import (
     PreparationError,
     _transition_filing_evidence,
@@ -47,12 +48,6 @@ from .valuation_preparation import (
     derive_historical_metrics,
 )
 from .operating_scenario_contracts import (
-    CORE_FIELDS,
-    PARENT_CONCEPTS,
-    SCENARIO_POLICY,
-    BASELINE_SCENARIO_POLICY,
-    BASELINE_SOURCE_POLICY,
-    UnconsumedBaselineCapexV1,
     OperatingScenarioRequestV1,
     OperatingScenarioReplayV1,
     OperatingScenarioResultV1,
@@ -134,13 +129,20 @@ def select_scenario_periods(
     periods = []
     for item in calendars:
         calendar = ScenarioPeriodCalendarV1.model_validate_json(canonical_bytes(item))
-        roles = {*CORE_FIELDS, *PARENT_CONCEPTS}
+        roles = {
+            *operating_scenario_policy.CORE_FIELDS,
+            *operating_scenario_policy.PARENT_CONCEPTS,
+        }
         if calendar.unconsumed_capex is not None:
             roles.remove("capital_expenditure")
         families = (
-            (set(CORE_FIELDS), roles - set(CORE_FIELDS))
+            (
+                set(operating_scenario_policy.CORE_FIELDS),
+                roles - set(operating_scenario_policy.CORE_FIELDS),
+            )
             if calendar.unconsumed_capex is not None
-            and request.source_selection_policy == BASELINE_SOURCE_POLICY
+            and request.source_selection_policy
+            == operating_scenario_policy.BASELINE_SOURCE_POLICY
             else (roles,)
         )
         selected = {}
@@ -174,10 +176,14 @@ def _period_facts(
         )
     baseline = (
         period.unconsumed_capex is not None
-        and request.source_selection_policy == BASELINE_SOURCE_POLICY
+        and request.source_selection_policy
+        == operating_scenario_policy.BASELINE_SOURCE_POLICY
     )
     families = (
-        (set(CORE_FIELDS), set(period.fact_ids) - set(CORE_FIELDS))
+        (
+            set(operating_scenario_policy.CORE_FIELDS),
+            set(period.fact_ids) - set(operating_scenario_policy.CORE_FIELDS),
+        )
         if baseline
         else (set(period.fact_ids),)
     )
@@ -211,7 +217,10 @@ def _period_facts(
             or fact.period_start != (None if instant else period.period_start)
             or fact.instant != (period.period_end if instant else None)
             or fact.context.period_type.value != ("instant" if instant else "duration")
-            or (role in PARENT_CONCEPTS and fact.concept != PARENT_CONCEPTS[role])
+            or (
+                role in operating_scenario_policy.PARENT_CONCEPTS
+                and fact.concept != operating_scenario_policy.PARENT_CONCEPTS[role]
+            )
         ):
             raise PreparationError(
                 "SCENARIO_ROLE_OR_PERIOD_INVALID",
@@ -231,7 +240,7 @@ def _period_facts(
         len(
             {
                 (selected[role].source.content_hash, selected[role].accession_number)
-                for role in PARENT_CONCEPTS
+                for role in operating_scenario_policy.PARENT_CONCEPTS
                 if role in selected
             }
         )
@@ -367,7 +376,7 @@ def build_scenario_history(
     *,
     policy_digest: str,
     scope_evidence: tuple[str, ...],
-    policy_version: str = SCENARIO_POLICY,
+    policy_version: str = operating_scenario_policy.SCENARIO_POLICY,
 ) -> ScenarioHistory:
     """Allocate the same source parents for forecasts and conditional outcomes."""
     inputs: list[ScenarioPeriodInputsV1] = []
@@ -383,7 +392,9 @@ def build_scenario_history(
             facts["current_liabilities"],
             scenario.operating_liability_fraction,
         )
-        capex: ParentPartitionV1 | UnconsumedBaselineCapexV1 = (
+        capex: (
+            ParentPartitionV1 | operating_scenario_policy.UnconsumedBaselineCapexV1
+        ) = (
             period.unconsumed_capex
             if period.unconsumed_capex is not None
             else _partition(
@@ -437,7 +448,9 @@ def build_scenario_history(
                 fiscal_year=period.fiscal_year,
                 period_start=period.period_start,
                 period_end=period.period_end,
-                duration_facts=tuple(facts[role] for role in CORE_FIELDS),
+                duration_facts=tuple(
+                    facts[role] for role in operating_scenario_policy.CORE_FIELDS
+                ),
                 instant_facts=(),
             )
         )
@@ -611,7 +624,8 @@ def replay_operating_scenarios(
     result = OperatingScenarioReplayV1(
         contract_version=(
             "fundamental.operating-scenario-replay.v3"
-            if request.policy_version == BASELINE_SCENARIO_POLICY
+            if request.policy_version
+            == operating_scenario_policy.BASELINE_SCENARIO_POLICY
             else "fundamental.operating-scenario-replay.v2"
         ),
         input_digest=sha256_digest(request),

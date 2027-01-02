@@ -14,11 +14,11 @@ from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleParserError,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     ParserResourcePolicy,
     _claim_parser_process_slot,
     fact_semantic_digest,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.dqc_applicability import (
     DqcFilingContextV1,
     dqc_applicability_policy_digest,
@@ -32,7 +32,7 @@ from fundamental_service.fiscal_diagnostic_focus import (
 )
 from fundamental_service.regulatory_validation import bind_dqc_filing_context
 from fundamental_service.serialization import sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from pydantic import ValidationError
 
 _FILING_CONTEXT = DqcFilingContextV1(

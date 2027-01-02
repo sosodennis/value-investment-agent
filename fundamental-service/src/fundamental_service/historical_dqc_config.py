@@ -27,7 +27,7 @@ from .historical_dqc import (
 )
 from .replay import ArtifactStore
 from .serialization import canonical_bytes, is_digest, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 TAXONOMY_URL = "https://xbrl.fasb.org/us-gaap/2013/us-gaap-2013-01-31.zip"
 TAXONOMY_SHA256 = "18ac2f2dd8c66578edeafc114e61dd3013297ecd5a2f35737e4f34e80f6a54bf"

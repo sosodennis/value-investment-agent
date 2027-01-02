@@ -37,7 +37,8 @@ from fundamental_service.parser_actions import (
 )
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import FilesystemContentStore, SnapshotError
+from fundamental_service.snapshots import FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 
 
 class Index:

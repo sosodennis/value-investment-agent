@@ -7,18 +7,20 @@ import pytest
 from pydantic import ValidationError
 
 from fundamental_service.annual_history import AnnualHistoryPeriodV1, AnnualHistoryV1
-from fundamental_service.arelle_parser import ParsedXbrlFactV1
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.contracts import QualityStatus
 from fundamental_service.facts import CanonicalMappingV1
 from fundamental_service.operating_scenario_runner import publish_scenario_replay
 from fundamental_service.operating_scenario_contracts import (
-    CORE_FIELDS,
-    PARENT_CONCEPTS,
-    UNRESOLVED_CLASSES,
     OperatingScenarioRequestV1,
     OperatingScenarioV1,
     ParentPartitionV1,
     ScenarioPeriodV1,
+)
+from fundamental_service.operating_scenario_policy import (
+    CORE_FIELDS,
+    PARENT_CONCEPTS,
+    UNRESOLVED_CLASSES,
     scenario_policy_digest,
 )
 from fundamental_service.operating_scenarios import replay_operating_scenarios

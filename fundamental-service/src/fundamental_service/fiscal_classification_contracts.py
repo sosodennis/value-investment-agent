@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, ConfigDict, Field, model_validator
 
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .contracts import StrictModel
 from .data_releases import ArtifactRefV1
 from .fiscal_admission_history import FiscalHistoryHeadV1

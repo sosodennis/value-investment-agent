@@ -6,7 +6,8 @@ import hashlib
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 
-from .arelle_parser import ArelleParseReportV1, ParsedXbrlFactV1, fact_semantic_digest
+from .arelle_parser import ArelleParseReportV1, fact_semantic_digest
+from .parser_output_contracts import ParsedXbrlFactV1
 from .accounting_roles import (
     AccountingRoleError,
     AccountingRoleEvidenceV1,
@@ -33,7 +34,7 @@ from .facts import (
     select_fact,
     select_fact_groups,
 )
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .original_issuer import OriginalOperatingSourceV1
 from .operating_disclosures import scoped_operating_text
 

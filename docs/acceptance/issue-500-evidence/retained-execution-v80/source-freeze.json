@@ -1,0 +1,64 @@
+{
+  "branch_base_revision": "01f6b0bbd5566fc4bb6949e5240757cd47f83993",
+  "candidate_revision": "e7612231ad24b1e1087f2e8d25db76ade5576e61",
+  "changed_executing_sources": {
+    "app.py": {
+      "after": "b2378116d09bd6106a9f948015da0b6ac29e2091dd347451ffa6380f4b56b7c9",
+      "before": "9d1e34af9cc857ae134ae87bb7a988eda16c3593198cb311c4ca1d6e5ce74e11",
+      "before_exists": true
+    },
+    "automatic_data_release.py": {
+      "after": "d0ff9f6e8f8374d124fc0b930cc75517177177c79d079f73e1215f60a5de9900",
+      "before": "41ce9141210bdb46eee4da506bb073a3e960c8a6083c5022e830941544922d60",
+      "before_exists": true
+    },
+    "automatic_mapping.py": {
+      "after": "1b588ecc7752a3568b665e8599c3b3b55a9ac51559ee33aec2eea4e5f48993dc",
+      "before": "7069cf98db7dbc27a74c8725e1312ac4b1e2d871d13cf59afc90908a639fcdb3",
+      "before_exists": true
+    },
+    "equity_award_evidence.py": {
+      "after": "9a8a5de5ff81ca4bd25369faba8373ad9bdff6f3b7e7e9563f4471291bc0f605",
+      "before": "a94ac82946c1cbd6967000707d18ba634a884470f0cfc3cbacf69061a00e0846",
+      "before_exists": true
+    },
+    "facts.py": {
+      "after": "d8adf3ded24f806a753917aaa3179230574fa1d1dc17e9a9bff9a640c5617d5a",
+      "before": "96cb0df1f284a67bcab265e702b5d5ff7246057856cf74499269bbf50ff585c0",
+      "before_exists": true
+    },
+    "metadata.py": {
+      "after": "31be331c40eb567b0a7f7dbf563e0fc3437a7866ef697c18a73396170feaf3a7",
+      "before": "1af7dfba1a2284273ddf2645321b7655eff1e06d1e17a5c7139512f30d8b4ad6",
+      "before_exists": true
+    },
+    "quarterly_mapping.py": {
+      "after": "291dc7e2d00d6757f96a8a28ddd22d34468d9b8fb0ffcee572e37deb2fdfb974",
+      "before": "c0ade234b04bd578bc7828bbb9b62128d79b6da2efa1aedc2ed605d8adf5c4d3",
+      "before_exists": true
+    },
+    "source_acquisition.py": {
+      "after": "eff5cfa8a94bf1a2f10123aa437bfbaabf014bf2d2b70fced4a5a13aea0088da",
+      "before": "6dc14c7d9ecc4083b9e7aa9213b9b156f38eb37a9d9a984c02e7362c5708fce0",
+      "before_exists": true
+    }
+  },
+  "executing_closure_digest": "adb182069fa87c1e896ec17ab6bf19533270397bac1bb760b31d25af1d0cb35c",
+  "executing_source_count": 92,
+  "outside_closure_changes": {
+    "retained_annual_mapping.py": {
+      "after_sha256": "cd5a24b469d3afbb1e2fe10db2f4d95f5cc807e27d1524f9833fbd297534c6a2",
+      "before_exists": true,
+      "before_sha256": "cd5a24b469d3afbb1e2fe10db2f4d95f5cc807e27d1524f9833fbd297534c6a2"
+    }
+  },
+  "predecessor_qualification_id": "issue500-original31b-execution-v79",
+  "predecessor_resource_sha256": "5ef0dbfc8b31008ba72b8f68404134735939b00eeb71f4ac39361f572e8b476c",
+  "protocol": "issue500-retained-annual-successor-freeze-v80",
+  "qualification_tool_source_hashes": {
+    "build-candidate-resource.py": "397da370884cfea58cfeabf5101e6122be748df7ead8504d9f146e11efaa8d1f",
+    "freeze-v80.py": "96fa20ee1fd814682d1d2c63c43ad9309830b9448e42f0479e540f2fe4e719e1",
+    "verify-v80.py": "f5fafa669120017ba7ac23c839961c52322988abf31491fe63699bd3a99706d4"
+  },
+  "revalidation_disposition": "full-candidate-and-installed-loader-replay"
+}

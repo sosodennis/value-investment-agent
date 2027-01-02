@@ -15,7 +15,7 @@ from fundamental_service.public_acquisition import (
     PublicSourceCutoffV1,
     PostgresPublicCaptureLock,
 )
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.serialization import sha256_digest
 from test_preparation_runner import (
     VALUATION_TIME,

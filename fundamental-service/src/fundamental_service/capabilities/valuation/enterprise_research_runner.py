@@ -18,7 +18,7 @@ from ...contracts import StrictModel
 from ...data_releases import DataReleaseError
 from ...replay import ArtifactRecordV1
 from ...serialization import canonical_bytes, sha256_digest
-from ...snapshots import SnapshotError
+from ...source_errors import SnapshotError
 from .enterprise_research import (
     EnterpriseResearchReportV1,
     EnterpriseResearchRequestV1,

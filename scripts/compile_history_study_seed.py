@@ -16,13 +16,15 @@ from fundamental_service.contracts import CanonicalFactV1, QualityStatus, Strict
 from fundamental_service.facts import CanonicalMappingV1
 from fundamental_service.operating_label_contracts import OperatingComparisonRequestV1
 from fundamental_service.operating_scenario_contracts import (
+    ScenarioPeriodV1,
+)
+from fundamental_service.operating_scenario_policy import (
     BASELINE_SCENARIO_POLICY,
     BASELINE_SOURCE_POLICY,
-    UnconsumedBaselineCapexV1,
-    scenario_policy_digest,
     CORE_FIELDS,
     PARENT_CONCEPTS,
-    ScenarioPeriodV1,
+    UnconsumedBaselineCapexV1,
+    scenario_policy_digest,
 )
 from fundamental_service.operating_scenarios import resolve_scenario_observations
 from fundamental_service.original_issuer import (

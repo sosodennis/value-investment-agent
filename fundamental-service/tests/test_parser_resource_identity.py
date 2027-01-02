@@ -15,7 +15,7 @@ from fundamental_service.parser_action_identity import (
     _resource_digests,
 )
 from fundamental_service.serialization import sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.resource_hashing import ResourceHashReader
 from test_parser_actions import case
 

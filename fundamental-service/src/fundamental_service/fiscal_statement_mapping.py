@@ -13,7 +13,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from lxml import etree, html
 from pydantic import ConfigDict, Field, model_validator
 
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .artifact_evidence import read_retained_artifact
 from .command_artifacts import EvidenceArtifactStore
 from .contracts import QualityStatus, StrictModel
@@ -51,9 +51,9 @@ from .fiscal_validation_contracts import (
     FiscalValidationIncompleteV1,
 )
 from .ingestion import read_sec_xbrl_archive
-from .metadata import metadata_operation_budget
+from .metadata_budget import metadata_operation_budget
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .statement_contracts import StatementRowId
 
 FISCAL_MAPPING_EVALUATOR_ID = "fiscal-reviewed-primary-mapping-v1"

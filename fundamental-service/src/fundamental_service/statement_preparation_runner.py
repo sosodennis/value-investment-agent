@@ -28,7 +28,7 @@ from .operations import ServiceError
 from .process_output import write_stdout
 from .public_acquisition import PostgresPublicCaptureLock
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .statement_preparation import (
     AnnualStatementPreparationRequestV1,
     prepare_annual_statements,

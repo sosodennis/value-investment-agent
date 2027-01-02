@@ -1,0 +1,27 @@
+{
+  "automatic_mapping.py": {
+    "after": "7069cf98db7dbc27a74c8725e1312ac4b1e2d871d13cf59afc90908a639fcdb3",
+    "before": "86b0db300cd84a9b8314758ceb832b0bbfc2d98cdea330ec9f2bba25231b6f8e",
+    "before_exists": true
+  },
+  "automatic_mapping_batch.py": {
+    "after": "63663e5aa543b4790eb959a7dac42fcf9e9f029571fb44706f20cf6695efbcb7",
+    "before": "9df993fba147da942091fd6c2f992ffddea383a580d5082f361e05362cb2ebfd",
+    "before_exists": true
+  },
+  "automatic_mapping_runner.py": {
+    "after": "b01d1c5d04c27f4e633eef8e7a6d513ecf09e0cf77a337b476f57894b1a4529c",
+    "before": "d34ab1cc17c68a43b5ff3e97ec663680bc72f1ddb4e1402dd378f71503aff3c3",
+    "before_exists": true
+  },
+  "quarterly_capital_fact_set.py": {
+    "after": "17ecadf17e7dbdd0601660e35b6def73ee2cdef51cd67d24a2f2cb4119dc19ec",
+    "before": "49a9c7585540aa46d8f7e1d0356171d310d82903b57139d15b420d1c4245309b",
+    "before_exists": true
+  },
+  "quarterly_mapping.py": {
+    "after": "c0ade234b04bd578bc7828bbb9b62128d79b6da2efa1aedc2ed605d8adf5c4d3",
+    "before": "ea3b2d107f9db7c6d4c9440555472df7a0a6107e310436a3d162022c5aaba6e2",
+    "before_exists": true
+  }
+}

@@ -31,7 +31,7 @@ from fundamental_service.persistence_recovery import (
     RecoveryError,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_admission_history import _temporary_database
 
 

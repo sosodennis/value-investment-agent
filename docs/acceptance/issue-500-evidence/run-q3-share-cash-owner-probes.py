@@ -56,6 +56,8 @@ from fundamental_service.quarterly_mapping import (
     QuarterlyHeldForSaleAssetMappingPreparationRequestV1,
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
     QuarterlyParserEvidencePackageV1,
+)
+from fundamental_service.quarterly_accounting_contracts import (
     QuarterlySourceReceiptRefV1,
 )
 from fundamental_service.sec_capture import SecResponseReceiptV1

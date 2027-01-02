@@ -14,7 +14,7 @@ from .health_contracts import (
 )
 from .peer_contracts import PeerCohortV1, PeerOriginalInputV1
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .statement_contracts import AnnualStatementsReadResponseV1
 
 

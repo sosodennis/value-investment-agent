@@ -20,7 +20,8 @@ from .sec_classification_source import (
 )
 from .sec_jurisdiction_source import original_jurisdiction_source
 from .sec_source import SEC_TERMS
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 
 
 def reproduce_statement_issuer_classification(

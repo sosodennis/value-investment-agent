@@ -31,7 +31,8 @@ from fundamental_service.public_source import (
     PublicSourceAdapter,
     fundamental_source_register,
 )
-from fundamental_service.snapshots import LegalSource, SnapshotError, SourceRegister
+from fundamental_service.snapshots import LegalSource, SourceRegister
+from fundamental_service.source_errors import SnapshotError
 from treasury_source_fixtures import ALFRED_CSV, ALFRED_URI, TREASURY_URI, TREASURY_XML
 
 

@@ -20,10 +20,11 @@ from fundamental_service.metadata import (
     PostgresMetadataStore,
     RegisteredContentV1,
     RetainedContentMetadataV1,
-    metadata_operation_budget,
 )
+from fundamental_service.metadata_budget import metadata_operation_budget
+from fundamental_service.metadata_budget import _check_metadata_budget
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_release_runner import _candidate
 
 spec = importlib.util.spec_from_file_location(
@@ -53,7 +54,7 @@ class MemoryMetadata:
         return self.pair[1]
 
     def publish_data_release_candidate(self, manifest, verification):
-        metadata_module._check_metadata_budget()
+        _check_metadata_budget()
         self.pair = (manifest, verification)
 
     def _get(self, items, identity, missing):

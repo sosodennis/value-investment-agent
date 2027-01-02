@@ -30,7 +30,7 @@ from fundamental_service.release.fiscal_releases import (
     FiscalReleaseSigningJob,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_admission_authority import public_key
 from test_fiscal_projection_builder import assert_frozen_candidate_projection
 

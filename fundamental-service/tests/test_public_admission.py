@@ -19,7 +19,8 @@ from fundamental_service.public_admission import (
 )
 from fundamental_service.public_source import PublicSourceAdapter
 from fundamental_service.replay import ArtifactStore
-from fundamental_service.snapshots import CapturedSource, SnapshotError
+from fundamental_service.snapshots import CapturedSource
+from fundamental_service.source_errors import SnapshotError
 from test_public_acquisition import acquisition, inventory
 from test_public_source import FakeResponse
 from test_source_admission import CAPTURE, METRIC, _reference_policy, _source, _terms

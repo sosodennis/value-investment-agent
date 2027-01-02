@@ -69,7 +69,7 @@ from fundamental_service.sec_sic_damodaran_crosswalk import (
 from fundamental_service.sec_source import SecSourceError
 from fundamental_service.sec_state_country_crosswalk import SecStateCountryCrosswalk
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_plan_contracts import SOURCE_PREPARATION_PLAN
 from fundamental_service.valuation_requirements import (
     composite_working_capital_requirements_profile,

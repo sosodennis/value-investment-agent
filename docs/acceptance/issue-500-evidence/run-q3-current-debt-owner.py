@@ -22,8 +22,10 @@ from fundamental_service.metadata import (
     PostgresMetadataStore,
 )
 from fundamental_service.parser_action_identity import ParserBuildChecks
-from fundamental_service.quarterly_mapping import (
+from fundamental_service.quarterly_accounting_contracts import (
     QuarterlyCurrentDebtMappingDecisionV1,
+)
+from fundamental_service.quarterly_mapping import (
     QuarterlyCurrentDebtMappingPreparationRequestV1,
 )
 from fundamental_service.serialization import canonical_bytes

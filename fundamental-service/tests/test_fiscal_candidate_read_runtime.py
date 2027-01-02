@@ -20,7 +20,7 @@ from fundamental_service.metadata import (
     PostgresMetadataStore,
 )
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 import test_fiscal_candidate_preparation as candidate_cases
 
 from test_fiscal_projection_builder import SyntheticRetainedSourcePort

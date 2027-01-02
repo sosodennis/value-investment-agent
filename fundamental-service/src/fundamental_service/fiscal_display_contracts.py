@@ -10,7 +10,7 @@ from .contracts import StrictModel
 from .data_releases import ArtifactRefV1
 from .fiscal_admission_history import FiscalHistoryHeadV1
 from .fiscal_candidate_contracts import Digest
-from .fiscal_candidate_preparation import CurrentFiscalCandidate
+from . import fiscal_preparation_ports
 from .fiscal_source_closure import FiscalArtifactReadSet, FiscalSourceContentReadSet
 from .history_recovery_contracts import FiscalIssuanceContextV1
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
@@ -134,7 +134,7 @@ class SignedFiscalDisplayDecisionV3(StrictModel):
 class CurrentFiscalDisplay:
     reference: ArtifactRefV1
     decision: SignedFiscalDisplayDecisionV3
-    candidate: CurrentFiscalCandidate
+    candidate: fiscal_preparation_ports.CurrentFiscalCandidate
     publication: ArtifactPublicationV1
     consumed_metadata: tuple[ArtifactRecordV1, ...]
     history_heads: tuple[FiscalHistoryHeadV1, ...]

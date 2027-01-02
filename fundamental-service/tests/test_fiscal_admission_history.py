@@ -30,7 +30,7 @@ from fundamental_service.metadata import (
     PostgresContentStore,
     PostgresMetadataStore,
 )
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 
 DATABASE_URL = os.getenv("FUNDAMENTAL_TEST_DATABASE_URL")

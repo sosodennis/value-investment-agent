@@ -20,7 +20,7 @@ from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.fiscal_candidate_contracts import FiscalSourceUseScopeV1
 from fundamental_service.fiscal_classification_review import verify_fiscal_source_review
 from fundamental_service.fiscal_classification_source import FiscalClassificationSource
-from fundamental_service.fiscal_discovery import FiscalDiscoveryEvidenceV1
+from fundamental_service.fiscal_validation_contracts import FiscalDiscoveryEvidenceV1
 from fundamental_service.fiscal_focus_witness import (
     SignedFiscalDiagnosticFocusWitnessV1,
 )
@@ -56,7 +56,7 @@ from fundamental_service.fiscal_validation_contracts import (
     FiscalValidationCompleteRefusedV1,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from lxml import etree
 from pydantic import TypeAdapter, ValidationError
 

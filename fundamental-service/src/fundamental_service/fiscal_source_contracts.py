@@ -17,7 +17,7 @@ from .original_issuer import (
 )
 from .regulatory_validation import require_sec_validation_evidence
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 _DEI_NAMESPACE = re.compile(r"http://xbrl\.(?:sec\.gov|us)/dei/\d{4}(?:-\d{2}-\d{2})?")
 _GAAP_NAMESPACE = re.compile(

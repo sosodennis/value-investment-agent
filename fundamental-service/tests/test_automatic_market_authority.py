@@ -23,7 +23,7 @@ from fundamental_service.policies import initial_model_specs
 from fundamental_service.public_acquisition import PublicSourceAcquisitionRequestV1
 from fundamental_service.public_admission import PublicSourceAdmissionRequestV1
 from fundamental_service.source_plan_contracts import SOURCE_PREPARATION_PLAN
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.serialization import sha256_digest
 from test_automatic_market_policy import _admissions
 from test_automatic_source_mapping import source_case

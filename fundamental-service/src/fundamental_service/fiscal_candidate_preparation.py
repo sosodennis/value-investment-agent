@@ -48,13 +48,7 @@ from .fiscal_candidate_contracts import (
     VerifiedFiscalCandidateSource,
     _TrustedCandidateCorrectness,
 )
-from .fiscal_preparation_ports import (
-    CurrentFiscalCandidate as CurrentFiscalCandidate,
-    FiscalCandidateMaterialization,
-    FiscalCandidateMaterializer,
-    FiscalCandidateRead as FiscalCandidateRead,
-    FiscalMaterializationRead,
-)
+from . import fiscal_preparation_ports
 from .fiscal_source_closure import (
     _CLOSURE_BUDGET,
     FiscalArtifactRead,
@@ -69,7 +63,10 @@ from .fiscal_statement_mapping import (
 )
 from .fiscal_statement_policy import fiscal_statement_policy
 from .fiscal_validation_contracts import FiscalValidationPinV1
-from .metadata import _metadata_budget, metadata_operation_budget
+from .metadata_budget import (
+    _metadata_budget,
+    metadata_operation_budget,
+)
 from .parser_action_identity import (
     _CurrentParserResourceOperation,
     _ParserResourceOperation,
@@ -81,7 +78,7 @@ from .replay import (
     ArtifactRecordV1,
 )
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 _ROLE = "fiscal-statement-candidate-v3"
 _INTENT = "fiscal-candidate-intent-v2"
@@ -189,7 +186,7 @@ class FiscalCandidatePreparation:
     def __init__(
         self,
         *,
-        builder: FiscalCandidateMaterializer,
+        builder: fiscal_preparation_ports.FiscalCandidateMaterializer,
         artifacts: EvidenceArtifactStore,
         read_artifacts: EvidenceArtifactStore,
         history: FiscalAdmissionHistoryReaderPort,
@@ -235,7 +232,7 @@ class FiscalCandidatePreparation:
 
     def _intent(
         self,
-        builder: FiscalCandidateMaterializer,
+        builder: fiscal_preparation_ports.FiscalCandidateMaterializer,
         command: FiscalPrepareCandidateCommandV2,
     ) -> FiscalCandidateIntentV2:
         return FiscalCandidateIntentV2(
@@ -353,16 +350,16 @@ class FiscalCandidatePreparation:
 
     def _finish(
         self,
-        builder: FiscalCandidateMaterializer,
+        builder: fiscal_preparation_ports.FiscalCandidateMaterializer,
         signed: FiscalStatementCandidateV3,
         publication: ArtifactPublicationV1,
-        materialized: FiscalCandidateMaterialization,
+        materialized: fiscal_preparation_ports.FiscalCandidateMaterialization,
         *,
         resources: _ResourceCompletion,
         deadline_at: datetime,
         configuration_generation: str,
         seal_read_operation: Callable[[], None],
-    ) -> CurrentFiscalCandidate:
+    ) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         budget = partial(self._budget, deadline_at)
         if signed.body.correctness != materialized.correctness:
             raise _invalid(
@@ -478,7 +475,7 @@ class FiscalCandidatePreparation:
             raise _invalid("candidate clock precedes trusted observation")
         budget()
         execution = signed.body.preparation
-        return CurrentFiscalCandidate(
+        return fiscal_preparation_ports.CurrentFiscalCandidate(
             reference,
             signed,
             materialized.projection,
@@ -523,7 +520,7 @@ class FiscalCandidatePreparation:
 
     def verify_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
-    ) -> CurrentFiscalCandidate:
+    ) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         operation = self.open_candidate(reference, deadline_at=deadline_at)
         with operation:
             pass
@@ -531,7 +528,7 @@ class FiscalCandidatePreparation:
 
     def replay_candidate(
         self, reference: ArtifactRefV1, *, deadline_at: datetime
-    ) -> CurrentFiscalCandidate:
+    ) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         return deepcopy(
             _ReleaseCandidateLifetime(
                 self,
@@ -544,7 +541,7 @@ class FiscalCandidatePreparation:
 
     def prepare(
         self, command: FiscalPrepareCandidateCommandV2, *, deadline_at: datetime
-    ) -> CurrentFiscalCandidate:
+    ) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         with metadata_operation_budget(
             partial(self._budget, deadline_at), self._expired
         ):
@@ -584,13 +581,13 @@ class FiscalCandidatePreparation:
 
     def _prepare_locked(
         self,
-        builder: FiscalCandidateMaterializer,
+        builder: fiscal_preparation_ports.FiscalCandidateMaterializer,
         command: FiscalPrepareCandidateCommandV2,
         deadline_at: datetime,
         *,
         resources: _ParserResourceOperation,
         materializations: ExitStack,
-    ) -> CurrentFiscalCandidate:
+    ) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         budget = partial(self._budget, deadline_at)
         configuration_generation = self._configuration_digest()
         if self._now() >= command.expires_at:
@@ -618,7 +615,7 @@ class FiscalCandidatePreparation:
         marker = reader.current(command.artifact_id(_SIGNING))
         reader.expect(command.artifact_id(_ROLE), existing)
         reader.expect(command.artifact_id(_SIGNING), marker)
-        materialization: FiscalMaterializationRead
+        materialization: fiscal_preparation_ports.FiscalMaterializationRead
         if existing is not None:
             signed = self._load(reader, _ref(existing, _ROLE))
             if signed.body.command != command:
@@ -859,8 +856,10 @@ class _FiscalCandidateSession:
         self._phase: Literal["new", "open", "completed", "failed"] = "new"
         self._scope, self._children = ExitStack(), ExitStack()
         self._token: Token[_FiscalCandidateSession | None] | None = None
-        self._result: CurrentFiscalCandidate | None = None
-        self._materialization: FiscalMaterializationRead | None = None
+        self._result: fiscal_preparation_ports.CurrentFiscalCandidate | None = None
+        self._materialization: (
+            fiscal_preparation_ports.FiscalMaterializationRead | None
+        ) = None
         self._resources: _ParserResourceOperation | None = None
         self._signed: FiscalStatementCandidateV3 | None = None
         self._publication: ArtifactPublicationV1 | None = None
@@ -925,12 +924,14 @@ class _FiscalCandidateSession:
 
     def _open_materialization(
         self, trusted: _TrustedCandidateCorrectness
-    ) -> AbstractContextManager[FiscalMaterializationRead]:
+    ) -> AbstractContextManager[fiscal_preparation_ports.FiscalMaterializationRead]:
         return self._owner._builder._open_current_materialization(
             trusted, deadline_at=self._deadline_at
         )
 
-    def _current(self, *, terminal: bool) -> CurrentFiscalCandidate:
+    def _current(
+        self, *, terminal: bool
+    ) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         first = self._phase == "new"
         if first:
             self._open()
@@ -969,7 +970,7 @@ class _FiscalCandidateSession:
         terminal: bool,
         seal_read_operation: Callable[[], None],
         resource_completion: _ResourceCompletion,
-    ) -> CurrentFiscalCandidate:
+    ) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         self._require()
         if (
             self._materialization is None
@@ -996,7 +997,7 @@ class _FiscalCandidateSession:
             seal_read_operation=seal_read_operation,
         )
 
-    def sample(self) -> CurrentFiscalCandidate:
+    def sample(self) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         if self._actor != _candidate_actor():
             raise _invalid("candidate observation belongs to another execution")
         try:
@@ -1041,12 +1042,12 @@ class _FiscalCandidateSession:
             self._phase = "failed"
             raise cleanup_error
 
-    def finish(self) -> CurrentFiscalCandidate:
+    def finish(self) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         return self._complete(allow_new=False)
 
     def _complete(
         self, *, allow_new: bool, close_root: Callable[[], None] | None = None
-    ) -> CurrentFiscalCandidate:
+    ) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         if self._actor != _candidate_actor():
             raise _invalid("candidate observation belongs to another execution")
         try:
@@ -1070,7 +1071,7 @@ class _FiscalCandidateSession:
         return result
 
     @property
-    def completed(self) -> CurrentFiscalCandidate:
+    def completed(self) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         if self._phase != "completed" or self._result is None:
             raise _invalid("candidate observation did not complete")
         return deepcopy(self._result)
@@ -1082,7 +1083,7 @@ class _FiscalCandidateReplaySession(_FiscalCandidateSession):
 
     def _open_materialization(
         self, trusted: _TrustedCandidateCorrectness
-    ) -> AbstractContextManager[FiscalMaterializationRead]:
+    ) -> AbstractContextManager[fiscal_preparation_ports.FiscalMaterializationRead]:
         body = trusted.candidate.body
         return self._owner._builder._open_materialization(
             body.content.discovery_ref,
@@ -1095,7 +1096,9 @@ class _FiscalCandidateReplaySession(_FiscalCandidateSession):
         )
 
 
-class FiscalCandidateOperation(AbstractContextManager[FiscalCandidateRead]):
+class FiscalCandidateOperation(
+    AbstractContextManager[fiscal_preparation_ports.FiscalCandidateRead]
+):
     def __init__(
         self,
         owner: FiscalCandidatePreparation,
@@ -1104,12 +1107,12 @@ class FiscalCandidateOperation(AbstractContextManager[FiscalCandidateRead]):
     ) -> None:
         self._session = _FiscalCandidateSession(owner, reference, deadline_at)
 
-    def __enter__(self) -> FiscalCandidateRead:
+    def __enter__(self) -> fiscal_preparation_ports.FiscalCandidateRead:
         self._session._require_new()
         self._session.sample()
         return self
 
-    def current(self) -> CurrentFiscalCandidate:
+    def current(self) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         self._session._require()
         return deepcopy(self._session.sample())
 
@@ -1126,7 +1129,7 @@ class FiscalCandidateOperation(AbstractContextManager[FiscalCandidateRead]):
         return False
 
     @property
-    def completed(self) -> CurrentFiscalCandidate:
+    def completed(self) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         return self._session.completed
 
 
@@ -1181,22 +1184,22 @@ class _ReleaseCandidateLifetime:
             self._abort(error)
             raise
 
-    def current(self) -> CurrentFiscalCandidate:
+    def current(self) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         self._require_actor()
         return self._context.run(self._current)
 
-    def _current(self) -> CurrentFiscalCandidate:
+    def _current(self) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         try:
             return self._session.sample()
         except BaseException as error:
             self._abort(error)
             raise
 
-    def complete(self) -> CurrentFiscalCandidate:
+    def complete(self) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         self._require_actor()
         return self._context.run(self._complete)
 
-    def _complete(self) -> CurrentFiscalCandidate:
+    def _complete(self) -> fiscal_preparation_ports.CurrentFiscalCandidate:
         try:
             result = self._session._complete(
                 allow_new=True, close_root=self._root.close

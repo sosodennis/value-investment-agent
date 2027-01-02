@@ -26,7 +26,7 @@ from .facts import CanonicalMappingV1
 from .command_artifacts import EvidenceArtifactStore, command_artifacts
 from .replay import ArtifactPublicationV1
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 class MappingReviewSigningReceiptV1(ReleaseModel):

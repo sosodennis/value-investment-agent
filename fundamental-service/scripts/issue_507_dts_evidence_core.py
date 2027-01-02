@@ -29,7 +29,7 @@ from fundamental_service.regulatory_validation import (
     bind_dqc_filing_context,
     require_sec_validation_evidence,
 )
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from rebuild_taxonomy_cache import load_delta_manifest, load_manifest
 
 from reproduce_source_coverage import (

@@ -30,6 +30,8 @@ from fundamental_service.operating_scenario_contracts import (
     OperatingScenarioV1,
     ScenarioObservationSetV1,
     ScenarioPeriodCalendarV1,
+)
+from fundamental_service.operating_scenario_policy import (
     UNRESOLVED_CLASSES,
     BASELINE_SOURCE_POLICY,
     scenario_policy_digest,
@@ -41,7 +43,7 @@ from fundamental_service.original_issuer import (
     fact_matches_operating_identity,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 from export_history_study_evidence import runtime_pins
 from plan_history_study_precision import ROOT, DesignError, digest, publish_report

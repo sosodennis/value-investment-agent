@@ -16,7 +16,7 @@ from .peer_contracts import (
 )
 from .replay import ArtifactRecordV1
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 def peer_cohort(cohort_id: str) -> PeerCohortV1:

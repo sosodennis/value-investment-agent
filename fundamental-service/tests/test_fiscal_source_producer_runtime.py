@@ -39,7 +39,7 @@ from fundamental_service.fiscal_admission_history import (
     PostgresFiscalAdmissionHistory,
 )
 from fundamental_service.fiscal_focus_witness import FiscalFocusValidatorAuthorityV1
-from fundamental_service.fiscal_discovery import FiscalDiscoveryEvidenceV1
+from fundamental_service.fiscal_validation_contracts import FiscalDiscoveryEvidenceV1
 from fundamental_service.parser_action_contracts import ParserActionResultV2
 from fundamental_service.sec_capture import sec_response_artifact_id
 from fundamental_service.artifact_evidence import read_retained_artifact
@@ -58,7 +58,7 @@ from fundamental_service.metadata import (
     PostgresMetadataStore,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_discovery import DiscoveryHarness
 from test_fiscal_source_closure import SyntheticCompleteSource, _closure, _selection
 import test_fiscal_source_classification as classification_cases

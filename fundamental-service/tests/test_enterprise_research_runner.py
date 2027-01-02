@@ -11,7 +11,7 @@ from fundamental_service.capabilities.valuation import (
 from fundamental_service.capabilities.valuation.api import research_enterprise_value
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_enterprise_research import request, scenario
 
 REVISION = "a" * 40

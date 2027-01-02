@@ -17,7 +17,8 @@ from .contracts import (
     SourceSnapshotV1,
 )
 from .serialization import sha256_digest
-from .snapshots import SnapshotError, SnapshotRepository
+from .snapshots import SnapshotRepository
+from .source_errors import SnapshotError
 
 
 _ADDITIONAL_FILING_SOURCE_IDS = frozenset({"sec-supplemental-filing"})

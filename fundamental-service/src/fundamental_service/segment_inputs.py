@@ -13,7 +13,7 @@ from typing import Literal, TypedDict
 from lxml import etree
 from pydantic import AwareDatetime
 
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .data_releases import ArtifactRefV1, ReleaseModel
 from .original_preparation import OriginalValidationEvidenceV1
 from .sec_classification_source import (
@@ -42,7 +42,8 @@ from .segment_contracts import (
     SegmentUnavailableFactV1,
 )
 from .serialization import sha256_digest
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 from .capabilities.source.api import RetainedSourceV1
 from .xbrl_precision import numeric_duplicate_issue
 

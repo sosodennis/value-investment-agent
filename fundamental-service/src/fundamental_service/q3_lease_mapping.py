@@ -9,7 +9,8 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from .accounting_roles import evaluate_period_rule
-from .arelle_parser import ArelleParseReportV1, ParsedXbrlFactV1, fact_semantic_digest
+from .arelle_parser import ArelleParseReportV1, fact_semantic_digest
+from .parser_output_contracts import ParsedXbrlFactV1
 from .data_releases import ReleaseModel
 from .facts import CanonicalMappingV1
 from .lease_liability_mapping import (

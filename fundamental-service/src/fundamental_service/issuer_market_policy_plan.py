@@ -28,7 +28,7 @@ from .market_reference_selection import (
     MarketReferenceSelectionPolicyV1,
 )
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 DEFAULT_ISSUER_REFERENCE_PLAN_POLICY = "issuer-reference-plan-v1"
 DEFAULT_INDUSTRY_CAPITAL_POLICY: Final = "usd-industry-capital-proxy-v1"

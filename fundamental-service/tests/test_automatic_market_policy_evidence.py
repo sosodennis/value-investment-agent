@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from fundamental_service.application.service import ServiceError
+from fundamental_service.operations import ServiceError
 from fundamental_service.automatic_market_policy_evidence import (
     AUTOMATIC_MARKET_POLICY_REF_PREFIX,
     AUTOMATIC_MARKET_POLICY_ROLE,

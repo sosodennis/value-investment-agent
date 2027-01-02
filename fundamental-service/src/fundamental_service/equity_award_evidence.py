@@ -32,7 +32,7 @@ from .equity_dilution import (
 )
 from .facts import canonical_fact_digest
 from .quote_admission import (
-    EQUITY_QUOTE_SOURCE_ROLE,
+    EQUITY_QUOTE_SOURCE_ROLE as _EQUITY_QUOTE_SOURCE_ROLE,
     QUOTE_ADMISSION_ROLE,
     QUOTE_TERMS_ROLE,
     QuoteAdmissionV1,
@@ -417,7 +417,7 @@ def verify_release_quote(
         (
             ref
             for ref in manifest.artifact_refs
-            if ref.role == EQUITY_QUOTE_SOURCE_ROLE
+            if ref.role == _EQUITY_QUOTE_SOURCE_ROLE
             and ref.content_hash == quote.content_hash
         ),
         None,

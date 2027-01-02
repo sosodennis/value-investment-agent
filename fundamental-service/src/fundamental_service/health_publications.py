@@ -12,7 +12,7 @@ from .health_metrics import calculate_health_metrics
 from .original_preparation import OriginalValidationEvidenceV1
 from .replay import ArtifactRecordV1
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .statement_contracts import AnnualStatementsReadResponseV1
 
 _MAX_RESULT = 16 * 1024 * 1024

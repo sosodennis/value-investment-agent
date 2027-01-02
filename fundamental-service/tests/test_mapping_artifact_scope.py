@@ -18,7 +18,7 @@ from fundamental_service.data_releases import (
     AutomaticMappingApprovalV1,
     DataReleaseError,
 )
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_automatic_mapping import MACHINE_KEY, case
 
 

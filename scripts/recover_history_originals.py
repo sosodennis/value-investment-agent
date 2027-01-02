@@ -24,11 +24,8 @@ from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_capture import RetainedSecSourceAdapter, SecCaptureScopeV1
 from fundamental_service.sec_source import SecEdgarSourceAdapter, SecRequestPolicy
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import (
-    CapturedSource,
-    FilesystemContentStore,
-    SnapshotError,
-)
+from fundamental_service.snapshots import CapturedSource, FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 
 from analyze_history_study import list_value, object_value, text_value
 from audit_history_study_labels import timestamp

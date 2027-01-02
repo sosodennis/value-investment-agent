@@ -30,7 +30,7 @@ from fundamental_service.accounting_roles import (
     AccountingRoleEvidenceV1,
     AccountingRoleRuleSetV1,
 )
-from fundamental_service.arelle_parser import ParsedXbrlFactV1
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from test_api import _canonical_fact
 from test_postgres_metadata import _snapshot

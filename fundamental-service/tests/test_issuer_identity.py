@@ -19,7 +19,7 @@ from fundamental_service.issuer_identity import (
     validate_original_filing_identity,
 )
 from fundamental_service.sec_identity_resolution import resolve_sec_issuer_identity
-from fundamental_service.arelle_parser import ParsedXbrlFactV1
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.serialization import sha256_digest
 from pydantic import ValidationError
 

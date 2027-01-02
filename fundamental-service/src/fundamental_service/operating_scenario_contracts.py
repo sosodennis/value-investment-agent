@@ -21,24 +21,15 @@ from .original_issuer import IssuerOperatingSourceV1
 from .serialization import sha256_digest
 from .valuation_preparation import FORECAST_COMPOSER_VERSION, HistoricalMetricsV1
 
-from .operating_scenario_policy import (
-    BASELINE_SCENARIO_POLICY,
-    BASELINE_SOURCE_POLICY,
-    CORE_FIELDS as CORE_FIELDS,
-    PARENT_CONCEPTS as PARENT_CONCEPTS,
-    SCENARIO_POLICY as SCENARIO_POLICY,
-    UNRESOLVED_CLASSES as UNRESOLVED_CLASSES,
-    UnconsumedBaselineCapexV1,
-    scenario_policy_digest as scenario_policy_digest,
-)
+from . import operating_scenario_policy
 
 
 class ScenarioPeriodCalendarV1(StrictModel):
     fiscal_year: int = Field(ge=1900, le=2200)
     period_start: date
     period_end: date
-    unconsumed_capex: UnconsumedBaselineCapexV1 | None = Field(
-        default=None, exclude_if=lambda value: value is None
+    unconsumed_capex: operating_scenario_policy.UnconsumedBaselineCapexV1 | None = (
+        Field(default=None, exclude_if=lambda value: value is None)
     )
 
     @model_validator(mode="after")
@@ -55,7 +46,10 @@ class ScenarioPeriodV1(ScenarioPeriodCalendarV1):
 
     @model_validator(mode="after")
     def complete_period(self) -> "ScenarioPeriodV1":
-        expected = {*CORE_FIELDS, *PARENT_CONCEPTS}
+        expected = {
+            *operating_scenario_policy.CORE_FIELDS,
+            *operating_scenario_policy.PARENT_CONCEPTS,
+        }
         if self.unconsumed_capex is not None:
             expected.remove("capital_expenditure")
         if set(self.fact_ids) != expected:
@@ -131,7 +125,7 @@ class OperatingScenarioRequestV1(ScenarioObservationSetV1):
     protocol_version: str = Field(min_length=1)
     policy_version: Literal[
         "nonnegative-parent-partitions-v1", "baseline-unconsumed-capex-v2"
-    ] = SCENARIO_POLICY
+    ] = operating_scenario_policy.SCENARIO_POLICY
     policy_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     model_versions: dict[InitialModelId, str]
     scope_assumption_evidence_digests: tuple[str, ...] = Field(min_length=1)
@@ -151,14 +145,19 @@ class OperatingScenarioRequestV1(ScenarioObservationSetV1):
             )
         if len({item.scenario_id for item in self.scenarios}) != len(self.scenarios):
             raise ValueError("scenario identities must be unique")
-        baseline_policy = self.policy_version == BASELINE_SCENARIO_POLICY
+        baseline_policy = (
+            self.policy_version == operating_scenario_policy.BASELINE_SCENARIO_POLICY
+        )
         if (
             self.contract_version == "fundamental.operating-scenarios.v2"
         ) != baseline_policy:
             raise ValueError(
                 "scenario contract and input policy must be versioned together"
             )
-        if (self.source_selection_policy == BASELINE_SOURCE_POLICY) != baseline_policy:
+        if (
+            self.source_selection_policy
+            == operating_scenario_policy.BASELINE_SOURCE_POLICY
+        ) != baseline_policy:
             raise ValueError(
                 "baseline family source selection requires the explicit v2 policy"
             )
@@ -179,7 +178,9 @@ class OperatingScenarioRequestV1(ScenarioObservationSetV1):
             raise ValueError(
                 "every scenario must explicitly allocate every capex period"
             )
-        if self.policy_digest != scenario_policy_digest(self.policy_version):
+        if self.policy_digest != operating_scenario_policy.scenario_policy_digest(
+            self.policy_version
+        ):
             raise ValueError(
                 "scenario policy digest differs from the executable policy"
             )
@@ -187,7 +188,7 @@ class OperatingScenarioRequestV1(ScenarioObservationSetV1):
             raise ValueError("both formal model versions must be pinned")
         for model_id, version in self.model_versions.items():
             resolve_operating_model(model_id, version)
-        if self.unresolved_classes != UNRESOLVED_CLASSES:
+        if self.unresolved_classes != operating_scenario_policy.UNRESOLVED_CLASSES:
             raise ValueError("unknown classification categories cannot be dropped")
         if any(
             len(value) != 64 or any(c not in "0123456789abcdef" for c in value)
@@ -230,7 +231,7 @@ class ScenarioPeriodInputsV1(StrictModel):
     fiscal_year: int
     assets: ParentPartitionV1
     liabilities: ParentPartitionV1
-    capex: ParentPartitionV1 | UnconsumedBaselineCapexV1
+    capex: ParentPartitionV1 | operating_scenario_policy.UnconsumedBaselineCapexV1
     operating_working_capital: Decimal
     assumption_digest: str
 

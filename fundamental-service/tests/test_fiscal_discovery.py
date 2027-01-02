@@ -10,10 +10,10 @@ import pytest
 import fundamental_service.fiscal_discovery as discovery_module
 from fundamental_service.fiscal_discovery import (
     FiscalDiscovery,
-    FiscalDiscoveryRequestV1,
     required_fiscal_history_files,
     select_fiscal_filings,
 )
+from fundamental_service.fiscal_validation_contracts import FiscalDiscoveryRequestV1
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_capture import (
     SecFiscalSubmissionsCaptureScopeV1,
@@ -32,7 +32,8 @@ from fundamental_service.sec_submissions import (
     SecFilingsV1,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import FilesystemContentStore, SnapshotError
+from fundamental_service.snapshots import FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 
 CIK = "0000789019"
 CUTOFF = datetime(2024, 2, 20, tzinfo=UTC)

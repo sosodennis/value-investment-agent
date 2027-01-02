@@ -29,7 +29,7 @@ from .contracts import (
 )
 from .numerical_policy import VALUATION_NUMERICAL_POLICY
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 AssumptionGroup = TypeVar("AssumptionGroup", bound=BaseModel)
 

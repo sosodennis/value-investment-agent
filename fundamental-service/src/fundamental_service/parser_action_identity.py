@@ -32,7 +32,7 @@ from .parser_action_contracts import (
 from .serialization import canonical_bytes, sha256_digest
 from .parser_native_closure import NativeClosureError, native_closure
 from .resource_hashing import ResourceHashReader
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 class IncompleteParserClosure(ValueError):

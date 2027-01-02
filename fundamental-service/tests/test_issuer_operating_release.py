@@ -16,9 +16,9 @@ from fundamental_service.accounting_roles import (
 )
 from fundamental_service.arelle_parser import (
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     fact_semantic_digest,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.contracts import (
     IdentityResolutionRequestV1,
     IdentityResolutionV1,
@@ -51,7 +51,7 @@ from fundamental_service.original_issuer import (
     evaluate_original_issuer,
 )
 from fundamental_service.replay import ArtifactStore
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.testsupport import auth_headers, make_internal_envelope
 from fundamental_service.valuation_requirements import (

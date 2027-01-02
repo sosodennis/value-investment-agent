@@ -11,7 +11,7 @@ from pathlib import Path
 from .fiscal_source_producer_runtime import configured_source_producer_runtime
 from .process_output import write_stdout
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 async def _run(args: argparse.Namespace, deadline_at: datetime) -> object:

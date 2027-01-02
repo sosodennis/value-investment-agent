@@ -14,7 +14,7 @@ from fundamental_service.sec_sic_damodaran_crosswalk import (
     SEC_SIC_DAMODARAN_VERSION,
     SecSicDamodaranIndustryCrosswalk,
 )
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_issuer_classification import request, sec_submission
 
 

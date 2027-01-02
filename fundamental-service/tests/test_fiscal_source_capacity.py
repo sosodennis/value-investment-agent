@@ -15,7 +15,7 @@ from fundamental_service.fiscal_validation_contracts import (
     FiscalOriginalValidationEvidenceV1,
 )
 from fundamental_service.replay import ArtifactStore
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_discovery import DiscoveryHarness
 
 

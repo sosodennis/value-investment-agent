@@ -248,7 +248,7 @@ def test_shared_original_is_checked_against_its_digest_and_semantic_input(tmp_pa
     from fundamental_service.data_releases import DataReleaseError
     from fundamental_service.mapping_input_storage import resolve_mapping_input
     from fundamental_service.serialization import canonical_bytes
-    from fundamental_service.snapshots import SnapshotError
+    from fundamental_service.source_errors import SnapshotError
 
     request, store, roots, _ = case(tmp_path)
     receipt = approve_mapping(
@@ -390,7 +390,7 @@ def test_warm_batch_reader_rejects_changed_report_bytes_and_metadata(tmp_path):
     from fundamental_service.mapping_input_identity import MappingInputDigests
     from fundamental_service.mapping_input_storage import read_mapping_batch_input
     from fundamental_service.original_issuer import OriginalIssuerEvidenceChecks
-    from fundamental_service.snapshots import SnapshotError
+    from fundamental_service.source_errors import SnapshotError
     from test_automatic_mapping_batch import batch_case, run_batch
 
     request, store, roots = batch_case(tmp_path)

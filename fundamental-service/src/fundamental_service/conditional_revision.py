@@ -23,7 +23,7 @@ from .forward_evidence import (
 )
 from .operations import guard_execution_deadline
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .valuation_preparation import (
     AutomaticValuationPreparationV1,
     ManualProvenanceV1,

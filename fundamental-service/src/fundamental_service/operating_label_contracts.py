@@ -8,14 +8,13 @@ from pydantic import Field, model_validator
 
 from .contracts import InitialModelId, StrictModel
 from .numerical_policy import VALUATION_NUMERICAL_POLICY
+from .operating_scenario_policy import UNRESOLVED_CLASSES, scenario_policy_digest
 from .operating_scenario_contracts import (
     OperatingScenarioRequestV1,
     OperatingScenarioV1,
     ScenarioObservationSetV1,
     ScenarioPeriodInputsV1,
     ScenarioPeriodV1,
-    UNRESOLVED_CLASSES,
-    scenario_policy_digest,
 )
 from .serialization import sha256_digest
 from .valuation_preparation import FORECAST_COMPOSER_VERSION, HistoricalMetricsV1

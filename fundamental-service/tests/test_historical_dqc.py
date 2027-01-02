@@ -33,7 +33,7 @@ from fundamental_service.historical_dqc import (
     V3_2013_PROFILE,
     execution_for,
 )
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 
 def _profile(**changes: object) -> ArelleValidationProfileV1:

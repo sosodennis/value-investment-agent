@@ -14,7 +14,8 @@ from typing import Annotated, Literal
 from lxml import etree
 from pydantic import ConfigDict, Field
 
-from .arelle_parser import ParsedXbrlFactV1, fact_semantic_digest
+from .arelle_parser import fact_semantic_digest
+from .parser_output_contracts import ParsedXbrlFactV1
 from .contracts import StrictModel
 from .dqc_applicability import _assertion_dates, _document_dates
 from .fiscal_candidate_contracts import FiscalSourceUseScopeV1
@@ -34,7 +35,7 @@ from .ingestion import read_sec_xbrl_archive
 from .parser_action_contracts import ParserActionResultV2
 from .parser_computation import execution_validation_evidence
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 DisclosureRole = Literal["balance_sheet", "investments", "derivatives"]

@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import Field, TypeAdapter, model_validator
 
-from .arelle_parser import ArelleParseReportV1, fact_semantic_digest
+from .arelle_parser import ArelleParseReportV1
 from .artifact_evidence import read_retained_artifact, require_retained_artifact
 from .contracts import SourceRecordV1, SourceRole
 from .current_debt_mapping import (
@@ -28,33 +28,36 @@ from .current_debt_mapping import (
     cvr_current_debt_parser_facts,
     select_cvr_current_debt,
 )
-from .q3_cash_mapping import QuarterlyCashMappingDecisionV1, map_q3_cash
+from .q3_cash_mapping import (
+    QuarterlyCashMappingDecisionV1 as _QuarterlyCashMappingDecisionV1,
+    map_q3_cash,
+)
 from .q3_common_stock_mapping import (
-    QuarterlyCommonSharesMappingDecisionV1,
+    QuarterlyCommonSharesMappingDecisionV1 as _QuarterlyCommonSharesMappingDecisionV1,
     map_q3_common_shares,
 )
 from .q3_held_for_sale_mapping import (
-    QuarterlyHeldForSaleAssetMappingDecisionV1,
+    QuarterlyHeldForSaleAssetMappingDecisionV1 as _QuarterlyHeldForSaleAssetMappingDecisionV1,
     map_q3_held_for_sale_assets,
 )
 from .q3_asset_perimeter_mapping import (
-    QuarterlyAssetPerimeterDecisionV1,
+    QuarterlyAssetPerimeterDecisionV1 as _QuarterlyAssetPerimeterDecisionV1,
     map_q3_asset_perimeter,
 )
 from .q3_noncontrolling_interest_mapping import (
-    QuarterlyNoncontrollingInterestMappingDecisionV1,
+    QuarterlyNoncontrollingInterestMappingDecisionV1 as _QuarterlyNoncontrollingInterestMappingDecisionV1,
     map_q3_noncontrolling_interest_absence,
 )
 from .q3_lease_mapping import (
     Q3_LEASE_ACCESSION,
     Q3_LEASE_PERIOD_END,
-    QuarterlyOperatingLeaseMappingDecisionV1,
+    QuarterlyOperatingLeaseMappingDecisionV1 as _QuarterlyOperatingLeaseMappingDecisionV1,
     map_q3_operating_leases,
 )
 from .q3_preferred_stock_mapping import (
     Q3_PREFERRED_ACCESSION,
     Q3_PREFERRED_PERIOD_END,
-    QuarterlyPreferredStockMappingDecisionV1,
+    QuarterlyPreferredStockMappingDecisionV1 as _QuarterlyPreferredStockMappingDecisionV1,
     map_q3_preferred_stock,
 )
 from .data_releases import ArtifactRefV1, DataReleaseError, ReleaseModel
@@ -78,12 +81,11 @@ from .quarterly_accounting_contracts import (
     Q3_PARSER_INPUT_HASH,
     Q3_PERIOD_END,
     Q3_RAW_CONTENT_HASH,
-    Q3_VALIDATION_PROFILE_DIGEST as Q3_VALIDATION_PROFILE_DIGEST,
-    QuarterlyCurrentDebtMappingDecisionV1,
-    QuarterlyMappingDecisionV1 as QuarterlyMappingDecisionArtifactV1,
-    QuarterlyParserEvidencePackageV1,
-    QuarterlySourceReceiptRefV1 as QuarterlySourceReceiptRefV1,
+    QuarterlyCurrentDebtMappingDecisionV1 as _QuarterlyCurrentDebtMappingDecisionV1,
+    QuarterlyParserEvidencePackageV1 as _QuarterlyParserEvidencePackageV1,
 )
+from . import quarterly_accounting_contracts
+from . import arelle_parser
 from .quarterly_capital_fact_set import (
     QuarterlyCapitalFactSetV1,
     build_quarterly_capital_fact_set,
@@ -96,7 +98,7 @@ from .sec_capture import (
 )
 from .sec_source import SEC_TERMS
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 ROLE = "current_interest_bearing_debt"
@@ -112,8 +114,8 @@ class QuarterlyCurrentDebtMappingPreparationRequestV1(ReleaseModel):
     cutoff_at: datetime
     expected_build: ParserBuildIdentityV1
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    current: QuarterlyParserEvidencePackageV1
-    prior: QuarterlyParserEvidencePackageV1 | None = None
+    current: _QuarterlyParserEvidencePackageV1
+    prior: _QuarterlyParserEvidencePackageV1 | None = None
 
     @model_validator(mode="after")
     def request_is_bound(self) -> QuarterlyCurrentDebtMappingPreparationRequestV1:
@@ -151,7 +153,7 @@ class QuarterlyCashMappingPreparationRequestV1(ReleaseModel):
     cutoff_at: datetime
     expected_build: ParserBuildIdentityV1
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    current: QuarterlyParserEvidencePackageV1
+    current: _QuarterlyParserEvidencePackageV1
 
     @model_validator(mode="after")
     def request_is_bound(self) -> QuarterlyCashMappingPreparationRequestV1:
@@ -177,7 +179,7 @@ class QuarterlyPreferredStockMappingPreparationRequestV1(ReleaseModel):
     cutoff_at: datetime
     expected_build: ParserBuildIdentityV1
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    current: QuarterlyParserEvidencePackageV1
+    current: _QuarterlyParserEvidencePackageV1
 
     @model_validator(mode="after")
     def request_is_bound(self) -> "QuarterlyPreferredStockMappingPreparationRequestV1":
@@ -206,7 +208,7 @@ class QuarterlyCommonSharesMappingPreparationRequestV1(ReleaseModel):
     cutoff_at: datetime
     expected_build: ParserBuildIdentityV1
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    current: QuarterlyParserEvidencePackageV1
+    current: _QuarterlyParserEvidencePackageV1
 
     @model_validator(mode="after")
     def request_is_bound(
@@ -236,7 +238,7 @@ class QuarterlyOperatingLeaseMappingPreparationRequestV1(ReleaseModel):
     cutoff_at: datetime
     expected_build: ParserBuildIdentityV1
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    current: QuarterlyParserEvidencePackageV1
+    current: _QuarterlyParserEvidencePackageV1
 
     @model_validator(mode="after")
     def request_is_bound(self) -> "QuarterlyOperatingLeaseMappingPreparationRequestV1":
@@ -262,7 +264,7 @@ class QuarterlyHeldForSaleAssetMappingPreparationRequestV1(ReleaseModel):
     cutoff_at: datetime
     expected_build: ParserBuildIdentityV1
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    current: QuarterlyParserEvidencePackageV1
+    current: _QuarterlyParserEvidencePackageV1
 
     @model_validator(mode="after")
     def request_is_bound(
@@ -292,7 +294,7 @@ class QuarterlyAssetPerimeterMappingPreparationRequestV1(ReleaseModel):
     cutoff_at: datetime
     expected_build: ParserBuildIdentityV1
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    current: QuarterlyParserEvidencePackageV1
+    current: _QuarterlyParserEvidencePackageV1
 
     @model_validator(mode="after")
     def request_is_bound(self) -> "QuarterlyAssetPerimeterMappingPreparationRequestV1":
@@ -318,7 +320,7 @@ class QuarterlyNoncontrollingInterestMappingPreparationRequestV1(ReleaseModel):
     cutoff_at: datetime
     expected_build: ParserBuildIdentityV1
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    current: QuarterlyParserEvidencePackageV1
+    current: _QuarterlyParserEvidencePackageV1
 
     @model_validator(mode="after")
     def request_is_bound(
@@ -406,7 +408,9 @@ def _read_content(
 
 
 def _read_receipt(
-    ref: QuarterlySourceReceiptRefV1, *, artifacts: MappingInputReader
+    ref: quarterly_accounting_contracts.QuarterlySourceReceiptRefV1,
+    *,
+    artifacts: MappingInputReader,
 ) -> tuple[SecResponseReceiptV1, bytes]:
     record = require_retained_artifact(artifacts, ref.receipt_ref)
     raw = read_retained_artifact(artifacts, ref.receipt_ref)
@@ -440,7 +444,7 @@ def _single_submission_header_value(header: str, label: str) -> str:
 
 
 def _accepted_at_from_submission(
-    submission: bytes, *, package: QuarterlyParserEvidencePackageV1
+    submission: bytes, *, package: _QuarterlyParserEvidencePackageV1
 ) -> datetime:
     prefix = submission[: 256 * 1024].decode("latin-1")
     match = re.match(
@@ -478,7 +482,7 @@ def _accepted_at_from_submission(
 
 
 def _verify_source_receipts(
-    package: QuarterlyParserEvidencePackageV1,
+    package: _QuarterlyParserEvidencePackageV1,
     *,
     request: ParserActionInputV4,
     artifacts: MappingInputReader,
@@ -637,7 +641,9 @@ class _QuarterlyPackageRead:
     receipts: dict[str, SecResponseReceiptV1]
 
 
-def _package_artifact_ids(package: QuarterlyParserEvidencePackageV1) -> tuple[str, ...]:
+def _package_artifact_ids(
+    package: _QuarterlyParserEvidencePackageV1,
+) -> tuple[str, ...]:
     return tuple(
         sorted(
             {ref.receipt_ref.artifact_id for ref in package.source_receipt_refs}
@@ -647,7 +653,7 @@ def _package_artifact_ids(package: QuarterlyParserEvidencePackageV1) -> tuple[st
 
 
 def _package_content_hashes(
-    package: QuarterlyParserEvidencePackageV1,
+    package: _QuarterlyParserEvidencePackageV1,
 ) -> tuple[str, ...]:
     return tuple(
         sorted(
@@ -662,7 +668,7 @@ def _package_content_hashes(
 
 
 def _read_quarterly_package(
-    package: QuarterlyParserEvidencePackageV1,
+    package: _QuarterlyParserEvidencePackageV1,
     *,
     artifacts: MappingInputReader,
     build_checks: ParserBuildChecks,
@@ -711,7 +717,7 @@ def _read_quarterly_package(
     if (
         report.validation_profile_digest != package.validation_profile_digest
         or report.parser_version != package.parser_version
-        or fact_semantic_digest(report) != package.parser_fact_digest
+        or arelle_parser.fact_semantic_digest(report) != package.parser_fact_digest
     ):
         raise ValueError("quarterly parser report profile/facts differ")
     request = result.request
@@ -781,7 +787,7 @@ def _quarterly_package_failure_code(error: Exception) -> str:
 
 
 def _package_to_source(
-    package: QuarterlyParserEvidencePackageV1,
+    package: _QuarterlyParserEvidencePackageV1,
     *,
     artifacts: MappingInputReader,
     build_checks: ParserBuildChecks,
@@ -821,7 +827,7 @@ def prepare_quarterly_current_debt(
     *,
     artifacts: MappingInputReader,
     build_checks: ParserBuildChecks | None = None,
-) -> QuarterlyCurrentDebtMappingDecisionV1:
+) -> _QuarterlyCurrentDebtMappingDecisionV1:
     """Resolve persisted parser evidence before invoking the accounting owner."""
     packages = tuple(
         package for package in (request.prior, request.current) if package is not None
@@ -918,7 +924,7 @@ def prepare_quarterly_current_debt(
             }
         )
     except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
-        return QuarterlyCurrentDebtMappingDecisionV1(
+        return _QuarterlyCurrentDebtMappingDecisionV1(
             request_digest=sha256_digest(request),
             source_revision=request.source_revision,
             status="abstain",
@@ -935,7 +941,7 @@ def prepare_quarterly_cash(
     *,
     artifacts: MappingInputReader,
     build_checks: ParserBuildChecks | None = None,
-) -> QuarterlyCashMappingDecisionV1:
+) -> _QuarterlyCashMappingDecisionV1:
     """Resolve one persisted parser package before invoking the cash owner."""
     package = request.current
     declared_artifact_ids = _package_artifact_ids(package)
@@ -958,7 +964,7 @@ def prepare_quarterly_cash(
             artifact_ids=declared_artifact_ids,
         )
     except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
-        return QuarterlyCashMappingDecisionV1(
+        return _QuarterlyCashMappingDecisionV1(
             request_digest=sha256_digest(request),
             source_revision=request.source_revision,
             evaluator_id=request.evaluator_id,
@@ -974,7 +980,7 @@ def prepare_quarterly_preferred_stock(
     *,
     artifacts: MappingInputReader,
     build_checks: ParserBuildChecks | None = None,
-) -> QuarterlyPreferredStockMappingDecisionV1:
+) -> _QuarterlyPreferredStockMappingDecisionV1:
     """Resolve one persisted parser package before invoking the preferred-share owner."""
     package = request.current
     declared_artifact_ids = _package_artifact_ids(package)
@@ -998,7 +1004,7 @@ def prepare_quarterly_preferred_stock(
             artifact_ids=declared_artifact_ids,
         )
     except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
-        return QuarterlyPreferredStockMappingDecisionV1(
+        return _QuarterlyPreferredStockMappingDecisionV1(
             request_digest=sha256_digest(request),
             source_revision=request.source_revision,
             evaluator_id=request.evaluator_id,
@@ -1014,7 +1020,7 @@ def prepare_quarterly_noncontrolling_interest(
     *,
     artifacts: MappingInputReader,
     build_checks: ParserBuildChecks | None = None,
-) -> QuarterlyNoncontrollingInterestMappingDecisionV1:
+) -> _QuarterlyNoncontrollingInterestMappingDecisionV1:
     """Resolve retained Q3 inputs before invoking the registered NCI owner."""
     package = request.current
     declared_artifact_ids = _package_artifact_ids(package)
@@ -1048,7 +1054,7 @@ def prepare_quarterly_noncontrolling_interest(
             }
         )
     except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
-        return QuarterlyNoncontrollingInterestMappingDecisionV1(
+        return _QuarterlyNoncontrollingInterestMappingDecisionV1(
             request_digest=sha256_digest(request),
             source_revision=request.source_revision,
             evaluator_id=request.evaluator_id,
@@ -1064,7 +1070,7 @@ def prepare_quarterly_common_shares(
     *,
     artifacts: MappingInputReader,
     build_checks: ParserBuildChecks | None = None,
-) -> QuarterlyCommonSharesMappingDecisionV1:
+) -> _QuarterlyCommonSharesMappingDecisionV1:
     """Resolve the current parser package before invoking the share owner."""
     package = request.current
     declared_artifact_ids = _package_artifact_ids(package)
@@ -1097,7 +1103,7 @@ def prepare_quarterly_common_shares(
             }
         )
     except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
-        return QuarterlyCommonSharesMappingDecisionV1(
+        return _QuarterlyCommonSharesMappingDecisionV1(
             request_digest=sha256_digest(request),
             source_revision=request.source_revision,
             evaluator_id=request.evaluator_id,
@@ -1113,7 +1119,7 @@ def prepare_quarterly_operating_leases(
     *,
     artifacts: MappingInputReader,
     build_checks: ParserBuildChecks | None = None,
-) -> QuarterlyOperatingLeaseMappingDecisionV1:
+) -> _QuarterlyOperatingLeaseMappingDecisionV1:
     """Resolve the pinned parser package before invoking the lease owner."""
     package = request.current
     declared_artifact_ids = _package_artifact_ids(package)
@@ -1147,7 +1153,7 @@ def prepare_quarterly_operating_leases(
             }
         )
     except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
-        return QuarterlyOperatingLeaseMappingDecisionV1(
+        return _QuarterlyOperatingLeaseMappingDecisionV1(
             request_digest=sha256_digest(request),
             source_revision=request.source_revision,
             evaluator_id=request.evaluator_id,
@@ -1163,7 +1169,7 @@ def prepare_quarterly_held_for_sale_assets(
     *,
     artifacts: MappingInputReader,
     build_checks: ParserBuildChecks | None = None,
-) -> QuarterlyHeldForSaleAssetMappingDecisionV1:
+) -> _QuarterlyHeldForSaleAssetMappingDecisionV1:
     """Resolve the pinned parser package before mapping one held-for-sale row."""
     package = request.current
     declared_artifact_ids = _package_artifact_ids(package)
@@ -1197,7 +1203,7 @@ def prepare_quarterly_held_for_sale_assets(
             }
         )
     except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
-        return QuarterlyHeldForSaleAssetMappingDecisionV1(
+        return _QuarterlyHeldForSaleAssetMappingDecisionV1(
             request_digest=sha256_digest(request),
             source_revision=request.source_revision,
             evaluator_id=request.evaluator_id,
@@ -1213,7 +1219,7 @@ def prepare_quarterly_asset_perimeter(
     *,
     artifacts: MappingInputReader,
     build_checks: ParserBuildChecks | None = None,
-) -> QuarterlyAssetPerimeterDecisionV1:
+) -> _QuarterlyAssetPerimeterDecisionV1:
     """Resolve the pinned parser package before classifying Q3 asset rows."""
     package = request.current
     declared_artifact_ids = _package_artifact_ids(package)
@@ -1247,7 +1253,7 @@ def prepare_quarterly_asset_perimeter(
             }
         )
     except (ValueError, DataReleaseError, SnapshotError, OSError) as error:
-        return QuarterlyAssetPerimeterDecisionV1(
+        return _QuarterlyAssetPerimeterDecisionV1(
             request_digest=sha256_digest(request),
             source_revision=request.source_revision,
             evaluator_id=request.evaluator_id,
@@ -1272,7 +1278,7 @@ def map_quarterly_current_debt(
     *,
     source_artifact_ids: tuple[str, ...] = (),
     source_content_hashes: tuple[str, ...] = (),
-) -> QuarterlyCurrentDebtMappingDecisionV1:
+) -> _QuarterlyCurrentDebtMappingDecisionV1:
     """Invoke the existing source owner and wrap its typed result."""
 
     request_digest = sha256_digest(request)
@@ -1289,7 +1295,7 @@ def map_quarterly_current_debt(
         or current.cutoff_at != request.cutoff_at
         or current.available_at > request.cutoff_at
     ):
-        return QuarterlyCurrentDebtMappingDecisionV1(
+        return _QuarterlyCurrentDebtMappingDecisionV1(
             request_digest=request_digest,
             source_revision=request.source_revision,
             status="abstain",
@@ -1297,7 +1303,7 @@ def map_quarterly_current_debt(
         )
     selection = select_cvr_current_debt(request.current, request.prior)
     if selection.rules is None:
-        return QuarterlyCurrentDebtMappingDecisionV1(
+        return _QuarterlyCurrentDebtMappingDecisionV1(
             request_digest=request_digest,
             source_revision=request.source_revision,
             status="abstain",
@@ -1308,7 +1314,7 @@ def map_quarterly_current_debt(
         or selection.maturity_date is None
         or selection.maturity_fact_digest is None
     ):
-        return QuarterlyCurrentDebtMappingDecisionV1(
+        return _QuarterlyCurrentDebtMappingDecisionV1(
             request_digest=request_digest,
             source_revision=request.source_revision,
             status="abstain",
@@ -1317,7 +1323,7 @@ def map_quarterly_current_debt(
 
     selected = tuple(sorted(selection.selected, key=sha256_digest))
     if not selected:
-        return QuarterlyCurrentDebtMappingDecisionV1(
+        return _QuarterlyCurrentDebtMappingDecisionV1(
             request_digest=request_digest,
             source_revision=request.source_revision,
             status="abstain",
@@ -1398,7 +1404,7 @@ def map_quarterly_current_debt(
         security_scope="issuer",
         accounting_rules=selection.long_term_rules,
     )
-    return QuarterlyCurrentDebtMappingDecisionV1(
+    return _QuarterlyCurrentDebtMappingDecisionV1(
         request_digest=request_digest,
         source_revision=request.source_revision,
         status="approved",
@@ -1426,7 +1432,7 @@ class QuarterlyCapitalFactSetPreparationRequestV1(ReleaseModel):
     expected_security_id: str = Field(pattern=r"^[A-Z0-9.\-]{1,32}$")
     expected_build: ParserBuildIdentityV1
     expected_validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    current: QuarterlyParserEvidencePackageV1
+    current: _QuarterlyParserEvidencePackageV1
     mapping_decision_refs: tuple[ArtifactRefV1, ...] = Field(min_length=1)
     asset_perimeter_decision_ref: ArtifactRefV1 | None = None
 
@@ -1470,8 +1476,8 @@ def prepare_quarterly_capital_fact_set(
         artifacts=artifacts,
         build_checks=build_checks or ParserBuildChecks(),
     )
-    adapter = TypeAdapter(QuarterlyMappingDecisionArtifactV1)
-    decisions: list[QuarterlyMappingDecisionArtifactV1] = []
+    adapter = TypeAdapter(quarterly_accounting_contracts.QuarterlyMappingDecisionV1)
+    decisions: list[quarterly_accounting_contracts.QuarterlyMappingDecisionV1] = []
     for ref in request.mapping_decision_refs:
         record = require_retained_artifact(artifacts, ref)
         raw = read_retained_artifact(artifacts, ref)
@@ -1493,7 +1499,7 @@ def prepare_quarterly_capital_fact_set(
     if asset_perimeter_ref is not None:
         record = require_retained_artifact(artifacts, asset_perimeter_ref)
         raw = read_retained_artifact(artifacts, asset_perimeter_ref)
-        asset_perimeter = QuarterlyAssetPerimeterDecisionV1.model_validate_json(raw)
+        asset_perimeter = _QuarterlyAssetPerimeterDecisionV1.model_validate_json(raw)
         if (
             record.content_hash != asset_perimeter_ref.content_hash
             or canonical_bytes(asset_perimeter) != raw

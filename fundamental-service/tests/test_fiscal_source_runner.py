@@ -26,8 +26,8 @@ from fundamental_service.metadata import (
     PostgresArtifactStore,
     PostgresContentStore,
     PostgresMetadataStore,
-    _check_metadata_budget,
 )
+from fundamental_service.metadata_budget import _check_metadata_budget
 from fundamental_service.replay import ArtifactPublicationV1
 
 import test_postgres_metadata
@@ -87,7 +87,7 @@ def test_cli_selects_fiscal_owner(
     command: list[str],
 ) -> None:
     def refuse(owner: str) -> None:
-        from fundamental_service.snapshots import SnapshotError
+        from fundamental_service.source_errors import SnapshotError
 
         raise SnapshotError(f"SYNTHETIC_{owner}_OWNER", "synthetic owner selected")
 
@@ -438,7 +438,7 @@ def test_cli_passes_timing_v2_budget_to_owner(
     timeout_args: list[str],
 ) -> None:
     import fundamental_service.fiscal_source_runner as runner
-    from fundamental_service.snapshots import SnapshotError
+    from fundamental_service.source_errors import SnapshotError
 
     captured_deadlines: list[datetime] = []
 

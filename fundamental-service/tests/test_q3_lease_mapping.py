@@ -7,9 +7,9 @@ from types import SimpleNamespace
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     fact_semantic_digest,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.contracts import SourceRecordV1, SourceRole
 from fundamental_service.quarterly_capital_fact_set import (
     QuarterlyCapitalFactSetError,

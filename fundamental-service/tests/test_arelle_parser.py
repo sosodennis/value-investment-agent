@@ -34,6 +34,12 @@ from fundamental_service.sec_integrity import assess_filing_response
 from fundamental_service.snapshots import CapturedSource
 
 
+def test_parser_does_not_reexport_parsed_fact_contract():
+    import fundamental_service.arelle_parser as arelle_parser
+
+    assert not hasattr(arelle_parser, "ParsedXbrlFactV1")
+
+
 @pytest.mark.parametrize("missing_dependency", (False, True))
 def test_validation_plugin_loads_declared_sibling_dependency(
     tmp_path, monkeypatch, missing_dependency

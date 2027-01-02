@@ -15,9 +15,9 @@ import fundamental_service.quarterly_mapping as quarterly_mapping
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     fact_semantic_digest,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.app import create_app
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.parser_action_contracts import ParserBuildIdentityV1
@@ -50,11 +50,14 @@ from fundamental_service.quarterly_mapping import (
     QuarterlyCapitalFactSetPreparationRequestV1,
     QuarterlyCashMappingPreparationRequestV1,
     QuarterlyCommonSharesMappingPreparationRequestV1,
-    QuarterlyCurrentDebtMappingDecisionV1,
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
     QuarterlyAssetPerimeterMappingPreparationRequestV1,
-    QuarterlySourceReceiptRefV1,
     _read_receipt,
+)
+from fundamental_service.quarterly_accounting_contracts import (
+    QuarterlyCurrentDebtMappingDecisionV1,
+    QuarterlyMappingDecisionV1,
+    QuarterlySourceReceiptRefV1,
 )
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_capture import (
@@ -63,7 +66,7 @@ from fundamental_service.sec_capture import (
     sec_response_artifact_id,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_acquisition import SecAcquisitionUseCase
 from fundamental_service.testsupport import auth_headers, make_internal_envelope
 
@@ -323,10 +326,12 @@ def test_public_current_debt_route_persists_current_only_owner_decision(
     from fundamental_service import source_acquisition
     from fundamental_service.current_debt_mapping import CurrentDebtParserSourceV1
     from fundamental_service.quarterly_mapping import (
-        Q3_VALIDATION_PROFILE_DIGEST,
         QuarterlyCurrentDebtMappingPreparationRequestV1,
         QuarterlyCurrentDebtMappingRequestV1,
         map_quarterly_current_debt,
+    )
+    from fundamental_service.quarterly_accounting_contracts import (
+        Q3_VALIDATION_PROFILE_DIGEST,
     )
 
     use_case = object.__new__(SecAcquisitionUseCase)
@@ -488,20 +493,16 @@ def test_public_quarterly_capital_fact_set_route_has_typed_openapi_contract():
     ].endswith("QuarterlyCapitalFactSetV1_")
 
 
-def test_quarterly_decision_contract_preserves_legacy_class_and_union_identity():
+def test_quarterly_decision_contract_is_imported_from_its_owner():
     from fundamental_service import quarterly_accounting_contracts
     from fundamental_service import quarterly_capital_fact_set
 
-    assert (
-        QuarterlyCurrentDebtMappingDecisionV1
-        is quarterly_accounting_contracts.QuarterlyCurrentDebtMappingDecisionV1
-        is quarterly_capital_fact_set.QuarterlyCurrentDebtMappingDecisionV1
+    assert QuarterlyMappingDecisionV1 is (
+        quarterly_accounting_contracts.QuarterlyMappingDecisionV1
     )
-    assert (
-        quarterly_mapping.QuarterlyMappingDecisionArtifactV1
-        is quarterly_capital_fact_set.QuarterlyMappingDecisionV1
-        is quarterly_accounting_contracts.QuarterlyMappingDecisionV1
-    )
+    assert not hasattr(quarterly_mapping, "QuarterlyMappingDecisionArtifactV1")
+    assert not hasattr(quarterly_mapping, "QuarterlySourceReceiptRefV1")
+    assert not hasattr(quarterly_capital_fact_set, "QuarterlyMappingDecisionV1")
 
 
 def test_public_fact_set_preparation_resolves_canonical_retained_decision_artifacts(

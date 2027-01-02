@@ -21,11 +21,8 @@ from .accounting_roles import (
     evaluate_period_rule,
     visible_accounting_text,
 )
-from .arelle_parser import (
-    ArelleParseReportV1,
-    fact_semantic_digest,
-    ParsedXbrlFactV1,
-)
+from .arelle_parser import ArelleParseReportV1, fact_semantic_digest
+from .parser_output_contracts import ParsedXbrlFactV1
 from .original_issuer import OriginalIssuerEvidenceV1
 from .serialization import sha256_digest
 

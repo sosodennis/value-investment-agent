@@ -81,10 +81,10 @@ from .snapshots import (
     ContentAddressedStore,
     FiscalPeriodSelectorV1,
     SnapshotBuilder,
-    SnapshotError,
     SnapshotRepository,
     SourceSnapshotV1,
 )
+from .source_errors import SnapshotError
 
 _MAX_SEC_XBRL_ARCHIVE_BYTES = 24_000_000
 _MAX_SEC_XBRL_ARCHIVE_MEMBERS = 4096

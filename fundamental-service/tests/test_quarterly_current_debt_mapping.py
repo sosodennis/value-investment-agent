@@ -14,9 +14,11 @@ from fundamental_service.current_debt_mapping import (
 )
 from fundamental_service.parser_action_contracts import ParserBuildIdentityV1
 from fundamental_service.quarterly_mapping import (
-    Q3_VALIDATION_PROFILE_DIGEST,
     QuarterlyCurrentDebtMappingRequestV1,
     map_quarterly_current_debt,
+)
+from fundamental_service.quarterly_accounting_contracts import (
+    Q3_VALIDATION_PROFILE_DIGEST,
 )
 from fundamental_service.serialization import sha256_digest
 

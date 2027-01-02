@@ -12,7 +12,7 @@ from sqlalchemy import text
 
 from fundamental_service.data_releases import DataReleaseError
 from fundamental_service.metadata import PostgresArtifactStore, PostgresContentStore
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 metadata = history_cases.metadata
 database_url = history_cases.database_url

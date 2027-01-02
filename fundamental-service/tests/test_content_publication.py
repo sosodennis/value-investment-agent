@@ -13,7 +13,8 @@ from fundamental_service.content_publication import (
     TrustedReaderGroupPublication,
     configured_content_publication_access,
 )
-from fundamental_service.snapshots import FilesystemContentStore, SnapshotError
+from fundamental_service.snapshots import FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.metadata import (
     PostgresArtifactStore,
     PostgresContentStore,
@@ -42,7 +43,7 @@ except RuntimeError as error:
     assert error.retryable is False
     assert error.evidence_ref is None
     assert "fundamental_service.snapshots" not in sys.modules
-    from fundamental_service.snapshots import SnapshotError
+    from fundamental_service.source_errors import SnapshotError
     assert type(error) is SnapshotError
 else:
     raise AssertionError("expected a publication refusal")

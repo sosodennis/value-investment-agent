@@ -11,17 +11,19 @@ import fundamental_service.quarterly_capital_fact_set as capital_fact_set
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     fact_semantic_digest,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.contracts import SourceRecordV1, SourceRole
 from fundamental_service.current_debt_mapping import CurrentDebtParserSourceV1
 from fundamental_service.q3_cash_mapping import map_q3_cash
 from fundamental_service.q3_preferred_stock_mapping import map_q3_preferred_stock
 from fundamental_service.quarterly_mapping import (
-    Q3_VALIDATION_PROFILE_DIGEST,
     QuarterlyCurrentDebtMappingRequestV1,
     map_quarterly_current_debt,
+)
+from fundamental_service.quarterly_accounting_contracts import (
+    Q3_VALIDATION_PROFILE_DIGEST,
 )
 from fundamental_service.serialization import sha256_digest
 from fundamental_service.quarterly_capital_fact_set import (
@@ -34,6 +36,12 @@ from fundamental_service.q3_asset_perimeter_mapping import (
     QuarterlyAssetRowV1,
 )
 from fundamental_service.sec_source import SEC_TERMS
+
+
+def test_quarterly_mapping_does_not_reexport_accounting_contract_constant():
+    import fundamental_service.quarterly_mapping as quarterly_mapping
+
+    assert not hasattr(quarterly_mapping, "Q3_VALIDATION_PROFILE_DIGEST")
 
 
 def _report() -> ArelleParseReportV1:

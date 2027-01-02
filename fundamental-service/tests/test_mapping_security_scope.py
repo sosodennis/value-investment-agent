@@ -4,11 +4,11 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from fundamental_service.arelle_parser import ParsedXbrlFactV1
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.facts import CanonicalMappingV1, MappingObservationScopeV1
 from fundamental_service.sec_rebuild import parsed_facts_to_candidates
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_sec_rebuild import _rebuild_report, _rebuild_source
 from test_automatic_mapping import evaluate
 from test_automatic_mapping_security import security_case, security_source

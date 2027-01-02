@@ -38,13 +38,11 @@ from .q3_preferred_stock_mapping import (
     Q3_PREFERRED_PERIOD_END,
     QuarterlyPreferredStockMappingDecisionV1,
 )
-from .quarterly_accounting_contracts import (
-    QuarterlyCurrentDebtMappingDecisionV1,
-    QuarterlyMappingDecisionV1 as QuarterlyMappingDecisionV1,
-)
+from . import quarterly_accounting_contracts
+from .quarterly_accounting_contracts import QuarterlyCurrentDebtMappingDecisionV1
 from .sec_rebuild import parsed_facts_to_candidates
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .valuation_requirements import valuation_requirements_profile
 
 
@@ -184,7 +182,7 @@ def _source_matches_report(
 
 
 def _decision_mappings(
-    decision: QuarterlyMappingDecisionV1,
+    decision: quarterly_accounting_contracts.QuarterlyMappingDecisionV1,
 ) -> tuple[CanonicalMappingV1, ...]:
     if isinstance(decision, QuarterlyOperatingLeaseMappingDecisionV1):
         return (*decision.mappings, *decision.finance_lease_absence_mappings)
@@ -206,7 +204,7 @@ def _decision_mappings(
 
 
 def _decision_role_fields(
-    decision: QuarterlyMappingDecisionV1,
+    decision: quarterly_accounting_contracts.QuarterlyMappingDecisionV1,
 ) -> tuple[str, ...]:
     if isinstance(decision, QuarterlyOperatingLeaseMappingDecisionV1):
         return (
@@ -236,7 +234,7 @@ def _decision_role_fields(
 
 
 def _decision_order(
-    decision: QuarterlyMappingDecisionV1,
+    decision: quarterly_accounting_contracts.QuarterlyMappingDecisionV1,
     required_fields: tuple[str, ...],
 ) -> tuple[int, str]:
     field_positions = {field: index for index, field in enumerate(required_fields)}
@@ -251,7 +249,7 @@ def _decision_order(
 
 
 def _decision_expected_values(
-    decision: QuarterlyMappingDecisionV1,
+    decision: quarterly_accounting_contracts.QuarterlyMappingDecisionV1,
 ) -> dict[str, Decimal]:
     if isinstance(decision, QuarterlyOperatingLeaseMappingDecisionV1):
         values: dict[str, Decimal] = {}
@@ -629,7 +627,7 @@ def build_quarterly_capital_fact_set(
     source: SourceRecordV1,
     report: ArelleParseReportV1,
     parser_report_artifact_hash: str,
-    decisions: tuple[QuarterlyMappingDecisionV1, ...],
+    decisions: tuple[quarterly_accounting_contracts.QuarterlyMappingDecisionV1, ...],
     valuation_timestamp: datetime,
     asset_perimeter: QuarterlyAssetPerimeterDecisionV1 | None = None,
 ) -> QuarterlyCapitalFactSetV1:

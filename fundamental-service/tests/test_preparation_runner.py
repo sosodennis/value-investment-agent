@@ -39,10 +39,10 @@ from fundamental_service.data_releases import (
 from fundamental_service.equity_award_evidence import (
     EQUITY_DILUTION_ARTIFACT_ROLE,
     EQUITY_DILUTION_ARTIFACT_ROLE_V2,
-    EQUITY_QUOTE_SOURCE_ROLE,
     EquityDilutionEvidenceV1,
     EquityDilutionEvidenceV2,
 )
+from fundamental_service.quote_admission import EQUITY_QUOTE_SOURCE_ROLE
 from fundamental_service.equity_coverage import AUTOMATIC_EMPTY_AWARD_COVERAGE_ROLE
 from fundamental_service.facts import (
     CanonicalMappingV1,
@@ -77,11 +77,8 @@ from fundamental_service.quote_sources import default_quote_providers
 from fundamental_service.release_runner import DataReleaseCanaryRunner
 from fundamental_service.replay import ArtifactRecordV1, ArtifactStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import (
-    CapturedSource,
-    FilesystemSnapshotRepository,
-    SnapshotError,
-)
+from fundamental_service.snapshots import CapturedSource, FilesystemSnapshotRepository
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_plan_contracts import SourcePreparationPlanV2
 from fundamental_service.valuation_requirements import valuation_requirements_profile
 from market_policy_fixtures import synthetic_policy_registry

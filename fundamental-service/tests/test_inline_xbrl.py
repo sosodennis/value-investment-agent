@@ -244,7 +244,7 @@ def test_inline_members_use_document_limits_and_taxonomy_keeps_resource_limit(
     inline, size, accepted
 ):
     from fundamental_service.ingestion import read_sec_xbrl_archive
-    from fundamental_service.snapshots import SnapshotError
+    from fundamental_service.source_errors import SnapshotError
 
     buffer = BytesIO()
     name = "financials.htm" if inline else "taxonomy.xsd"
@@ -468,8 +468,8 @@ def test_ingestion_and_release_bind_every_document_and_manifest(
         CapturedSource,
         FilesystemContentStore,
         FilesystemSnapshotRepository,
-        SnapshotError,
     )
+    from fundamental_service.source_errors import SnapshotError
     from fundamental_service.source_acquisition import (
         SecAcquisitionUseCase,
         _SelectedFiling,

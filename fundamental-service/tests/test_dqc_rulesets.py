@@ -10,12 +10,12 @@ from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleParserError,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.dqc_ruleset_plugin import select_loaded_ruleset
 from fundamental_service.dqc_rulesets import DqcRulesetBindingV1, DqcRulesetCatalogV1
 from fundamental_service.regulatory_validation import require_sec_validation_evidence
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 
 def catalog(tmp_path: Path) -> DqcRulesetCatalogV1:

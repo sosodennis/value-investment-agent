@@ -9,7 +9,7 @@ import pytest
 from test_parser_actions import case, issuer
 from fundamental_service.parser_action_evidence import require_parser_action_evidence
 from fundamental_service.parser_action_identity import _runtime_tree
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 
 def cross_delivery_case(tmp_path):

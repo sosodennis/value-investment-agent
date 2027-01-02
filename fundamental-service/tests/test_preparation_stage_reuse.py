@@ -8,7 +8,7 @@ from fundamental_service.facts import FilesystemCanonicalFactRepository
 from fundamental_service.operations import ServiceError
 from fundamental_service.preparation_release import assemble_preparation_release
 from fundamental_service.preparation_runner import SourcePreparationRunner
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_conditional_capital_preparation import recipe as capital_recipe
 from test_conditional_reinvestment_composer import _fixture as conditional_fixture
 from test_composite_source_preparation import _plan

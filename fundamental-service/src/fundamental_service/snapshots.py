@@ -30,7 +30,7 @@ from .contracts import (
     SourceSnapshotV1,
 )
 from .serialization import canonical_bytes, is_digest, sha256_digest
-from .source_errors import SnapshotError as SnapshotError
+from . import source_errors
 
 
 class ContentAddressedStore(Protocol):
@@ -54,13 +54,13 @@ class FilesystemContentStore:
 
     def _path(self, content_hash: str, media_type: str) -> Path:
         if not is_digest(content_hash) or content_hash != content_hash.lower():
-            raise SnapshotError(
+            raise source_errors.SnapshotError(
                 "SOURCE_HASH_INVALID", "content hash must be lowercase SHA-256"
             )
         suffix = ".json" if media_type == "application/json" else ".bin"
         path = (self.root / content_hash[:2] / f"{content_hash}{suffix}").resolve()
         if self.root.resolve() not in path.parents:
-            raise SnapshotError(
+            raise source_errors.SnapshotError(
                 "SOURCE_PATH_INVALID", "content path escapes store root"
             )
         return path
@@ -74,11 +74,11 @@ class FilesystemContentStore:
             try:
                 existing = path.read_bytes()
             except PermissionError as exc:
-                raise SnapshotError(
+                raise source_errors.SnapshotError(
                     "SOURCE_BYTES_FORBIDDEN", "content access is forbidden by storage"
                 ) from exc
             if existing != content:
-                raise SnapshotError(
+                raise source_errors.SnapshotError(
                     "CONTENT_HASH_COLLISION",
                     "stored content hash does not match existing bytes",
                 )
@@ -102,16 +102,16 @@ class FilesystemContentStore:
         try:
             content = path.read_bytes()
         except FileNotFoundError as exc:
-            raise SnapshotError(
+            raise source_errors.SnapshotError(
                 "SOURCE_BYTES_UNAVAILABLE", f"content {content_hash} is unavailable"
             ) from exc
         except PermissionError as exc:
-            raise SnapshotError(
+            raise source_errors.SnapshotError(
                 "SOURCE_BYTES_FORBIDDEN", "content access is forbidden by storage"
             ) from exc
         actual = hashlib.sha256(content).hexdigest()
         if actual != content_hash:
-            raise SnapshotError(
+            raise source_errors.SnapshotError(
                 "SOURCE_HASH_MISMATCH", f"content {content_hash} failed verification"
             )
         assert_published_access(self.root, self._publication_access)
@@ -126,7 +126,7 @@ class FilesystemContentStore:
         with path.open("rb") as source:
             length = os.fstat(source.fileno()).st_size
             if maximum_bytes < 0 or length > maximum_bytes:
-                raise SnapshotError(
+                raise source_errors.SnapshotError(
                     "FISCAL_CLOSURE_LIMIT", "content exceeds read bound"
                 )
             content = source.read(maximum_bytes + 1)
@@ -134,7 +134,9 @@ class FilesystemContentStore:
             len(content) != length
             or hashlib.sha256(content).hexdigest() != content_hash
         ):
-            raise SnapshotError("SOURCE_HASH_MISMATCH", "bounded content bytes differ")
+            raise source_errors.SnapshotError(
+                "SOURCE_HASH_MISMATCH", "bounded content bytes differ"
+            )
         assert_published_access(self.root, self._publication_access)
         assert_published_access(path.parent, self._publication_access)
         assert_published_access(path, self._publication_access)
@@ -161,7 +163,7 @@ class FilesystemSnapshotRepository:
         payload = canonical_bytes(snapshot)
         if path.exists():
             if path.read_bytes() != payload:
-                raise SnapshotError(
+                raise source_errors.SnapshotError(
                     "SNAPSHOT_IMMUTABLE", "published snapshot cannot be replaced"
                 )
             return
@@ -181,7 +183,7 @@ class FilesystemSnapshotRepository:
             path = self._path(snapshot_id)
             payload = path.read_bytes()
         except (FileNotFoundError, ValueError) as exc:
-            raise SnapshotError(
+            raise source_errors.SnapshotError(
                 "SNAPSHOT_NOT_FOUND", f"snapshot {snapshot_id} is unavailable"
             ) from exc
         return SourceSnapshotV1.model_validate_json(payload)
@@ -246,15 +248,15 @@ class SourceRegister:
     def require(self, source_id: str, *, role: SourceRole | None = None) -> LegalSource:
         entry = self._entries.get(source_id)
         if entry is None:
-            raise SnapshotError(
+            raise source_errors.SnapshotError(
                 "SOURCE_NOT_REGISTERED", f"source {source_id} has no legal-use entry"
             )
         if not entry.permitted:
-            raise SnapshotError(
+            raise source_errors.SnapshotError(
                 "SOURCE_TERMS_EXCLUDED", f"source {source_id} is excluded by its terms"
             )
         if role is not None and entry.role is not role:
-            raise SnapshotError(
+            raise source_errors.SnapshotError(
                 "SOURCE_ROLE_MISMATCH",
                 f"source {source_id} is registered as {entry.role.value}, "
                 f"not {role.value}",
@@ -278,7 +280,7 @@ class FixtureSourceAdapter:
         try:
             return self.responses[uri]
         except KeyError as exc:
-            raise SnapshotError(
+            raise source_errors.SnapshotError(
                 "SOURCE_UNAVAILABLE", f"no recorded response for {uri}", retryable=True
             ) from exc
 
@@ -375,7 +377,7 @@ class SnapshotBuilder:
     ) -> SourceSnapshotV1:
         """Persist source bytes and prepare a manifest without publishing it."""
         if not sources:
-            raise SnapshotError(
+            raise source_errors.SnapshotError(
                 "SNAPSHOT_EMPTY", "a snapshot requires at least one source"
             )
         for timestamp_name, timestamp in (
@@ -383,7 +385,7 @@ class SnapshotBuilder:
             ("captured_at", captured_at),
         ):
             if timestamp.tzinfo is None or timestamp.utcoffset() is None:
-                raise SnapshotError(
+                raise source_errors.SnapshotError(
                     "SNAPSHOT_TIMESTAMP_TIMEZONE_REQUIRED",
                     f"{timestamp_name} must include a timezone",
                 )
@@ -394,7 +396,7 @@ class SnapshotBuilder:
                 source_captured_at.tzinfo is None
                 or source_captured_at.utcoffset() is None
             ):
-                raise SnapshotError(
+                raise source_errors.SnapshotError(
                     "SOURCE_TIMESTAMP_TIMEZONE_REQUIRED",
                     "captured_at must include a timezone",
                 )
@@ -404,7 +406,7 @@ class SnapshotBuilder:
         issues: list[IssueV1] = list(additional_issues)
         for source in sources:
             if self.source_register is None:
-                raise SnapshotError(
+                raise source_errors.SnapshotError(
                     "SOURCE_REGISTER_REQUIRED",
                     "snapshot publication requires a legal source register",
                 )
@@ -417,7 +419,7 @@ class SnapshotBuilder:
                 ("filed_at", source.filed_at),
             ):
                 if source_timestamp is not None and source_timestamp.tzinfo is None:
-                    raise SnapshotError(
+                    raise source_errors.SnapshotError(
                         "SOURCE_TIMESTAMP_TIMEZONE_REQUIRED",
                         f"{timestamp_name} must include a timezone",
                     )
@@ -589,20 +591,20 @@ class SnapshotBuilder:
             record.source_id == "sec-filing" for record in snapshot.source_records
         )
         if is_sec_filing and snapshot.coverage_status is QualityStatus.ABSTAIN:
-            raise SnapshotError(
+            raise source_errors.SnapshotError(
                 "SNAPSHOT_NOT_PUBLISHABLE", "abstained snapshots cannot be published"
             )
         if (
             snapshot.sec_integrity_evidence is not None
             and snapshot.sec_integrity_evidence.quality_decision != "pass"
         ):
-            raise SnapshotError(
+            raise source_errors.SnapshotError(
                 "SNAPSHOT_NOT_PUBLISHABLE",
                 "SEC integrity evidence does not permit snapshot publication",
             )
         if is_sec_filing:
             if snapshot.sec_integrity_evidence is None:
-                raise SnapshotError(
+                raise source_errors.SnapshotError(
                     "SEC_INTEGRITY_EVIDENCE_REQUIRED",
                     "SEC filing snapshots require parser-bound integrity evidence",
                 )

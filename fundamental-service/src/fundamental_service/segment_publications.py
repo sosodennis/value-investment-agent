@@ -13,7 +13,7 @@ from .segment_contracts import (
     SegmentReadRequestV1,
 )
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .replay import ArtifactRecordV1
 
 _MAX_RESULT = 32 * 1024 * 1024

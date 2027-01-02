@@ -18,7 +18,7 @@ from fundamental_service.annual_discovery import AnnualDiscoveryRequestV1
 from fundamental_service.app import create_runtime_app
 from fundamental_service.arelle_parser import _directory_hash
 from fundamental_service.data_releases import DataReleaseTrustRootsV1
-from fundamental_service.fiscal_discovery import FiscalDiscoveryRequestV1
+from fundamental_service.fiscal_validation_contracts import FiscalDiscoveryRequestV1
 from fundamental_service.metadata import (
     PostgresMetadataStore,
     _BoundedArtifactObservation,
@@ -27,7 +27,7 @@ from fundamental_service.metadata import (
 from fundamental_service.replay import ArtifactRecordV1
 from fundamental_service.sec_capture import sec_response_artifact_id
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_acquisition import SecAcquisitionUseCase
 
 SOURCE_REVISION = "293c068cc8cca6a4329b13a21f88ce93c1b47326"

@@ -39,6 +39,7 @@ from fundamental_service.data_releases import (
 )
 from fundamental_service.history_composition import verify_history_components
 from fundamental_service.facts import CanonicalMappingV1
+from fundamental_service.metadata_budget import metadata_operation_budget
 from fundamental_service.metadata import (
     PostgresArtifactStore,
     PostgresCanonicalFactRepository,
@@ -46,7 +47,6 @@ from fundamental_service.metadata import (
     PostgresMetadataStore,
     PostgresSnapshotRepository,
     RegisteredContentV1,
-    metadata_operation_budget,
 )
 from fundamental_service.original_preparation import (
     OriginalPreparation,
@@ -60,7 +60,7 @@ from fundamental_service.release_runner import DataReleaseContentReportV1
 from fundamental_service.replay import ArtifactRecordV1
 from fundamental_service.retained_annual_mapping import retained_annual_mapping_policy
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.statement_contracts import StatementProfileV1
 from fundamental_service.taxonomy_evidence import (
     require_original_taxonomy,
