@@ -66,3 +66,26 @@ These tests verify the existing stale, unavailable, wrong identity, terms/admiss
 - #500 acceptance is unchanged and CVR remains conditional/partial/refusal evidence.
 
 A future restart requires an already-authorized source artifact with terms covering Service/Workspace use, retained CVR security/date bytes, cutoff-bound availability, and a policy admission receipt. Until then, stop quote-source exploration at this owner.
+
+## Retained-artifact revalidation (2027-01-03)
+
+The machine-readable receipt at
+`docs/acceptance/issue-503-quote-artifact-revalidation-2027-01-03.json` rechecks
+all quote-shaped retained repository artifacts, source-use catalog entries,
+terms receipts, connected provider fixtures and prior #361 checkpoints. No
+candidate contains all required common-share quote fields. The result is an
+explicit no-change **NO-GO** for #503.
+
+The receipt distinguishes macro inputs, synthetic provider bytes, local
+personal-use policy and historical evidence from a production quote artifact.
+It also records the existing empty-award no-quote branch as conditional on
+complete issuer-wide claims coverage and a signed release. That branch does
+not authorize non-empty price-sensitive awards, market-observed WACC weights or
+market comparisons.
+
+No network capture or new provider was used. The next action remains an
+already-authorized Service/Workspace source-use artifact with retained selected-
+security quote bytes, `as_of`, `available_at`, `captured_at`, cutoff comparison,
+terms digest, intended-use admission and selector replay. Until every
+production predicate hard gate is `GO`, production market-priced #505 remains
+stopped.
