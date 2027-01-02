@@ -70,6 +70,7 @@ def test_missing_or_conflicting_role_refuses_without_zero_or_quote_lookup():
     assert artifact.parameter_value is None
     assert artifact.target_value == Decimal("100")
     assert "FIXED_TARGET_ROLE_UNAVAILABLE" in artifact.issue_codes
+    assert artifact.blocked_roles == ("capital_claims",)
 
 
 def test_target_outside_bounds_is_explicit_no_solution():

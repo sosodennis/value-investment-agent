@@ -77,6 +77,7 @@ class FixedTargetSolverArtifactV1(StrictModel):
     parameter_value: Decimal | None
     residual: Decimal | None
     evaluations: tuple[FixedTargetEvaluationV1, ...]
+    blocked_roles: tuple[str, ...] = ()
     assumptions: tuple[str, ...]
     provenance_digests: tuple[str, ...]
     issue_codes: tuple[str, ...]
@@ -108,6 +109,7 @@ def solve_fixed_target(
             None,
             None,
             ("FIXED_TARGET_ROLE_UNAVAILABLE", *blocked),
+            blocked_roles=blocked,
         )
     with localcontext() as context:
         context.prec = 50
@@ -178,7 +180,16 @@ def solve_fixed_target(
         )
 
 
-def _artifact(request, status, evaluations, parameter, residual, issue_codes):
+def _artifact(
+    request,
+    status,
+    evaluations,
+    parameter,
+    residual,
+    issue_codes,
+    *,
+    blocked_roles=(),
+):
     return FixedTargetSolverArtifactV1(
         status=status,
         input_digest=sha256_digest(request),
@@ -190,6 +201,7 @@ def _artifact(request, status, evaluations, parameter, residual, issue_codes):
         parameter_value=parameter,
         residual=residual,
         evaluations=evaluations,
+        blocked_roles=tuple(blocked_roles),
         assumptions=request.assumptions,
         provenance_digests=request.provenance_digests,
         issue_codes=tuple(issue_codes),
