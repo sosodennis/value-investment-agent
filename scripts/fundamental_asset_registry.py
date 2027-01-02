@@ -97,6 +97,10 @@ EQUITY_RECONCILIATION = "fundamental-service/tests/fixtures/equity-reconciliatio
 ISSUE613_ORACLE = f"{EQUITY_RECONCILIATION}/issue613-seen-oracle.json"
 ISSUE613_ACCEPTANCE = "docs/acceptance/issue-613-acceptance.md"
 ISSUE613_RUNTIME = "docs/acceptance/issue-613-runtime.json"
+VERIFICATION_FIXTURES = "fundamental-service/tests/fixtures/verification"
+GOLDEN_COHORT = f"{VERIFICATION_FIXTURES}/golden_cohort.json"
+VERIFICATION_GATE = "fundamental-service/src/fundamental_service/verification_gate.py"
+VERIFICATION_TEST = "fundamental-service/tests/test_verification.py"
 AUTOMATIC_ADMISSION = "fundamental-service/tests/fixtures/automatic-admission"
 CYD_DELTA = f"{AUTOMATIC_ADMISSION}/issue602-cyd-taxonomy-resource-delta.json"
 ISSUE602_ORACLE = f"{AUTOMATIC_ADMISSION}/issue602-oracle.json"
@@ -2360,6 +2364,102 @@ def manifest_inputs(
     return inputs
 
 
+def verification_cohort_references(
+    root: Path, blobs: dict[str, str]
+) -> dict[str, dict]:
+    """Bind the live independent release-gate cohort to its real consumers."""
+    if GOLDEN_COHORT not in blobs:
+        if any(path.startswith(f"{VERIFICATION_FIXTURES}/") for path in blobs):
+            raise ValueError("absent golden cohort")
+        return {}
+    raw = (root / GOLDEN_COHORT).read_bytes()
+    if (
+        sha256(raw)
+        != "e4cae921294cd0089205263c3c33a6f8081ea99d06a78c4a61756f511c080bbe"
+    ):
+        raise ValueError("golden cohort bytes or SHA differs")
+    if blobs[GOLDEN_COHORT] != "e768051ceb7918a4cc14752b4a26853dae76657e":
+        raise ValueError("golden cohort Git blob differs")
+    cohort = json.loads(raw)
+    cases = cohort.get("cases")
+    if (
+        set(cohort) != {"schema_version", "cohort_id", "base_request", "cases"}
+        or cohort["schema_version"] != "fundamental-verification-cohort-v1"
+        or cohort["cohort_id"] != "fundamental-engineering-cohort-v1"
+        or not isinstance(cases, list)
+        or len(cases) != 21
+        or len({case.get("case_id") for case in cases}) != 21
+    ):
+        raise ValueError("golden cohort schema or case inventory differs")
+    snapshots = {case.get("source_snapshot_id") for case in cases}
+    if snapshots != {
+        "apple-2024-original",
+        "tesla-2024-original",
+        "tesla-2025-amendment",
+    }:
+        raise ValueError("golden cohort source snapshot inventory differs")
+    return {
+        GOLDEN_COHORT: {
+            "status": "live/runtime",
+            "owner": "Fundamental Service independent verification release gate",
+            "consumer_paths": [
+                VERIFICATION_GATE,
+                WORKFLOW,
+                VERIFICATION_TEST,
+                "fundamental-service/README.md",
+            ],
+            "reader_ref": {
+                "path": VERIFICATION_GATE,
+                "function": "run_release_gate",
+                "line": resource_expression_line(
+                    source_functions(root, VERIFICATION_GATE),
+                    "run_release_gate",
+                    "load_cohort_manifest(cohort_path)",
+                ),
+                "entrypoint": "python -m fundamental_service.verification_gate --cohort",
+            },
+            "test_refs": [
+                {
+                    "node_id": f"{VERIFICATION_TEST}::test_offline_cohort_has_required_counts_and_bound_source_bytes",
+                    "line": 60,
+                },
+                {
+                    "node_id": f"{VERIFICATION_TEST}::test_release_gate_replays_positive_and_explicit_abstention_cases",
+                    "line": 84,
+                },
+            ],
+            "ci_ref": {
+                "path": WORKFLOW,
+                "line": 363,
+                "job": "fundamental-service-release-gate",
+            },
+            "schema": {
+                "schema_version": cohort["schema_version"],
+                "cohort_id": cohort["cohort_id"],
+                "case_count": len(cases),
+                "positive_count": sum(case.get("kind") == "positive" for case in cases),
+                "abstain_or_degraded_count": sum(
+                    case.get("kind") in {"abstain", "degraded"} for case in cases
+                ),
+                "source_snapshot_ids": sorted(snapshots),
+            },
+            "rationale": "The public release-gate entrypoint directly loads this cohort, verifies captured source bytes, runs production and independent challenger calculations, and fails on findings.",
+            "required_replay": "Run the public verification_gate with the pinned cohort, require pass and the 21-case/3-snapshot counts, then run mutation/refusal controls before moving this fixture.",
+            "recovery_locator": {
+                "revision": git(root, "rev-parse", "HEAD").strip(),
+                "path": GOLDEN_COHORT,
+            },
+            "negative_controls": [
+                "missing file",
+                "same-length source hash or identity mutation",
+                "wrong schema",
+                "duplicate case record",
+                "restored bytes produce the original report digest",
+            ],
+        }
+    }
+
+
 def verifier_tool_reads(source: str) -> list[str]:
     """Recognize the retained verifier's packet-local tool hash reads."""
     module = ast.parse(source)
@@ -2540,6 +2640,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     source_coverage = source_coverage_references(root, blobs)
     annual_statements = annual_statement_references(root, blobs)
     equity_reconciliation = equity_reconciliation_references(root, blobs)
+    verification_cohort = verification_cohort_references(root, blobs)
     automatic_admission = automatic_admission_references(root, blobs)
     development_trust_roots = development_trust_root_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
@@ -2602,6 +2703,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         coverage = source_coverage.get(path)
         annual = annual_statements.get(path)
         equity = equity_reconciliation.get(path)
+        verification = verification_cohort.get(path)
         admission = automatic_admission.get(path)
         trust_root = development_trust_roots.get(path)
         provider_test = provider_oracle.get("test_ref") if provider_oracle else None
@@ -2688,6 +2790,9 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         if equity:
             status = equity["status"]
             rationale = equity["rationale"]
+        if verification:
+            status = verification["status"]
+            rationale = verification["rationale"]
         if admission:
             status = admission["status"]
             rationale = admission["rationale"]
@@ -2747,6 +2852,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             | (set(admission.get("consumer_paths", ())) if admission else set())
             | (set(trust_root.get("consumer_paths", ())) if trust_root else set())
             | (set(equity.get("consumer_paths", ())) if equity else set())
+            | (set(verification.get("consumer_paths", ())) if verification else set())
         )
         assets.append(
             {
@@ -2769,6 +2875,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                     if annual
                     else equity["owner"]
                     if equity
+                    else verification["owner"]
+                    if verification
                     else admission["owner"]
                     if admission
                     else trust_root["owner"]
@@ -2806,6 +2914,11 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             assets[-1]["equity_reconciliation_evidence"] = equity
             assets[-1]["recovery_locator"] = equity["recovery_locator"]
             assets[-1]["required_replay"] = equity["required_replay"]
+        if verification:
+            assets[-1]["verification_cohort_evidence"] = verification
+            assets[-1]["recovery_locator"] = verification["recovery_locator"]
+            assets[-1]["required_replay"] = verification["required_replay"]
+            assets[-1]["test_refs"] = verification["test_refs"]
         if historical:
             assets[-1]["historical_loader_evidence"] = historical
             assets[-1]["recovery_locator"] = {
