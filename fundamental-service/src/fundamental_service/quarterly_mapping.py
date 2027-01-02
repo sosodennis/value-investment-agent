@@ -78,7 +78,6 @@ from .quarterly_accounting_contracts import (
     Q3_PARSER_INPUT_HASH,
     Q3_PERIOD_END,
     Q3_RAW_CONTENT_HASH,
-    Q3_VALIDATION_PROFILE_DIGEST as Q3_VALIDATION_PROFILE_DIGEST,
     QuarterlyCurrentDebtMappingDecisionV1,
     QuarterlyMappingDecisionV1 as QuarterlyMappingDecisionArtifactV1,
     QuarterlyParserEvidencePackageV1,

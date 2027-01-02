@@ -65,6 +65,18 @@ def test_guard_retains_legacy_marker_and_docker_composition_checks(tmp_path):
         ),
         (
             "src/fundamental_service/consumer.py",
+            "from .quarterly_mapping import Q3_VALIDATION_PROFILE_DIGEST",
+            "from .quarterly_accounting_contracts import Q3_VALIDATION_PROFILE_DIGEST",
+            "Q3_VALIDATION_PROFILE_DIGEST",
+        ),
+        (
+            "tests/test_consumer.py",
+            "from fundamental_service.quarterly_mapping import Q3_VALIDATION_PROFILE_DIGEST",
+            "from fundamental_service.quarterly_accounting_contracts import Q3_VALIDATION_PROFILE_DIGEST",
+            "Q3_VALIDATION_PROFILE_DIGEST",
+        ),
+        (
+            "src/fundamental_service/consumer.py",
             "from .arelle_parser import ParsedXbrlFactV1",
             "from .parser_output_contracts import ParsedXbrlFactV1",
             "ParsedXbrlFactV1",

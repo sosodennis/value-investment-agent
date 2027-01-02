@@ -19,6 +19,9 @@ LEGACY_AUTH_MARKERS = (
 PROHIBITED_SYMBOL_IMPORTS = {
     "fundamental_service.snapshots": frozenset({"SnapshotError"}),
     "fundamental_service.arelle_parser": frozenset({"ParsedXbrlFactV1"}),
+    "fundamental_service.quarterly_mapping": frozenset(
+        {"Q3_VALIDATION_PROFILE_DIGEST"}
+    ),
 }
 
 

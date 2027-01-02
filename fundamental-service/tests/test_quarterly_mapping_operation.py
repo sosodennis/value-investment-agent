@@ -323,10 +323,12 @@ def test_public_current_debt_route_persists_current_only_owner_decision(
     from fundamental_service import source_acquisition
     from fundamental_service.current_debt_mapping import CurrentDebtParserSourceV1
     from fundamental_service.quarterly_mapping import (
-        Q3_VALIDATION_PROFILE_DIGEST,
         QuarterlyCurrentDebtMappingPreparationRequestV1,
         QuarterlyCurrentDebtMappingRequestV1,
         map_quarterly_current_debt,
+    )
+    from fundamental_service.quarterly_accounting_contracts import (
+        Q3_VALIDATION_PROFILE_DIGEST,
     )
 
     use_case = object.__new__(SecAcquisitionUseCase)
