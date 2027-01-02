@@ -27,7 +27,7 @@ from .reference_workbook import (
     read_reference_xlsx,
 )
 from .snapshots import SnapshotError
-from .source_evidence import RetainedSourceV1, SourceArtifactV1
+from .capabilities.source.source_evidence import RetainedSourceV1, SourceArtifactV1
 
 DAMODARAN_SOURCE = "damodaran-reference"
 DAMODARAN_TERMS = "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/"

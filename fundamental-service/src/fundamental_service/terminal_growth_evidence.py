@@ -8,8 +8,8 @@ from .data_releases import DataReleaseError, DataReleaseManifestV1
 from .market_source_selection import MarketSourceError
 from .policies import PolicyRecordV1
 from .serialization import canonical_bytes
-from .source_admission import SourceAdmissionV1
-from .source_admission_evidence import AdmissionArtifactReader
+from .capabilities.source.api import SourceAdmissionV1
+from .capabilities.source.api import AdmissionArtifactReader
 from .terminal_growth import (
     TerminalGrowthPlanV1,
     TerminalGrowthSelectionV1,

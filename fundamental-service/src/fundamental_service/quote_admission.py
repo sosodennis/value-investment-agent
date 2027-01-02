@@ -9,13 +9,13 @@ from pydantic import Field, model_validator
 from .equity_dilution import CommonShareQuoteV1, DilutionError, DilutionModel
 from .quote_providers import QuoteSourceProviderPort, reproduce_quote_source
 from .serialization import sha256_digest
-from .source_admission import (
+from .capabilities.source.api import (
     SourceUse,
     SourceUseCheckV1,
     SourceUsePolicyV1,
     check_source_use,
 )
-from .source_evidence import RetainedSourceV1, SourceArtifactV1
+from .capabilities.source.api import RetainedSourceV1, SourceArtifactV1
 
 QUOTE_ADMISSION_ROLE: Literal["equity-quote-source-admission-v1"] = (
     "equity-quote-source-admission-v1"

@@ -18,7 +18,7 @@ from .market_reference import (
     select_reference_vintage,
 )
 from .serialization import sha256_digest
-from .source_admission import SourceAdmissionV1
+from .capabilities.source.api import SourceAdmissionV1
 
 
 class ReferenceSelectionModel(BaseModel):

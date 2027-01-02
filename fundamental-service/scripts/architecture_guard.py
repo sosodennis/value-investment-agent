@@ -198,6 +198,25 @@ def check(
         if edge in all_edges:
             failures.append(f"forbidden import edge: {edge[0]} -> {edge[1]}")
 
+    for boundary in contract.get("capability_api_boundaries", []):
+        api = boundary["public_api"]
+        implementation_modules = set(boundary["implementation_modules"])
+        compatibility_facades = set(boundary["compatibility_facades"])
+        external_callers = set(boundary["external_callers"])
+        for source, target in sorted(all_edges):
+            if source in external_callers and target in (
+                implementation_modules | compatibility_facades
+            ):
+                failures.append(
+                    f"{boundary['name']} caller bypasses capability API {api}: "
+                    f"{source} -> {target}"
+                )
+            if source in implementation_modules and target in compatibility_facades:
+                failures.append(
+                    f"{boundary['name']} implementation imports compatibility facade: "
+                    f"{source} -> {target}"
+                )
+
     fan_in = Counter(target for _, target in all_edges)
     fan_out = Counter(source for source, _ in all_edges)
     metrics = {
@@ -217,6 +236,7 @@ def check(
         "type_only_cyclic_modules": sum(map(len, type_only_components)),
         "legacy_cycle_edges": len(expected_cycles),
         "forbidden_edge_rules": len(contract.get("forbidden_edges", [])),
+        "capability_api_boundaries": len(contract.get("capability_api_boundaries", [])),
         "top_fan_in": fan_in.most_common(10),
         "top_fan_out": fan_out.most_common(10),
     }

@@ -245,6 +245,80 @@ def test_source_capture_uses_source_capability_facade_boundaries(
     )
 
 
+def test_capability_api_boundary_rejects_facade_and_private_import_spellings(
+    tmp_path,
+):
+    import json
+    import runpy
+
+    package = tmp_path / "fundamental_service"
+    source_package = package / "capabilities/source"
+    source_package.mkdir(parents=True)
+    (package / "source_admission.py").write_text("value = 1\n")
+    (source_package / "api.py").write_text("value = 1\n")
+    (source_package / "source_admission.py").write_text("value = 1\n")
+    external = package / "automatic_market_policy.py"
+    external.write_text("from .capabilities.source.api import SourceAdmissionV1\n")
+    implementation = source_package / "source_admission_evidence.py"
+    implementation.write_text("value = 1\n")
+    pinned = package / "automatic_data_release.py"
+    pinned.write_text("from .source_admission import SourceUsePolicyV1\n")
+
+    contract_path = tmp_path / "architecture-import-contract.json"
+    contract_path.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "active_legacy_cycle_edges": [],
+                "forbidden_edges": [],
+                "capability_api_boundaries": [
+                    {
+                        "name": "source",
+                        "public_api": "fundamental_service.capabilities.source.api",
+                        "implementation_modules": [
+                            "fundamental_service.capabilities.source.source_admission",
+                            "fundamental_service.capabilities.source.source_admission_evidence",
+                        ],
+                        "compatibility_facades": [
+                            "fundamental_service.source_admission",
+                        ],
+                        "external_callers": [
+                            "fundamental_service.automatic_market_policy",
+                        ],
+                    }
+                ],
+            }
+        )
+    )
+    root = Path(__file__).resolve().parents[1]
+    guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+
+    failures, _ = guard["check"](package, contract_path)
+    assert not failures
+
+    external.write_text("from .source_admission import SourceAdmissionV1\n")
+    failures, _ = guard["check"](package, contract_path)
+    assert any("bypasses capability API" in failure for failure in failures)
+
+    external.write_text(
+        "from .capabilities.source.source_admission import SourceAdmissionV1\n"
+    )
+    failures, _ = guard["check"](package, contract_path)
+    assert any("bypasses capability API" in failure for failure in failures)
+
+    external.write_text("from .capabilities.source.api import SourceAdmissionV1\n")
+    implementation.write_text("from ...source_admission import SourceUsePolicyV1\n")
+    failures, _ = guard["check"](package, contract_path)
+    assert any(
+        "implementation imports compatibility facade" in failure for failure in failures
+    )
+
+    pinned.write_text("from .source_admission import SourceUsePolicyV1\n")
+    implementation.write_text("value = 1\n")
+    failures, _ = guard["check"](package, contract_path)
+    assert not failures
+
+
 @pytest.mark.parametrize(
     "module",
     ["source_plan_contracts", "current_preparation", "original_source_plan"],

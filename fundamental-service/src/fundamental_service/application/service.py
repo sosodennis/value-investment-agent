@@ -119,8 +119,11 @@ from ..enterprise_research_api import (
 from ..quote_providers import QuoteSourceProviderPort
 from ..macro_series import MacroSeriesProviderPort
 from ..market_reference import MarketReferenceProviderPort
-from ..source_admission import SourceAdmissionV1, SourceUsePolicyV1
-from ..source_admission_evidence import load_release_source_admissions
+from ..capabilities.source.api import (
+    SourceAdmissionV1,
+    SourceUsePolicyV1,
+    load_release_source_admissions,
+)
 from ..market_source_selection import MarketSourceError, verify_observed_market_inputs
 from ..market_reference_evidence import load_release_market_reference_selection
 from ..automatic_market_policy_evidence import load_release_automatic_market_policy

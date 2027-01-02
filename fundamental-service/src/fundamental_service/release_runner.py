@@ -112,8 +112,8 @@ from .policies import (
     initial_model_specs,
     executable_model_specs,
 )
-from .source_admission import SourceUsePolicyV1
-from .source_admission_evidence import load_release_source_admissions
+from .capabilities.source.api import SourceUsePolicyV1
+from .capabilities.source.api import load_release_source_admissions
 from .replay import ArtifactRecordV1, ArtifactStore
 from .history_composition import verify_history_components
 from .serialization import canonical_bytes, sha256_digest

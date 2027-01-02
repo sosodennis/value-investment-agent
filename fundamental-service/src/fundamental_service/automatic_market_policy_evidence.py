@@ -23,8 +23,8 @@ from .market_reference_evidence import read_release_market_reference_plan
 from .policies import ModelSpecV1, PolicyRecordV1, PolicyRegistry
 from .serialization import canonical_bytes, sha256_digest
 from .snapshots import SnapshotError
-from .source_admission import SourceAdmissionV1
-from .source_admission_evidence import AdmissionArtifactReader
+from .capabilities.source.api import SourceAdmissionV1
+from .capabilities.source.api import AdmissionArtifactReader
 from .terminal_growth_evidence import read_release_terminal_growth_plan
 
 AUTOMATIC_MARKET_POLICY_ROLE = "automatic_market_policy_decision"

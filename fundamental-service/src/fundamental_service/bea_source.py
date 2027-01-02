@@ -21,7 +21,7 @@ from .macro_series import (
     MacroSeriesVintageV1,
 )
 from .snapshots import SnapshotError
-from .source_evidence import RetainedSourceV1, SourceArtifactV1
+from .capabilities.source.source_evidence import RetainedSourceV1, SourceArtifactV1
 
 BEA_GDP_PROFILE = "bea-nipa-gdp-vintage-v1"
 BEA_GDP_TERMS = "https://www.bea.gov/help/guidelines-for-citing-bea"

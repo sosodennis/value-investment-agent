@@ -29,8 +29,8 @@ from .release_runner import (
 from .facts import CanonicalFactRepository
 from .replay import ArtifactPublicationV1
 from .serialization import canonical_bytes, sha256_digest
-from .source_admission import SourceUsePolicyV1
-from .source_admission_evidence import load_release_source_admissions
+from .capabilities.source.api import SourceUsePolicyV1
+from .capabilities.source.api import load_release_source_admissions
 
 
 class MarketPolicyDeploymentEvidenceV1(StrictModel):

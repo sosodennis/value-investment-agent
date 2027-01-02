@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 from .free_source_policy import free_market_source_policy
-from .source_admission import SourceUsePolicyV1
+from .capabilities.source.api import SourceUsePolicyV1
 
 
 def load_runtime_source_use_policy() -> SourceUsePolicyV1:
