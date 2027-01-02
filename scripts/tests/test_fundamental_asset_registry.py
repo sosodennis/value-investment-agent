@@ -910,3 +910,49 @@ def test_source_coverage_rejects_broken_replay_pin_or_navigation(
         changed.write_bytes(changed.read_bytes() + b" ")
     with pytest.raises(ValueError, match=message):
         registry.source_coverage_references(tmp_path, blobs)
+
+
+def test_annual_statements_distinguishes_reader_and_navigation_evidence():
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    refs = registry.annual_statement_references(root, registry.git_blobs(root, "HEAD"))
+    refs = {Path(path).name: row for path, row in refs.items()}
+    assert {name: row["status"] for name, row in refs.items()} == {
+        "README.md": "evidence",
+        "issue494-boundary-cases.json": "test",
+        "issue494-sec-taxonomy-resources-part-1.json": "replay/qualification",
+        "issue494-sec-taxonomy-resources-part-2.json": "replay/qualification",
+        "issue522-ecd-taxonomy-resource-delta.json": "replay/qualification",
+        "issue612-cash-oracle.json": "replay/qualification",
+    }
+    assert "reader_refs" not in refs["README.md"]
+    delta = refs["issue522-ecd-taxonomy-resource-delta.json"]
+    assert len(delta["base_manifests"]) == 2
+    assert delta["resource_count"] == 1
+    assert all("issue_507" not in r["path"] for r in delta["reader_refs"])
+    assert refs["issue612-cash-oracle.json"]["case_ids"] == [
+        "apple_fy2024",
+        "microsoft_fy2024",
+        "tesla_fy2023",
+        "tesla_fy2024",
+        "texas_instruments_fy2024",
+    ]
+
+
+def test_annual_statements_rejects_a_changed_base_fragment(tmp_path):
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    blobs = registry.git_blobs(root, "HEAD")
+    refs = registry.annual_statement_references(root, blobs)
+    for path in refs:
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(root / path, target)
+    base = tmp_path / registry.ANNUAL_TAXONOMY_BASE[0]
+    raw = base.read_bytes()
+    assert b"fbcd82" in raw
+    base.write_bytes(raw.replace(b"fbcd82", b"0bcd82", 1))
+    with pytest.raises(ValueError, match="annual taxonomy base manifest hash differs"):
+        registry.annual_statement_references(tmp_path, blobs)

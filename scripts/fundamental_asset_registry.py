@@ -86,6 +86,12 @@ PUBLIC_SOURCE_MANIFEST = f"{PUBLIC_SOURCE_FIXTURES}/manifest.json"
 SOURCE_COVERAGE = "fundamental-service/tests/fixtures/source-coverage"
 SOURCE_COVERAGE_MANIFEST = f"{SOURCE_COVERAGE}/issue493-evidence.json"
 SOURCE_COVERAGE_GUIDE = "fundamental-service/docs/reproduce-source-coverage.md"
+ANNUAL_FIXTURES = "fundamental-service/tests/fixtures/annual-statements"
+ANNUAL_TAXONOMY_BASE = tuple(
+    f"{ANNUAL_FIXTURES}/issue494-sec-taxonomy-resources-part-{part}.json"
+    for part in (1, 2)
+)
+ANNUAL_TAXONOMY_DELTA = f"{ANNUAL_FIXTURES}/issue522-ecd-taxonomy-resource-delta.json"
 CASH_EXPORTER = "fundamental-service/scripts/export_independent_cash_continuation.py"
 CASH_TEST = "fundamental-service/tests/test_cash_continuation_caller.py"
 CASH_TEST_NODE = "test_verified_source_refusal_does_not_claim_independent_cash_coverage"
@@ -1708,6 +1714,141 @@ def source_coverage_references(root: Path, blobs: dict[str, str]) -> dict[str, d
     return refs
 
 
+def annual_statement_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
+    """Record annual fixture reads with the existing taxonomy and oracle pins."""
+    if not any(path.startswith(f"{ANNUAL_FIXTURES}/") for path in blobs):
+        return {}
+    delta = json.loads((root / ANNUAL_TAXONOMY_DELTA).read_bytes())
+    base_pins = delta["base_manifests"]
+    if tuple(pin["path"] for pin in base_pins) != ANNUAL_TAXONOMY_BASE:
+        raise ValueError("annual taxonomy base manifest paths differ")
+    base_resources = {}
+    for pin in base_pins:
+        path = pin["path"]
+        raw = (root / path).read_bytes()
+        if sha256(raw) != pin["sha256"]:
+            raise ValueError(f"annual taxonomy base manifest hash differs: {path}")
+        manifest = json.loads(raw)
+        if manifest["cache_sha256"] != delta["base_cache_sha256"]:
+            raise ValueError(f"annual taxonomy base cache hash differs: {path}")
+        base_resources[path] = len(manifest["resources"])
+
+    def reader(path: str, function: str, expression: str) -> dict:
+        return {
+            "path": path,
+            "function": function,
+            "line": resource_expression_line(
+                source_functions(root, path), function, expression
+            ),
+        }
+
+    taxonomy = "fundamental-service/scripts/rebuild_taxonomy_cache.py"
+    taxonomy_test = "fundamental-service/tests/test_dqc_resource_builders.py"
+    delta_test_node = (
+        "test_issue522_delta_fixture_binds_the_retained_base_and_new_resource"
+    )
+    delta_test = reader(
+        taxonomy_test,
+        delta_test_node,
+        "taxonomy.load_delta_manifest(base_paths, delta_path)",
+    )
+    delta_test["node_id"] = f"{taxonomy_test}::{delta_test_node}"
+    builder_base = reader(taxonomy, "load_manifest", "path.read_bytes()")
+    builder_delta = reader(taxonomy, "load_delta_manifest", "delta_path.read_bytes()")
+    dts = reader(SEC_DTS_READER, "_load_resource_pins", "path.read_bytes()")
+    refs = {
+        path: {
+            "status": "replay/qualification",
+            "owner": "Fundamental Service taxonomy resource verification (#494)",
+            "rationale": "The offline cache builder and #507 resource inventory open this pinned base fragment.",
+            "reader_refs": [builder_base, dts],
+            "test_refs": [delta_test],
+            "manifest_paths": [ANNUAL_TAXONOMY_DELTA],
+            "resource_count": base_resources[path],
+            "required_replay": "Run the #494 offline builder and #507 manifest expansion with the retained taxonomy bytes.",
+        }
+        for path in ANNUAL_TAXONOMY_BASE
+    }
+    refs[ANNUAL_TAXONOMY_DELTA] = {
+        "status": "replay/qualification",
+        "owner": "Fundamental Service fiscal taxonomy resource verification (#522)",
+        "rationale": "The fiscal cache builder verifies the annual base pins and adds the named ECD resource.",
+        "reader_refs": [builder_delta],
+        "test_refs": [delta_test],
+        "manifest_paths": list(ANNUAL_TAXONOMY_BASE),
+        "base_manifests": base_pins,
+        "resource_count": len(delta["resources"]),
+        "base_cache_sha256": delta["base_cache_sha256"],
+        "cache_sha256": delta["cache_sha256"],
+        "resources": delta["resources"],
+        "required_replay": "Rebuild offline using the two base manifests and retained ECD schema, then verify the target hash.",
+    }
+    guide = "docs/acceptance/issue-494-acceptance.md"
+    if f"](../../{ANNUAL_FIXTURES}/README.md)" not in (root / guide).read_text():
+        raise ValueError("annual statement fixture guide link missing")
+    refs[f"{ANNUAL_FIXTURES}/README.md"] = {
+        "status": "evidence",
+        "owner": "Fundamental Service annual statement evidence (#494)",
+        "rationale": "The #494 acceptance guide links to frozen-input and independent cash comparison instructions.",
+        "consumer_paths": [guide],
+        "required_replay": "Follow the #494 acceptance link and check the offline input requirements.",
+    }
+    test = "fundamental-service/tests/test_annual_statement_fixtures.py"
+    boundary_nodes = (
+        "test_boundary_expectations_distinguish_original_failures_and_synthetic_mutations",
+        "test_boundary_zero_dimension_and_custom_observations_exist_in_raw_source",
+    )
+    boundary_tree = ast.parse((root / test).read_text())
+    boundary_expression = ast.dump(
+        ast.parse(
+            '(FIXTURES / "issue494-boundary-cases.json").read_text()', mode="eval"
+        ).body
+    )
+    boundary_line = next(
+        node.lineno
+        for node in ast.walk(boundary_tree)
+        if isinstance(node, ast.Call) and ast.dump(node) == boundary_expression
+    )
+    refs[f"{ANNUAL_FIXTURES}/issue494-boundary-cases.json"] = {
+        "status": "test",
+        "owner": "Fundamental Service annual statement evidence (#494)",
+        "rationale": "The annual fixture tests read the frozen boundaries and check the original refusals separately from synthetic mutations.",
+        "reader_refs": [{"path": test, "line": boundary_line}],
+        "test_refs": [
+            reader(
+                test, node, '{case["case_id"]: case for case in BOUNDARIES["cases"]}'
+            )
+            | {"node_id": f"{test}::{node}"}
+            for node in boundary_nodes
+        ],
+        "required_replay": "Run the annual boundary controls with the separately retained SEC evidence directory for original reads.",
+    }
+    oracle_path = f"{ANNUAL_FIXTURES}/issue612-cash-oracle.json"
+    oracle = json.loads((root / oracle_path).read_bytes())
+    case_ids = sorted(case["case_id"] for case in oracle["cases"])
+    if len(case_ids) != len(set(case_ids)) or not case_ids:
+        raise ValueError("annual cash oracle case identities differ")
+    refs[oracle_path] = {
+        "status": "replay/qualification",
+        "owner": "Fundamental Service independent cash comparison (#612)",
+        "rationale": "The independent CLI reads the oracle and requires exact case coverage from the saved installed annual outputs.",
+        "reader_refs": [
+            reader(
+                "fundamental-service/scripts/verify_statement_cash.py",
+                "main",
+                "args.oracle.read_text()",
+            )
+            | {"option": "--oracle"}
+        ],
+        "case_ids": case_ids,
+        "source_oracle_sha256": oracle["source_oracle_sha256"],
+        "required_replay": "Compare the five saved installed outputs using the #612 oracle and verify missing or substituted case refusal.",
+    }
+    if refs.keys() - blobs.keys():
+        raise ValueError("annual statement registry references an untracked fixture")
+    return refs
+
+
 def manifest_inputs(
     root: Path,
     prefix: str,
@@ -1943,6 +2084,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     sec_captures = sec_capture_references(root, blobs)
     public_sources = public_source_references(root, blobs)
     source_coverage = source_coverage_references(root, blobs)
+    annual_statements = annual_statement_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
     historical_resources = historical_qualification_resources(root, blobs)
     if by_resource.keys() & historical_resources.keys():
@@ -2001,6 +2143,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         sec_capture = sec_captures.get(path)
         public_source = public_sources.get(path)
         coverage = source_coverage.get(path)
+        annual = annual_statements.get(path)
         provider_test = provider_oracle.get("test_ref") if provider_oracle else None
         quarterly_test = quarterly["test_ref"] if quarterly else None
         if quarterly_test:
@@ -2018,6 +2161,10 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             )
         if coverage and (coverage_test := coverage.get("test_ref")):
             test_paths.add(coverage_test["node_id"].split("::", 1)[0])
+        if annual:
+            test_paths.update(
+                ref["node_id"].split("::", 1)[0] for ref in annual.get("test_refs", ())
+            )
         loader = by_resource.get(path)
         installed = installed_resources.get(path)
         historical = historical_resources.get(path)
@@ -2074,6 +2221,10 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             rationale = coverage["rationale"]
             if "reader_ref" in coverage:
                 manifests.add(SOURCE_COVERAGE_MANIFEST)
+        if annual:
+            status = annual["status"]
+            rationale = annual["rationale"]
+            manifests.update(annual.get("manifest_paths", ()))
         if quarterly and path != QUARTERLY_MANIFEST:
             manifests.add(QUARTERLY_MANIFEST)
         if quarterly_test and status == "test":
@@ -2092,6 +2243,12 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             test_paths
             | manifests
             | (set(coverage["consumer_paths"]) if coverage else set())
+            | (set(annual.get("consumer_paths", ())) if annual else set())
+            | (
+                {ref["path"] for ref in annual.get("reader_refs", ())}
+                if annual
+                else set()
+            )
             | {read["path"] for read in verifier_reads}
             | ({original["receipt_path"]} if original else set())
             | ({loader_path} if loader_path else set())
@@ -2135,6 +2292,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                     if public_source
                     else "Fundamental Service source coverage verification (#493)"
                     if coverage
+                    else annual["owner"]
+                    if annual
                     else "Fundamental Service"
                 ),
                 "blob": blobs[path],
@@ -2226,6 +2385,12 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             assets[-1]["required_replay"] = (
                 "Verify the release archive and follow the pinned #493 offline replay procedure."
             )
+        if annual:
+            assets[-1]["annual_statement_evidence"] = annual
+            if "test_refs" in annual:
+                assets[-1]["test_refs"] = annual["test_refs"]
+            assets[-1]["recovery_locator"] = {"revision": target, "path": path}
+            assets[-1]["required_replay"] = annual["required_replay"]
         if quarterly or quarterly_guide:
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
         if quarterly:
