@@ -2704,6 +2704,10 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         annual = annual_statements.get(path)
         equity = equity_reconciliation.get(path)
         verification = verification_cohort.get(path)
+        if verification:
+            test_paths.update(
+                ref["node_id"].split("::", 1)[0] for ref in verification["test_refs"]
+            )
         admission = automatic_admission.get(path)
         trust_root = development_trust_roots.get(path)
         provider_test = provider_oracle.get("test_ref") if provider_oracle else None
