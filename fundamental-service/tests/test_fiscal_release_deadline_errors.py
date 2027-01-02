@@ -161,7 +161,7 @@ def test_extended_budget_refuses_actual_activation_order_before_storage(
     )
     raw = canonical_bytes(order)
     monkeypatch.setattr(
-        "fundamental_service.fiscal_release_runtime.protected_release_file",
+        "fundamental_service.release.fiscal_release_runtime.protected_release_file",
         lambda *args, **kwargs: raw,
     )
     runtime = object.__new__(FiscalReleaseRuntime)

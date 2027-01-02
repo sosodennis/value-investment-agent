@@ -45,7 +45,7 @@ from .fiscal_release_contracts import (
     FiscalReleaseManifestV2,
     FiscalStoredVerificationV2,
 )
-from .fiscal_release_recovery import verify_retained_fiscal_publication
+from .release.fiscal_release_recovery import verify_retained_fiscal_publication
 
 from .data_releases import (
     ActiveDataReleaseV1,

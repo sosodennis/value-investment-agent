@@ -1,9 +1,9 @@
 {
   "metrics": {
     "all_scc_edges": 0,
-    "edges": 2231,
-    "modules": 307,
-    "runtime_edges": 2226,
+    "edges": 2234,
+    "modules": 310,
+    "runtime_edges": 2229,
     "runtime_scc_edges": 0,
     "type_only_edges": 5
   },
@@ -160,7 +160,6 @@
         "fundamental_service.fiscal_diagnostic_focus",
         "fundamental_service.fiscal_focus_witness",
         "fundamental_service.fiscal_parser_evidence",
-        "fundamental_service.fiscal_release_runtime",
         "fundamental_service.fiscal_source_accounting_policy",
         "fundamental_service.fiscal_source_contracts",
         "fundamental_service.fiscal_source_runner",
@@ -201,6 +200,7 @@
         "fundamental_service.registered_revenue",
         "fundamental_service.registered_statement_rows",
         "fundamental_service.regulatory_validation",
+        "fundamental_service.release.fiscal_release_runtime",
         "fundamental_service.sec_rebuild",
         "fundamental_service.segment_contracts",
         "fundamental_service.segment_inputs",
@@ -229,7 +229,6 @@
         "fundamental_service.fiscal_display_admission",
         "fundamental_service.fiscal_parser_evidence",
         "fundamental_service.fiscal_projection_builder",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.fiscal_source_classification",
         "fundamental_service.fiscal_source_closure",
         "fundamental_service.fiscal_source_preparation",
@@ -240,6 +239,7 @@
         "fundamental_service.market_reference_evidence",
         "fundamental_service.parser_action_evidence",
         "fundamental_service.quarterly_mapping",
+        "fundamental_service.release.fiscal_releases",
         "fundamental_service.release_runner",
         "fundamental_service.sec_capture",
         "fundamental_service.source_acquisition",
@@ -254,9 +254,9 @@
     },
     {
       "callers": [
-        "fundamental_service.fiscal_release_runtime",
         "fundamental_service.preparation_release",
         "fundamental_service.preparation_runner",
+        "fundamental_service.release.fiscal_release_runtime",
         "fundamental_service.statement_preparation",
         "fundamental_service.statement_preparation_runner",
         "fundamental_service.statement_release_builder"
@@ -482,7 +482,6 @@
         "fundamental_service.fiscal_preparation_runtime",
         "fundamental_service.fiscal_projection_builder",
         "fundamental_service.fiscal_published",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.fiscal_source_classification",
         "fundamental_service.fiscal_source_closure",
         "fundamental_service.fiscal_source_validation",
@@ -496,6 +495,7 @@
         "fundamental_service.parser_actions",
         "fundamental_service.peer_publications",
         "fundamental_service.preparation_release",
+        "fundamental_service.release.fiscal_releases",
         "fundamental_service.segment_publications",
         "fundamental_service.statement_published",
         "fundamental_service.statement_release_builder"
@@ -884,9 +884,6 @@
         "fundamental_service.fiscal_read_contracts",
         "fundamental_service.fiscal_registry_runtime",
         "fundamental_service.fiscal_release_contracts",
-        "fundamental_service.fiscal_release_recovery",
-        "fundamental_service.fiscal_release_runtime",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.fiscal_source_accounting_policy_contracts",
         "fundamental_service.fiscal_source_classification",
         "fundamental_service.fiscal_source_closure",
@@ -929,6 +926,9 @@
         "fundamental_service.quarterly_accounting_contracts",
         "fundamental_service.quarterly_mapping",
         "fundamental_service.registered_statement_rows",
+        "fundamental_service.release.fiscal_release_recovery",
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.release.fiscal_releases",
         "fundamental_service.release.publication_codec",
         "fundamental_service.release_runner",
         "fundamental_service.replay",
@@ -1205,13 +1205,13 @@
         "fundamental_service.fiscal_preparation_ports",
         "fundamental_service.fiscal_preparation_runtime",
         "fundamental_service.fiscal_registry_runtime",
-        "fundamental_service.fiscal_release_runtime",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.fiscal_source_classification",
         "fundamental_service.fiscal_source_producer_contracts",
         "fundamental_service.fiscal_source_producer_runtime",
         "fundamental_service.metadata",
-        "fundamental_service.persistence_recovery"
+        "fundamental_service.persistence_recovery",
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.fiscal_admission_history",
       "owner": "statements",
@@ -1226,9 +1226,9 @@
         "fundamental_service.fiscal_display_runtime",
         "fundamental_service.fiscal_preparation_runtime",
         "fundamental_service.fiscal_registry_runtime",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.fiscal_source_classification",
-        "fundamental_service.fiscal_source_producer_runtime"
+        "fundamental_service.fiscal_source_producer_runtime",
+        "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.fiscal_authority_contracts",
       "owner": "statements",
@@ -1245,12 +1245,12 @@
         "fundamental_service.fiscal_preparation_ports",
         "fundamental_service.fiscal_projection_builder",
         "fundamental_service.fiscal_published",
-        "fundamental_service.fiscal_release_recovery",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.fiscal_source_accounting_policy",
         "fundamental_service.fiscal_source_accounting_policy_contracts",
         "fundamental_service.fiscal_source_classification",
-        "fundamental_service.fiscal_source_runner"
+        "fundamental_service.fiscal_source_runner",
+        "fundamental_service.release.fiscal_release_recovery",
+        "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.fiscal_candidate_contracts",
       "owner": "statements",
@@ -1261,7 +1261,7 @@
         "fundamental_service.fiscal_display_admission",
         "fundamental_service.fiscal_display_contracts",
         "fundamental_service.fiscal_preparation_runtime",
-        "fundamental_service.fiscal_releases"
+        "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.fiscal_candidate_preparation",
       "owner": "statements",
@@ -1294,12 +1294,12 @@
       "callers": [
         "fundamental_service.fiscal_classification_review",
         "fundamental_service.fiscal_preparation_runtime",
-        "fundamental_service.fiscal_release_runtime",
         "fundamental_service.fiscal_source_accounting_policy",
         "fundamental_service.fiscal_source_accounting_policy_contracts",
         "fundamental_service.fiscal_source_classification",
         "fundamental_service.fiscal_source_preparation",
-        "fundamental_service.fiscal_source_producer_runtime"
+        "fundamental_service.fiscal_source_producer_runtime",
+        "fundamental_service.release.fiscal_release_runtime"
       ],
       "module": "fundamental_service.fiscal_classification_source",
       "owner": "statements",
@@ -1331,8 +1331,8 @@
     {
       "callers": [
         "fundamental_service.fiscal_display_runtime",
-        "fundamental_service.fiscal_release_runtime",
-        "fundamental_service.fiscal_releases"
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.fiscal_display_admission",
       "owner": "statements",
@@ -1342,8 +1342,8 @@
       "callers": [
         "fundamental_service.fiscal_display_admission",
         "fundamental_service.fiscal_display_runtime",
-        "fundamental_service.fiscal_release_recovery",
-        "fundamental_service.fiscal_releases"
+        "fundamental_service.release.fiscal_release_recovery",
+        "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.fiscal_display_contracts",
       "owner": "statements",
@@ -1358,7 +1358,7 @@
     {
       "callers": [
         "fundamental_service.fiscal_display_runner",
-        "fundamental_service.fiscal_release_runtime"
+        "fundamental_service.release.fiscal_release_runtime"
       ],
       "module": "fundamental_service.fiscal_display_runtime",
       "owner": "statements",
@@ -1376,9 +1376,9 @@
     {
       "callers": [
         "fundamental_service.fiscal_classification_source",
-        "fundamental_service.fiscal_release_runtime",
         "fundamental_service.fiscal_source_accounting_policy_contracts",
         "fundamental_service.fiscal_source_runner",
+        "fundamental_service.release.fiscal_release_runtime",
         "fundamental_service.source_acquisition"
       ],
       "module": "fundamental_service.fiscal_focus_witness",
@@ -1426,8 +1426,8 @@
         "fundamental_service.fiscal_display_runner",
         "fundamental_service.fiscal_display_runtime",
         "fundamental_service.fiscal_release_runner",
-        "fundamental_service.fiscal_release_runtime",
-        "fundamental_service.fiscal_source_runner"
+        "fundamental_service.fiscal_source_runner",
+        "fundamental_service.release.fiscal_release_runtime"
       ],
       "module": "fundamental_service.fiscal_preparation_runtime",
       "owner": "statements",
@@ -1436,7 +1436,7 @@
     {
       "callers": [
         "fundamental_service.fiscal_preparation_runtime",
-        "fundamental_service.fiscal_releases"
+        "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.fiscal_projection_builder",
       "owner": "statements",
@@ -1446,7 +1446,7 @@
       "callers": [
         "fundamental_service.fiscal_projection_builder",
         "fundamental_service.fiscal_published",
-        "fundamental_service.fiscal_release_recovery"
+        "fundamental_service.release.fiscal_release_recovery"
       ],
       "module": "fundamental_service.fiscal_projection_storage",
       "owner": "statements",
@@ -1457,7 +1457,7 @@
         "fundamental_service.app",
         "fundamental_service.fiscal_execution",
         "fundamental_service.fiscal_published_runner",
-        "fundamental_service.fiscal_releases"
+        "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.fiscal_published",
       "owner": "statements",
@@ -1476,9 +1476,9 @@
         "fundamental_service.fiscal_execution",
         "fundamental_service.fiscal_published",
         "fundamental_service.fiscal_read_projection",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.health_contracts",
-        "fundamental_service.health_inputs"
+        "fundamental_service.health_inputs",
+        "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.fiscal_read_contracts",
       "owner": "statements",
@@ -1487,7 +1487,7 @@
     {
       "callers": [
         "fundamental_service.fiscal_published",
-        "fundamental_service.fiscal_releases"
+        "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.fiscal_read_projection",
       "owner": "statements",
@@ -1513,11 +1513,11 @@
         "fundamental_service.fiscal_published",
         "fundamental_service.fiscal_read_contracts",
         "fundamental_service.fiscal_read_projection",
-        "fundamental_service.fiscal_release_recovery",
-        "fundamental_service.fiscal_release_runtime",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.metadata",
         "fundamental_service.persistence_recovery",
+        "fundamental_service.release.fiscal_release_recovery",
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.release.fiscal_releases",
         "fundamental_service.release.publication_codec",
         "fundamental_service.release_runner"
       ],
@@ -1526,9 +1526,7 @@
       "path": "fundamental-service/src/fundamental_service/fiscal_release_contracts.py"
     },
     {
-      "callers": [
-        "fundamental_service.persistence_recovery"
-      ],
+      "callers": [],
       "module": "fundamental_service.fiscal_release_recovery",
       "owner": "statements",
       "path": "fundamental-service/src/fundamental_service/fiscal_release_recovery.py"
@@ -1541,8 +1539,7 @@
     },
     {
       "callers": [
-        "fundamental_service.app",
-        "fundamental_service.fiscal_release_runner"
+        "fundamental_service.app"
       ],
       "module": "fundamental_service.fiscal_release_runtime",
       "owner": "statements",
@@ -1551,9 +1548,7 @@
     {
       "callers": [
         "fundamental_service.app",
-        "fundamental_service.application.service",
-        "fundamental_service.fiscal_release_runtime",
-        "fundamental_service.release_runner"
+        "fundamental_service.application.service"
       ],
       "module": "fundamental_service.fiscal_releases",
       "owner": "statements",
@@ -1609,14 +1604,14 @@
         "fundamental_service.fiscal_preparation_ports",
         "fundamental_service.fiscal_preparation_runtime",
         "fundamental_service.fiscal_projection_builder",
-        "fundamental_service.fiscal_release_runtime",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.fiscal_source_classification",
         "fundamental_service.fiscal_source_preparation",
         "fundamental_service.fiscal_source_producer_runtime",
         "fundamental_service.fiscal_source_validation",
         "fundamental_service.fiscal_statement_mapping",
         "fundamental_service.parser_action_evidence",
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.release.fiscal_releases",
         "fundamental_service.source_acquisition"
       ],
       "module": "fundamental_service.fiscal_source_closure",
@@ -1664,8 +1659,8 @@
     {
       "callers": [
         "fundamental_service.fiscal_preparation_runtime",
-        "fundamental_service.fiscal_release_runtime",
-        "fundamental_service.fiscal_source_producer_runner"
+        "fundamental_service.fiscal_source_producer_runner",
+        "fundamental_service.release.fiscal_release_runtime"
       ],
       "module": "fundamental_service.fiscal_source_producer_runtime",
       "owner": "statements",
@@ -1679,8 +1674,8 @@
     },
     {
       "callers": [
-        "fundamental_service.fiscal_release_runtime",
         "fundamental_service.fiscal_source_runner",
+        "fundamental_service.release.fiscal_release_runtime",
         "fundamental_service.source_acquisition"
       ],
       "module": "fundamental_service.fiscal_source_validation",
@@ -1725,8 +1720,8 @@
         "fundamental_service.fiscal_published",
         "fundamental_service.fiscal_read_contracts",
         "fundamental_service.fiscal_read_projection",
-        "fundamental_service.fiscal_releases",
-        "fundamental_service.fiscal_statement_projection"
+        "fundamental_service.fiscal_statement_projection",
+        "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.fiscal_statement_policy",
       "owner": "statements",
@@ -1763,7 +1758,6 @@
         "fundamental_service.fiscal_preparation_ports",
         "fundamental_service.fiscal_preparation_runtime",
         "fundamental_service.fiscal_projection_builder",
-        "fundamental_service.fiscal_release_runtime",
         "fundamental_service.fiscal_runtime",
         "fundamental_service.fiscal_source_accounting_policy",
         "fundamental_service.fiscal_source_accounting_policy_contracts",
@@ -1775,6 +1769,7 @@
         "fundamental_service.fiscal_source_runner",
         "fundamental_service.fiscal_source_validation",
         "fundamental_service.fiscal_statement_mapping",
+        "fundamental_service.release.fiscal_release_runtime",
         "fundamental_service.source_acquisition"
       ],
       "module": "fundamental_service.fiscal_validation_contracts",
@@ -1941,12 +1936,12 @@
         "fundamental_service.fiscal_display_runtime",
         "fundamental_service.fiscal_history_backup",
         "fundamental_service.fiscal_registry_runtime",
-        "fundamental_service.fiscal_release_runtime",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.fiscal_source_classification",
         "fundamental_service.fiscal_source_producer_contracts",
         "fundamental_service.fiscal_source_producer_runtime",
-        "fundamental_service.persistence_recovery"
+        "fundamental_service.persistence_recovery",
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.release.fiscal_releases"
       ],
       "module": "fundamental_service.history_recovery_contracts",
       "owner": "shared-or-unclassified",
@@ -1975,10 +1970,10 @@
       "callers": [
         "fundamental_service.fiscal_classification_review",
         "fundamental_service.fiscal_focus_witness",
-        "fundamental_service.fiscal_release_runtime",
         "fundamental_service.fiscal_source_accounting_policy",
         "fundamental_service.fiscal_source_validation",
         "fundamental_service.fiscal_statement_mapping",
+        "fundamental_service.release.fiscal_release_runtime",
         "fundamental_service.source_acquisition"
       ],
       "module": "fundamental_service.ingestion",
@@ -2288,8 +2283,6 @@
         "fundamental_service.fiscal_published_runner",
         "fundamental_service.fiscal_registry_runtime",
         "fundamental_service.fiscal_release_runner",
-        "fundamental_service.fiscal_release_runtime",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.fiscal_source_classification",
         "fundamental_service.fiscal_source_producer_runtime",
         "fundamental_service.fiscal_source_runner",
@@ -2297,6 +2290,8 @@
         "fundamental_service.parser_actions",
         "fundamental_service.persistence_recovery",
         "fundamental_service.public_acquisition",
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.release.fiscal_releases",
         "fundamental_service.source_acquisition"
       ],
       "module": "fundamental_service.metadata",
@@ -3114,12 +3109,40 @@
     },
     {
       "callers": [
+        "fundamental_service.fiscal_release_recovery",
+        "fundamental_service.persistence_recovery"
+      ],
+      "module": "fundamental_service.release.fiscal_release_recovery",
+      "owner": "release",
+      "path": "fundamental-service/src/fundamental_service/release/fiscal_release_recovery.py"
+    },
+    {
+      "callers": [
+        "fundamental_service.fiscal_release_runner",
+        "fundamental_service.fiscal_release_runtime"
+      ],
+      "module": "fundamental_service.release.fiscal_release_runtime",
+      "owner": "release",
+      "path": "fundamental-service/src/fundamental_service/release/fiscal_release_runtime.py"
+    },
+    {
+      "callers": [
+        "fundamental_service.fiscal_releases",
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.release_runner"
+      ],
+      "module": "fundamental_service.release.fiscal_releases",
+      "owner": "release",
+      "path": "fundamental-service/src/fundamental_service/release/fiscal_releases.py"
+    },
+    {
+      "callers": [
         "fundamental_service.application.service",
         "fundamental_service.fiscal_published",
-        "fundamental_service.fiscal_release_recovery",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.persistence_recovery",
         "fundamental_service.publication_codec",
+        "fundamental_service.release.fiscal_release_recovery",
+        "fundamental_service.release.fiscal_releases",
         "fundamental_service.release_runner"
       ],
       "module": "fundamental_service.release.publication_codec",
@@ -3165,7 +3188,6 @@
         "fundamental_service.fiscal_history_backup",
         "fundamental_service.fiscal_preparation_ports",
         "fundamental_service.fiscal_published",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.fiscal_source_classification",
         "fundamental_service.fiscal_source_closure",
         "fundamental_service.fiscal_source_producer_runtime",
@@ -3191,6 +3213,7 @@
         "fundamental_service.public_acquisition",
         "fundamental_service.public_admission",
         "fundamental_service.quarterly_mapping",
+        "fundamental_service.release.fiscal_releases",
         "fundamental_service.release_runner",
         "fundamental_service.sec_capture",
         "fundamental_service.segment_publications",
@@ -3347,7 +3370,6 @@
         "fundamental_service.annual_discovery_service",
         "fundamental_service.fiscal_discovery",
         "fundamental_service.fiscal_focus_witness",
-        "fundamental_service.fiscal_release_runtime",
         "fundamental_service.fiscal_source_closure",
         "fundamental_service.fiscal_source_runner",
         "fundamental_service.fiscal_source_validation",
@@ -3356,6 +3378,7 @@
         "fundamental_service.ingestion",
         "fundamental_service.public_source",
         "fundamental_service.quarterly_mapping",
+        "fundamental_service.release.fiscal_release_runtime",
         "fundamental_service.sec_capture",
         "fundamental_service.sec_classification_snapshot",
         "fundamental_service.sec_classification_source",
@@ -3512,10 +3535,7 @@
         "fundamental_service.fiscal_registry_runner",
         "fundamental_service.fiscal_registry_runtime",
         "fundamental_service.fiscal_release_contracts",
-        "fundamental_service.fiscal_release_recovery",
         "fundamental_service.fiscal_release_runner",
-        "fundamental_service.fiscal_release_runtime",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.fiscal_source_accounting_policy",
         "fundamental_service.fiscal_source_accounting_policy_contracts",
         "fundamental_service.fiscal_source_classification",
@@ -3613,6 +3633,9 @@
         "fundamental_service.registered_noncontrolling_equity",
         "fundamental_service.registered_revenue",
         "fundamental_service.registered_statement_rows",
+        "fundamental_service.release.fiscal_release_recovery",
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.release.fiscal_releases",
         "fundamental_service.release.publication_codec",
         "fundamental_service.release_runner",
         "fundamental_service.replay",
@@ -3710,8 +3733,6 @@
         "fundamental_service.fiscal_registry_runner",
         "fundamental_service.fiscal_registry_runtime",
         "fundamental_service.fiscal_release_runner",
-        "fundamental_service.fiscal_release_runtime",
-        "fundamental_service.fiscal_releases",
         "fundamental_service.fiscal_source_accounting_policy",
         "fundamental_service.fiscal_source_accounting_policy_contracts",
         "fundamental_service.fiscal_source_classification",
@@ -3757,6 +3778,8 @@
         "fundamental_service.quarterly_mapping",
         "fundamental_service.quote_capture",
         "fundamental_service.regulatory_validation",
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.release.fiscal_releases",
         "fundamental_service.release_runner",
         "fundamental_service.replay",
         "fundamental_service.sec_capture",
@@ -3798,10 +3821,10 @@
         "fundamental_service.app",
         "fundamental_service.equity_coverage",
         "fundamental_service.fiscal_preparation_runtime",
-        "fundamental_service.fiscal_release_runtime",
         "fundamental_service.fiscal_runtime",
         "fundamental_service.fiscal_source_producer_runtime",
         "fundamental_service.preparation_runner",
+        "fundamental_service.release.fiscal_release_runtime",
         "fundamental_service.statement_preparation"
       ],
       "module": "fundamental_service.source_acquisition",
@@ -4360,6 +4383,11 @@
   "package_root": "fundamental-service/src/fundamental_service",
   "protocol": "issue696-fundamental-module-capability-map-v1",
   "selected_boundary": {
+    "allowed_dependency_direction": [
+      "release runtime/service -> fiscal candidate and projection owners",
+      "release runtime/service -> shared fiscal/data release contracts",
+      "release runtime/service -> existing persistence/runtime adapters for this incremental slice"
+    ],
     "caller_paths": [
       "fundamental-service/scripts/transfer_retained_annual_release.py",
       "fundamental-service/src/fundamental_service/app.py",
@@ -4367,64 +4395,81 @@
       "fundamental-service/src/fundamental_service/automatic_data_release.py",
       "fundamental-service/src/fundamental_service/fiscal_published.py",
       "fundamental-service/src/fundamental_service/fiscal_release_recovery.py",
+      "fundamental-service/src/fundamental_service/fiscal_release_runner.py",
+      "fundamental-service/src/fundamental_service/fiscal_release_runtime.py",
       "fundamental-service/src/fundamental_service/fiscal_releases.py",
       "fundamental-service/src/fundamental_service/metadata.py",
       "fundamental-service/src/fundamental_service/persistence_recovery.py",
+      "fundamental-service/src/fundamental_service/release/fiscal_release_recovery.py",
+      "fundamental-service/src/fundamental_service/release/fiscal_release_runtime.py",
+      "fundamental-service/src/fundamental_service/release/fiscal_releases.py",
       "fundamental-service/src/fundamental_service/release_runner.py"
     ],
-    "compatibility_facade": "fundamental_service.publication_codec",
-    "direct_caller_edges_moved": [
-      "fundamental_service.application.service",
-      "fundamental_service.fiscal_published",
-      "fundamental_service.fiscal_release_recovery",
+    "compatibility_facades": [
       "fundamental_service.fiscal_releases",
-      "fundamental_service.persistence_recovery",
-      "fundamental_service.release_runner"
+      "fundamental_service.fiscal_release_runtime",
+      "fundamental_service.fiscal_release_recovery"
     ],
-    "from": "fundamental_service.publication_codec",
+    "contracts_owner": "fundamental_service.fiscal_release_contracts remains the shared typed release-contract surface because statement readers and release runtime both consume it.",
+    "forbidden_dependency_direction": [
+      "release implementation -> root compatibility facade for its own moved module",
+      "migrated production callers -> root compatibility facade where exact owner imports have moved"
+    ],
+    "from": [
+      "fundamental_service.fiscal_releases",
+      "fundamental_service.fiscal_release_runtime",
+      "fundamental_service.fiscal_release_recovery"
+    ],
     "graph_after": {
+      "all_cycle_edges": 0,
+      "edges": 2234,
+      "modules": 310,
+      "runtime_edges": 2229
+    },
+    "graph_before": {
       "all_cycle_edges": 0,
       "edges": 2231,
       "modules": 307,
       "runtime_edges": 2226
     },
-    "graph_before": {
-      "all_cycle_edges": 0,
-      "edges": 2230,
-      "modules": 305,
-      "runtime_edges": 2225
-    },
-    "implementation_dependencies_moved": [
-      "fundamental_service.data_releases",
-      "fundamental_service.fiscal_release_contracts",
-      "fundamental_service.serialization"
+    "moved_implementation_modules": [
+      "fiscal_releases.py",
+      "fiscal_release_runtime.py",
+      "fiscal_release_recovery.py"
     ],
     "owner": "release",
-    "production_callers": [
-      "fundamental_service.application.service",
-      "fundamental_service.fiscal_published",
-      "fundamental_service.fiscal_release_recovery",
-      "fundamental_service.fiscal_releases",
-      "fundamental_service.persistence_recovery",
-      "fundamental_service.publication_codec",
-      "fundamental_service.release_runner"
+    "prior_slice": {
+      "merge_sha": "dfaea1c4feaee3bb3f456c31f453a95b5a720780",
+      "moved_module": "fundamental_service.publication_codec",
+      "pr": 765,
+      "target_owner": "fundamental_service.release"
+    },
+    "production_callers_moved": [
+      "fundamental_service.fiscal_release_runner",
+      "fundamental_service.release_runner",
+      "fundamental_service.persistence_recovery"
     ],
     "public_characterization": [
+      "tests/test_fiscal_release_owner.py",
+      "tests/test_fiscal_release_deadline_errors.py",
+      "tests/test_fiscal_service_integration.py",
       "tests/test_fiscal_releases.py",
       "tests/test_published_statement_serving.py",
       "tests/test_persistence_recovery_trust.py",
-      "tests/test_publication_codec_owner.py"
+      "tests/test_fiscal_runtime.py"
     ],
-    "qualification": "V76 annual executing closure unchanged because publication_codec.py is not a pinned executing source; release suite digest changes and requires fresh release trust identity",
-    "release_suite_digest_after": "eafc1f0d59ced39da20573390dcaab1b65d85962fec8fdc15ff6d0d2f4eed370",
-    "release_suite_digest_before": "49650b536c50b049f29cbf8a1f79a8a476a6597a0f0cdc4072e1c3c012356cb8",
-    "rollback": "restore direct imports and remove release/publication_codec.py and its facade prohibition before merge",
-    "to": "fundamental_service.release.publication_codec",
-    "v76_pinned_caller_reason": "These three source files are in the V76 executing-source closure and remain on the original compatibility import path in this slice. Their bytes are unchanged, and the compatibility module delegates to the release-owned implementation.",
+    "qualification": "The three moved fiscal release implementation files are outside V76's 92-source annual closure. Preserve app.py's pinned bytes. The global automatic release suite digest changes and requires fresh release trust identity.",
+    "release_suite_digest_after": "582ba5cfec3f1736a9a31ccf4d33efb98f31c0c43d890fba4782b37bedabf777",
+    "release_suite_digest_before": "eafc1f0d59ced39da20573390dcaab1b65d85962fec8fdc15ff6d0d2f4eed370",
+    "rollback": "restore the three implementation files and direct callers to their prior paths, remove release-package facades and boundary prohibitions, then restore the prior map/ledger blobs",
+    "to": [
+      "fundamental_service.release.fiscal_releases",
+      "fundamental_service.release.fiscal_release_runtime",
+      "fundamental_service.release.fiscal_release_recovery"
+    ],
+    "v76_pinned_caller_reason": "app.py is a V76 executing-source member and keeps its old import path through the compatibility facade. The moved release implementation modules are outside the V76 closure.",
     "v76_pinned_compatibility_callers": [
-      "fundamental_service.app",
-      "fundamental_service.automatic_data_release",
-      "fundamental_service.metadata"
+      "fundamental_service.app"
     ]
   }
 }
