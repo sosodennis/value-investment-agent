@@ -173,7 +173,7 @@ class AutomaticMarketSourceTemplateV1(StrictModel):
         if len({item.uri_template for item in self.terms}) != len(self.terms):
             raise ValueError("market source template repeats a terms URI")
         if self.kind == "reference":
-            from .market_reference import ReferenceMetric
+            from .capabilities.source.api import ReferenceMetric
 
             TypeAdapter(ReferenceMetric).validate_python(self.metric_id)
         return self

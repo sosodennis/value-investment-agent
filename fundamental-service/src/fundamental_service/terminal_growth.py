@@ -1,15 +1,17 @@
 """Source-neutral stable-growth policy; this is an assumption, not a forecast."""
 
+from __future__ import annotations
+
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .contracts import MarketPolicyEvidenceV1, StrictModel, TraceV1
-from .macro_series import (
+from .capabilities.source.api import (
+    MacroObservationV1,
     MacroSeriesVintageV1,
-    NominalGdpGrowthCeilingV1,
     select_macro_vintage,
 )
 from .market_source_selection import (
@@ -20,6 +22,95 @@ from .market_source_selection import (
 from .numerical_policy import using_valuation_context
 from .serialization import sha256_digest
 from .capabilities.source.api import SourceAdmissionV1
+
+
+class NominalGdpGrowthCeilingV1(BaseModel):
+    """Versioned deterministic derivation from a source-neutral GDP vintage."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    policy_version: str = "nominal-gdp-cagr-ceiling-v1"
+    vintage_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    valuation_at: datetime
+    available_at: datetime
+    start_year: int
+    end_year: int
+    start_value: Decimal = Field(gt=0)
+    end_value: Decimal = Field(gt=0)
+    horizon_years: int = Field(gt=0)
+    nominal_gdp_cagr: Decimal
+    content_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+    @classmethod
+    @using_valuation_context
+    def derive(
+        cls,
+        vintage: MacroSeriesVintageV1,
+        *,
+        valuation_at: datetime,
+        horizon_years: int = 10,
+    ) -> NominalGdpGrowthCeilingV1:
+        if (
+            vintage.series_id != "us.nominal_gdp"
+            or vintage.unit != "USD millions"
+            or vintage.frequency != "annual"
+        ):
+            raise ValueError("GDP ceiling requires the canonical nominal GDP series")
+        if valuation_at.tzinfo is None or valuation_at.utcoffset() is None:
+            raise ValueError("valuation timestamp must include a timezone")
+        valuation_at = valuation_at.astimezone(UTC)
+        available_at = vintage.available_at.astimezone(UTC)
+        if available_at > valuation_at:
+            raise ValueError("GDP vintage is unavailable at the valuation timestamp")
+        if horizon_years < 1:
+            raise ValueError("GDP ceiling horizon must be positive")
+        eligible: dict[int, MacroObservationV1] = {}
+        for item in vintage.observations:
+            if (
+                item.period_start.month == 1
+                and item.period_start.day == 1
+                and item.period_end.month == 12
+                and item.period_end.day == 31
+                and item.period_start.year == item.period_end.year
+                and item.period_end <= valuation_at.date()
+            ):
+                eligible[item.period_end.year] = item
+        if not eligible:
+            raise ValueError("GDP vintage has no annual observation by valuation date")
+        end_year = max(eligible)
+        start_year = end_year - horizon_years
+        if start_year not in eligible:
+            raise ValueError("GDP vintage lacks a complete nominal GDP horizon")
+        if any(year not in eligible for year in range(start_year, end_year + 1)):
+            raise ValueError("GDP vintage has a gap in the nominal GDP horizon")
+        start_value, end_value = eligible[start_year].value, eligible[end_year].value
+        if start_value <= 0 or end_value <= 0:
+            raise ValueError("GDP ceiling endpoints must be positive")
+        growth = (end_value / start_value) ** (Decimal(1) / Decimal(horizon_years)) - 1
+        payload = {
+            "policy_version": "nominal-gdp-cagr-ceiling-v1",
+            "vintage_digest": vintage.content_digest,
+            "valuation_at": valuation_at,
+            "available_at": available_at,
+            "start_year": start_year,
+            "end_year": end_year,
+            "start_value": start_value,
+            "end_value": end_value,
+            "horizon_years": horizon_years,
+            "nominal_gdp_cagr": growth,
+        }
+        return cls.model_validate({**payload, "content_digest": sha256_digest(payload)})
+
+    @model_validator(mode="after")
+    def digest_matches(self) -> NominalGdpGrowthCeilingV1:
+        if self.valuation_at.tzinfo is None or self.valuation_at.utcoffset() is None:
+            raise ValueError("valuation timestamp must include a timezone")
+        if self.available_at.tzinfo is None or self.available_at.utcoffset() is None:
+            raise ValueError("GDP vintage availability must include a timezone")
+        expected = sha256_digest(self.model_dump(exclude={"content_digest"}))
+        if expected != self.content_digest:
+            raise ValueError("GDP ceiling digest does not match content")
+        return self
 
 
 class TerminalGrowthPlanV1(StrictModel):

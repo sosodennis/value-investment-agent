@@ -243,17 +243,16 @@
   "schema_version": 1,
   "capability_api_boundaries": [
     {
-      "name": "source",
-      "public_api": "fundamental_service.capabilities.source.api",
-      "implementation_modules": [
-        "fundamental_service.capabilities.source.source_admission",
-        "fundamental_service.capabilities.source.source_admission_evidence",
-        "fundamental_service.capabilities.source.source_evidence"
-      ],
       "compatibility_facades": [
+        "fundamental_service.bea_source",
+        "fundamental_service.damodaran_source",
+        "fundamental_service.macro_series",
+        "fundamental_service.market_reference",
+        "fundamental_service.sofr_source",
         "fundamental_service.source_admission",
         "fundamental_service.source_admission_evidence",
-        "fundamental_service.source_evidence"
+        "fundamental_service.source_evidence",
+        "fundamental_service.treasury_source"
       ],
       "external_callers": [
         "fundamental_service.application.service",
@@ -261,11 +260,14 @@
         "fundamental_service.automatic_market_policy",
         "fundamental_service.automatic_market_policy_evidence",
         "fundamental_service.free_source_policy",
+        "fundamental_service.industry_capital",
+        "fundamental_service.issuer_market_policy_plan",
         "fundamental_service.issuer_market_preparation",
         "fundamental_service.market_policy_deployment",
         "fundamental_service.market_reference_evidence",
         "fundamental_service.market_reference_selection",
         "fundamental_service.market_source_selection",
+        "fundamental_service.original_source_plan",
         "fundamental_service.public_acquisition",
         "fundamental_service.public_admission",
         "fundamental_service.quote_admission",
@@ -277,6 +279,20 @@
         "fundamental_service.terminal_growth",
         "fundamental_service.terminal_growth_evidence"
       ],
+      "implementation_modules": [
+        "fundamental_service.capabilities.source.providers.bea_source",
+        "fundamental_service.capabilities.source.providers.damodaran_source",
+        "fundamental_service.capabilities.source.providers.macro_series",
+        "fundamental_service.capabilities.source.providers.market_reference",
+        "fundamental_service.capabilities.source.providers.sofr_source",
+        "fundamental_service.capabilities.source.providers.treasury_source",
+        "fundamental_service.capabilities.source.public_source_catalog",
+        "fundamental_service.capabilities.source.source_admission",
+        "fundamental_service.capabilities.source.source_admission_evidence",
+        "fundamental_service.capabilities.source.source_capture",
+        "fundamental_service.capabilities.source.source_evidence"
+      ],
+      "name": "source",
       "pinned_compatibility_callers": [
         "fundamental_service.app",
         "fundamental_service.automatic_data_release",
@@ -287,7 +303,8 @@
         "fundamental_service.sec_jurisdiction_source",
         "fundamental_service.statement_issuer_scope"
       ],
-      "pinned_manifest": "docs/acceptance/issue-500-evidence/retained-execution-v76/official/qualification-executing-sources.json"
+      "pinned_manifest": "docs/acceptance/issue-500-evidence/retained-execution-v76/official/qualification-executing-sources.json",
+      "public_api": "fundamental_service.capabilities.source.api"
     }
   ]
 }

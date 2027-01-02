@@ -2,44 +2,36 @@
 
 from typing import Literal
 
-from .bea_source import (
+from .capabilities.source.api import (
     BEA_CURRENT_GDP_PROFILE,
     BEA_CURRENT_GDP_SOURCE,
     BEA_GDP_PROFILE,
     BEA_GDP_TERMS,
-    BeaCurrentNominalGdpProvider,
-    BeaNominalGdpVintageProvider,
-)
-from .damodaran_source import (
     DAMODARAN_BETA_PROFILE,
     DAMODARAN_CAPITAL_PROFILE,
     DAMODARAN_COUNTRY_CURRENT_PROFILE,
     DAMODARAN_COUNTRY_PROFILE,
     DAMODARAN_SOURCE,
     DAMODARAN_TERMS,
-    DamodaranReferenceProvider,
-)
-from .macro_series import MacroSeriesProviderPort
-from .market_reference import MarketReferenceProviderPort
-from .capabilities.source.api import (
-    SourceUsePolicyV1,
-    SourceUseRuleV1,
-    TermsRequirementV1,
-)
-from .terms_content import HtmlTermsScopeV1
-from .sofr_source import (
     NEW_YORK_FED_SOFR_PROFILE,
     NEW_YORK_FED_SOFR_SOURCE,
     NEW_YORK_FED_TERMS,
-    NewYorkFedSofrVintageProvider,
-)
-from .treasury_source import (
     TREASURY_PROFILE,
     TREASURY_SOURCE,
     TREASURY_TERMS,
-    AlfredTreasuryVintageProvider,
+    BeaCurrentNominalGdpProvider,
+    BeaNominalGdpVintageProvider,
+    DamodaranReferenceProvider,
+    MacroSeriesProviderPort,
+    MarketReferenceProviderPort,
+    NewYorkFedSofrVintageProvider,
+    SourceUsePolicyV1,
+    SourceUseRuleV1,
     TreasuryParYieldVintageProvider,
+    AlfredTreasuryVintageProvider,
+    TermsRequirementV1,
 )
+from .terms_content import HtmlTermsScopeV1
 
 DAMODARAN_USE_URI = (
     "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datahistory.html"

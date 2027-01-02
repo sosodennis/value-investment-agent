@@ -12,7 +12,7 @@ from .market_reference_selection import (
     IssuerMarketReferenceSelectionV1,
     MarketReferenceSelectionError,
 )
-from .market_reference import ReferenceMetric
+from .capabilities.source.api import ReferenceMetric
 from .numerical_policy import using_valuation_context
 from .serialization import sha256_digest
 

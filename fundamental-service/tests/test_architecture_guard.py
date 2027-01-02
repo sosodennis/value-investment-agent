@@ -319,6 +319,81 @@ def test_capability_api_boundary_rejects_facade_and_private_import_spellings(
     assert not failures
 
 
+def test_source_provider_boundary_rejects_facade_and_private_import_spellings(
+    tmp_path,
+):
+    import json
+    import runpy
+
+    package = tmp_path / "fundamental_service"
+    providers = package / "capabilities/source/providers"
+    providers.mkdir(parents=True)
+    (package / "macro_series.py").write_text("value = 1\n")
+    (providers / "macro_series.py").write_text("value = 1\n")
+    (package / "capabilities/source/api.py").write_text("value = 1\n")
+    (package / "market_source_selection.py").write_text(
+        "from .capabilities.source.api import MacroSeriesVintageV1\n"
+    )
+    (package / "app.py").write_text("from .macro_series import MacroSeriesVintageV1\n")
+
+    contract_path = tmp_path / "architecture-import-contract.json"
+    contract_path.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "active_legacy_cycle_edges": [],
+                "forbidden_edges": [],
+                "capability_api_boundaries": [
+                    {
+                        "name": "source",
+                        "public_api": "fundamental_service.capabilities.source.api",
+                        "implementation_modules": [
+                            "fundamental_service.capabilities.source.providers.macro_series"
+                        ],
+                        "compatibility_facades": ["fundamental_service.macro_series"],
+                        "external_callers": [
+                            "fundamental_service.market_source_selection"
+                        ],
+                    }
+                ],
+            }
+        )
+    )
+    root = Path(__file__).resolve().parents[1]
+    guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+
+    failures, _ = guard["check"](package, contract_path)
+    assert not failures
+
+    (package / "market_source_selection.py").write_text(
+        "from .macro_series import MacroSeriesVintageV1\n"
+    )
+    failures, _ = guard["check"](package, contract_path)
+    assert any("bypasses capability API" in failure for failure in failures)
+
+    (package / "market_source_selection.py").write_text(
+        "from .capabilities.source.providers.macro_series import MacroSeriesVintageV1\n"
+    )
+    failures, _ = guard["check"](package, contract_path)
+    assert any("bypasses capability API" in failure for failure in failures)
+
+    (providers / "macro_series.py").write_text(
+        "from ....macro_series import MacroSeriesVintageV1\n"
+    )
+    (package / "market_source_selection.py").write_text(
+        "from .capabilities.source.api import MacroSeriesVintageV1\n"
+    )
+    failures, _ = guard["check"](package, contract_path)
+    assert any(
+        "implementation imports compatibility facade" in failure for failure in failures
+    )
+
+    (package / "app.py").write_text("from .macro_series import MacroSeriesVintageV1\n")
+    (providers / "macro_series.py").write_text("value = 1\n")
+    failures, _ = guard["check"](package, contract_path)
+    assert not failures
+
+
 @pytest.mark.parametrize(
     "module",
     ["source_plan_contracts", "current_preparation", "original_source_plan"],

@@ -8,8 +8,11 @@ from pydantic import AwareDatetime, Field, TypeAdapter, model_validator
 
 from .contracts import StrictModel
 from .data_releases import ArtifactRefV1
-from .macro_series import MacroSeriesProviderPort
-from .market_reference import MarketReferenceProviderPort, ReferenceMetric
+from .capabilities.source.api import (
+    MacroSeriesProviderPort,
+    MarketReferenceProviderPort,
+    ReferenceMetric,
+)
 from .public_acquisition import PublicSourceAcquisitionEvidenceV1
 from .quote_admission import (
     QUOTE_ADMISSION_ROLE,

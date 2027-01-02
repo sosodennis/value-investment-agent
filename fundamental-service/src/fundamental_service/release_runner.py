@@ -87,8 +87,10 @@ from .equity_dilution import (
     compute_treasury_stock_dilution,
 )
 from .quote_providers import QuoteSourceProviderPort
-from .macro_series import MacroSeriesProviderPort
-from .market_reference import MarketReferenceProviderPort
+from .capabilities.source.api import (
+    MacroSeriesProviderPort,
+    MarketReferenceProviderPort,
+)
 from .industry_capital import requires_industry_capital_plan
 from .issuer_identity import IdentityResolutionError
 from .sec_identity_resolution import (

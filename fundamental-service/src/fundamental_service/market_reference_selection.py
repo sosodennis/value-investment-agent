@@ -11,7 +11,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .contracts import MarketPolicyEvidenceV1, TraceV1
-from .market_reference import (
+from .capabilities.source.api import (
     MarketReferenceVintageV1,
     ReferenceMetric,
     ReferenceRowV1,
