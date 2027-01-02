@@ -332,6 +332,21 @@ _CLEAN_SYMBOL_CUTOVER_V79_CHANGED_SOURCES = frozenset(
         "quarterly_mapping.py",
     }
 )
+_CLEAN_SYMBOL_CUTOVER_V80_QUALIFICATION_SHA256 = (
+    "7ab1e4c3a2fc58dffb54b95a8a1bb29d19c26196397952a899a99b65810c665f"
+)
+_CLEAN_SYMBOL_CUTOVER_V80_CHANGED_SOURCES = frozenset(
+    {
+        "app.py",
+        "automatic_data_release.py",
+        "automatic_mapping.py",
+        "equity_award_evidence.py",
+        "facts.py",
+        "metadata.py",
+        "quarterly_mapping.py",
+        "source_acquisition.py",
+    }
+)
 _APPROVED = object()
 
 
@@ -441,6 +456,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue500-original31b-execution-v77",
         "issue500-original31b-execution-v78",
         "issue500-original31b-execution-v79",
+        "issue500-original31b-execution-v80",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -1934,10 +1950,31 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         or sha256_digest(v79.executing_sources) != v79.executing_closure_digest
     ):
         raise _unavailable()
+    v80_path = path.with_name("retained-annual-mapping-31b-execution-500-v80.json")
+    v80_raw = v80_path.read_bytes()
+    if (
+        hashlib.sha256(v80_raw).hexdigest()
+        != _CLEAN_SYMBOL_CUTOVER_V80_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v80 = RetainedAnnualExecutionQualificationV1.model_validate_json(v80_raw)
+    if (
+        v80.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v80.qualification_id != "issue500-original31b-execution-v80"
+        or v80.executing_sources.keys() != v79.executing_sources.keys()
+        or {
+            name
+            for name, digest in v79.executing_sources.items()
+            if v80.executing_sources[name] != digest
+        }
+        != _CLEAN_SYMBOL_CUTOVER_V80_CHANGED_SOURCES
+        or sha256_digest(v80.executing_sources) != v80.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=v79.executing_sources,
+        executing_sources=v80.executing_sources,
     )
     policy._require_current()
     return policy
