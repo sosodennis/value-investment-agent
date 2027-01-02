@@ -1,11 +1,16 @@
+import hashlib
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-import hashlib
 
 import pytest
-
 from fundamental_service.application.service import ServiceError
+from fundamental_service.capabilities.source.providers.damodaran_source import (
+    DamodaranReferenceProvider,
+)
+from fundamental_service.capabilities.source.source_admission import (
+    admit_reference_source,
+)
 from fundamental_service.contracts import ValuationEvidenceReadRequestV1
 from fundamental_service.data_releases import (
     ArtifactRefV1,
@@ -28,8 +33,6 @@ from fundamental_service.policies import (
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from test_preparation_runner import _fixture, _reviewed_candidate
 from test_source_admission import _reference_policy, _source, _terms
-from fundamental_service.source_admission import admit_reference_source
-from fundamental_service.damodaran_source import DamodaranReferenceProvider
 from test_source_admission_evidence import _packet
 
 
@@ -243,8 +246,8 @@ def test_release_canary_checks_the_same_policy_authority_and_source_value(
 ):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from fundamental_service.data_releases import sign_data_release_verification
-    from fundamental_service.release_runner import DataReleaseCanaryRunner
     from fundamental_service.quote_sources import default_quote_providers
+    from fundamental_service.release_runner import DataReleaseCanaryRunner
 
     fixture = _fixture(tmp_path)
     candidate, base_canary = _reviewed_candidate(fixture)

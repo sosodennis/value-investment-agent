@@ -7,33 +7,35 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_DOWN, Decimal, localcontext
 
 import pytest
-
-from fundamental_service.damodaran_source import (
+from fundamental_service.capabilities.source.providers.damodaran_source import (
     DAMODARAN_CAPITAL_PROFILE,
     DAMODARAN_SOURCE,
     DAMODARAN_TERMS,
     DamodaranReferenceProvider,
 )
-from fundamental_service.free_source_policy import free_market_source_policy
-from fundamental_service.market_reference import (
+from fundamental_service.capabilities.source.providers.market_reference import (
     MarketReferenceProviderPort,
     MarketReferenceVintageV1,
     ReferenceMetric,
     ReferenceRowV1,
     reproduce_reference_vintage,
 )
-from fundamental_service.market_reference_selection import (
-    MarketReferenceSelectionPolicyV1,
-    select_market_reference,
-)
-from fundamental_service.serialization import canonical_bytes
-from fundamental_service.source_admission import (
+from fundamental_service.capabilities.source.source_admission import (
     SourceUsePolicyV1,
     SourceUseRuleV1,
     TermsRequirementV1,
     admit_reference_source,
 )
-from fundamental_service.source_evidence import RetainedSourceV1, SourceArtifactV1
+from fundamental_service.capabilities.source.source_evidence import (
+    RetainedSourceV1,
+    SourceArtifactV1,
+)
+from fundamental_service.free_source_policy import free_market_source_policy
+from fundamental_service.market_reference_selection import (
+    MarketReferenceSelectionPolicyV1,
+    select_market_reference,
+)
+from fundamental_service.serialization import canonical_bytes
 from reference_source_fixtures import capital_xls
 
 CAPTURE = datetime(2026, 11, 12, tzinfo=UTC)

@@ -6,27 +6,32 @@ from email.message import Message
 from pathlib import Path
 
 import pytest
-from fundamental_service.public_source import (
-    PublicSourceAdapter,
-    fundamental_source_register,
+from fundamental_service.capabilities.source.providers.macro_series import (
+    MacroObservationV1,
+    MacroSeriesProviderPort,
+    MacroSeriesVintageV1,
+    reproduce_macro_vintage,
 )
-from fundamental_service.public_source_catalog import PUBLIC_SOURCE_SPECS
-from fundamental_service.source_capture import (
+from fundamental_service.capabilities.source.public_source_catalog import (
+    PUBLIC_SOURCE_SPECS,
+)
+from fundamental_service.capabilities.source.source_capture import (
     ProvidedAvailabilityCaptureProfile,
     PublicSourceRegistration,
     PublicSourceSpec,
     ReproducedMacroCaptureProfile,
     SourceCaptureTimes,
 )
+from fundamental_service.capabilities.source.source_evidence import (
+    RetainedSourceV1,
+    SourceArtifactV1,
+)
 from fundamental_service.contracts import SourceRole
-from fundamental_service.macro_series import (
-    MacroObservationV1,
-    MacroSeriesProviderPort,
-    MacroSeriesVintageV1,
-    reproduce_macro_vintage,
+from fundamental_service.public_source import (
+    PublicSourceAdapter,
+    fundamental_source_register,
 )
 from fundamental_service.snapshots import LegalSource, SnapshotError, SourceRegister
-from fundamental_service.source_evidence import RetainedSourceV1, SourceArtifactV1
 from treasury_source_fixtures import ALFRED_CSV, ALFRED_URI, TREASURY_URI, TREASURY_XML
 
 

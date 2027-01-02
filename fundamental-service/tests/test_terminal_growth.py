@@ -3,19 +3,21 @@ from datetime import UTC, datetime, timedelta
 from decimal import Context, Decimal, Inexact, localcontext
 
 import pytest
-from pydantic import ValidationError
-
+from fundamental_service.capabilities.source.source_admission import (
+    SourceUsePolicyV1,
+    admit_macro_source,
+)
 from fundamental_service.market_source_selection import (
-    MarketSourceError,
     USD_RISK_FREE_POLICY,
+    MarketSourceError,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.source_admission import SourceUsePolicyV1, admit_macro_source
 from fundamental_service.terminal_growth import (
     TerminalGrowthPlanV1,
     select_terminal_growth,
     terminal_growth_evidence,
 )
+from pydantic import ValidationError
 from test_market_source_binding import DatedJsonRateProvider, _dated_inputs
 
 AT = datetime(2026, 3, 1, tzinfo=UTC)

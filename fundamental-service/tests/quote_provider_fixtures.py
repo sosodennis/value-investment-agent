@@ -1,30 +1,29 @@
 """Synthetic quote format used to exercise provider substitution."""
 
-from hashlib import sha256
-from decimal import Decimal
 from dataclasses import replace
+from decimal import Decimal
+from hashlib import sha256
 
-from pydantic import BaseModel, ConfigDict, Field
-
-from fundamental_service.equity_dilution import CommonShareQuoteV1
-from fundamental_service.quote_providers import QuoteSourceRequestV1
-from fundamental_service.quote_sources import default_quote_providers
-from fundamental_service.quote_admission import (
-    QUOTE_ADMISSION_ROLE,
-    QUOTE_TERMS_ROLE,
-    QUOTE_METRIC,
-    QUOTE_POPULATION,
-    admit_quote_source,
-)
-from fundamental_service.data_releases import ArtifactRefV1, DataReleaseManifestV1
-from fundamental_service.free_source_policy import free_market_source_policy
-from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.source_admission import (
+from fundamental_service.capabilities.source.source_admission import (
     SourceUsePolicyV1,
     SourceUseRuleV1,
     TermsRequirementV1,
 )
-from fundamental_service.source_evidence import RetainedSourceV1
+from fundamental_service.capabilities.source.source_evidence import RetainedSourceV1
+from fundamental_service.data_releases import ArtifactRefV1, DataReleaseManifestV1
+from fundamental_service.equity_dilution import CommonShareQuoteV1
+from fundamental_service.free_source_policy import free_market_source_policy
+from fundamental_service.quote_admission import (
+    QUOTE_ADMISSION_ROLE,
+    QUOTE_METRIC,
+    QUOTE_POPULATION,
+    QUOTE_TERMS_ROLE,
+    admit_quote_source,
+)
+from fundamental_service.quote_providers import QuoteSourceRequestV1
+from fundamental_service.quote_sources import default_quote_providers
+from fundamental_service.serialization import canonical_bytes, sha256_digest
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class _SyntheticQuote(BaseModel):

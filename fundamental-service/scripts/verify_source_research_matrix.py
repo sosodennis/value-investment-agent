@@ -7,25 +7,28 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Literal, get_args
 
-from pydantic import BaseModel, ConfigDict, TypeAdapter
-
+from fundamental_service.capabilities.source.providers.market_reference import (
+    ReferenceMetric,
+)
+from fundamental_service.capabilities.source.public_source_catalog import (
+    default_public_source_registrations,
+)
+from fundamental_service.capabilities.source.source_admission import SourceUsePolicyV1
+from fundamental_service.capabilities.source.source_capture import (
+    ReproducedMacroCaptureProfile,
+)
 from fundamental_service.contracts import SecSourceRequestV1
 from fundamental_service.free_source_policy import (
     default_macro_providers,
     default_reference_providers,
 )
-from fundamental_service.market_reference import ReferenceMetric
 from fundamental_service.public_acquisition import PublicSourceAcquisition
-from fundamental_service.public_source_catalog import (
-    default_public_source_registrations,
-)
 from fundamental_service.quote_capture import quote_preparation_source_adapter
 from fundamental_service.quote_sources import default_quote_providers
 from fundamental_service.sec_source import sec_source_register
-from fundamental_service.source_admission import SourceUsePolicyV1
-from fundamental_service.source_capture import ReproducedMacroCaptureProfile
 from fundamental_service.source_use_deployment import load_runtime_source_use_policy
 from fundamental_service.terms_content import HtmlTermsScopeV1, terms_content_digest
+from pydantic import BaseModel, ConfigDict, TypeAdapter
 
 
 class MatrixModel(BaseModel):

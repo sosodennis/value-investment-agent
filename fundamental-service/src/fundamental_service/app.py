@@ -18,48 +18,28 @@ from anyio import CapacityLimiter, fail_after, to_thread
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 from src.shared.internal_services import INTERNAL_CONTRACT_VERSION
 from starlette.concurrency import run_in_threadpool
 
-from .fiscal_execution import FiscalStatementsReaderPort, PostgresFiscalStatementReads
-from .fiscal_published import PublishedFiscalStatementReader
-from .health_contracts import (
-    HealthMetricsV1,
-    HealthPrepareRequestV1,
-    HealthReadRequestV1,
-)
-from .peer_contracts import PeerComparisonV1, PeerPrepareRequestV1, PeerReadRequestV1
-from .segment_contracts import (
-    SegmentAnalysisV1,
-    SegmentPrepareRequestV1,
-    SegmentPrepareResponseV1,
-    SegmentReadRequestV1,
-)
 from .application import (
     AnnualReadDependencies,
     FundamentalApplication,
     UncertaintyRequestV1,
 )
 from .application.service import normalize_uncertainty_payload
-from .issuer_operating_release import IssuerOperatingReleaseService
-from .original_preparation import OriginalPreparation
-from .retained_annual_mapping import retained_annual_mapping_policy
-from .companyfacts_observations import CompanyFactsRoleEvidenceRequestV1
-from .enterprise_research_api import (
+from .capabilities.source.api import (
+    MacroSeriesProviderPort,
+    MarketReferenceProviderPort,
+    SourceUsePolicyV1,
+)
+from .capabilities.valuation.api import (
     EnterpriseResearchServiceRequestV1,
     EnterpriseResearchServiceResultV1,
 )
-from .parser_action_contracts import ParserBuildIdentityV1
-from .statement_contracts import (
-    AnnualStatementsReadRequestV1,
-    AnnualStatementsReadResponseV1,
-)
-from .valuation_diagnostics import (
-    ValuationDiagnosticSink,
-    diagnostic_error_code,
-    valuation_diagnostic_scope,
-)
+from .companyfacts_observations import CompanyFactsRoleEvidenceRequestV1
+from .conditional_revision import RevisionActor
+from .content_publication import configured_content_publication_access
 from .contracts import (
     CalculationArtifactV1,
     FactsReadRequestV1,
@@ -76,13 +56,6 @@ from .contracts import (
     ValuationEvidenceReadResponseV1,
     ValuationInputV1,
 )
-from pydantic import TypeAdapter
-from .serialization import canonical_bytes
-
-from .fiscal_read_contracts import FiscalReadRequestV2, FiscalReadResultV2
-from .fiscal_releases import FiscalReleaseReader
-from .fiscal_release_runtime import configured_fiscal_release_reader
-from .publication_codec import ActivePublication
 from .data_releases import (
     DataReleaseActivationRequestV1,
     DataReleaseCandidatePublishRequestV1,
@@ -90,21 +63,25 @@ from .data_releases import (
     DataReleaseTrustRootsV1,
 )
 from .facts import CanonicalFactRepository
+from .fiscal_execution import FiscalStatementsReaderPort, PostgresFiscalStatementReads
+from .fiscal_published import PublishedFiscalStatementReader
+from .fiscal_read_contracts import FiscalReadRequestV2, FiscalReadResultV2
 from .fiscal_runtime import FiscalRuntimeConfig
-from .quote_providers import QuoteSourceProviderPort
-from .quote_sources import default_quote_providers
+from .forward_evidence import (
+    ForwardEvidenceReviewRequestV1,
+    ForwardEvidenceReviewResponseV1,
+)
 from .free_source_policy import (
     default_macro_providers,
     default_reference_providers,
     free_market_source_policy,
 )
-from .macro_series import MacroSeriesProviderPort
-from .market_reference import MarketReferenceProviderPort
-from .source_admission import SourceUsePolicyV1
-from .source_use_deployment import load_runtime_source_use_policy
 from .governance import ModelInventory
-from .model_release_deployment import load_model_release_deployment
-from .conditional_revision import RevisionActor
+from .health_contracts import (
+    HealthMetricsV1,
+    HealthPrepareRequestV1,
+    HealthReadRequestV1,
+)
 from .interface.transport import (
     EmptyOperationInputV1,
     TypedFundamentalRequestEnvelopeV1,
@@ -115,7 +92,7 @@ from .interface.transport import (
     readiness_response,
     success_response,
 )
-from .content_publication import configured_content_publication_access
+from .issuer_operating_release import IssuerOperatingReleaseService
 from .metadata import (
     PostgresArtifactStore,
     PostgresCanonicalFactRepository,
@@ -123,12 +100,13 @@ from .metadata import (
     PostgresMetadataStore,
     PostgresSnapshotRepository,
 )
+from .model_release_deployment import load_model_release_deployment
 from .operations import (
     CORRELATION_HEADER,
+    REQUEST_LOG_ID_HEADER,
     OperationalMetrics,
     OperationsConfig,
     RateLimiter,
-    REQUEST_LOG_ID_HEADER,
     RequestLogContext,
     ServiceError,
     correlation_id,
@@ -136,6 +114,9 @@ from .operations import (
     guard_body_size,
     guard_execution_deadline,
 )
+from .original_preparation import OriginalPreparation
+from .parser_action_contracts import ParserBuildIdentityV1
+from .peer_contracts import PeerComparisonV1, PeerPrepareRequestV1, PeerReadRequestV1
 from .policies import (
     MetadataModelRepository,
     MetadataPolicyRepository,
@@ -148,7 +129,40 @@ from .policies import (
     initial_model_specs,
     initial_policy_records,
 )
+from .quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
+from .quarterly_mapping import (
+    QuarterlyAssetPerimeterDecisionV1,
+    QuarterlyAssetPerimeterMappingPreparationRequestV1,
+    QuarterlyCapitalFactSetPreparationRequestV1,
+    QuarterlyCashMappingDecisionV1,
+    QuarterlyCashMappingPreparationRequestV1,
+    QuarterlyCommonSharesMappingDecisionV1,
+    QuarterlyCommonSharesMappingPreparationRequestV1,
+    QuarterlyCurrentDebtMappingDecisionV1,
+    QuarterlyCurrentDebtMappingPreparationRequestV1,
+    QuarterlyHeldForSaleAssetMappingDecisionV1,
+    QuarterlyHeldForSaleAssetMappingPreparationRequestV1,
+    QuarterlyNoncontrollingInterestMappingDecisionV1,
+    QuarterlyNoncontrollingInterestMappingPreparationRequestV1,
+    QuarterlyOperatingLeaseMappingDecisionV1,
+    QuarterlyOperatingLeaseMappingPreparationRequestV1,
+    QuarterlyPreferredStockMappingDecisionV1,
+    QuarterlyPreferredStockMappingPreparationRequestV1,
+)
+from .quote_providers import QuoteSourceProviderPort
+from .quote_sources import default_quote_providers
+from .release.fiscal_release_runtime import configured_fiscal_release_reader
+from .release.fiscal_releases import FiscalReleaseReader
+from .release.publication_codec import ActivePublication
 from .replay import ArtifactStore, ReplayEnvelopeV1
+from .retained_annual_mapping import retained_annual_mapping_policy
+from .segment_contracts import (
+    SegmentAnalysisV1,
+    SegmentPrepareRequestV1,
+    SegmentPrepareResponseV1,
+    SegmentReadRequestV1,
+)
+from .serialization import canonical_bytes
 from .snapshots import (
     ContentAddressedStore,
     FilesystemContentStore,
@@ -162,35 +176,21 @@ from .source_acquisition import (
     parse_supported_filing_forms,
     parse_supported_filing_years,
 )
+from .source_use_deployment import load_runtime_source_use_policy
+from .statement_contracts import (
+    AnnualStatementsReadRequestV1,
+    AnnualStatementsReadResponseV1,
+)
 from .uncertainty import UncertaintyReportV1
+from .valuation_diagnostics import (
+    ValuationDiagnosticSink,
+    diagnostic_error_code,
+    valuation_diagnostic_scope,
+)
 from .valuation_preparation import (
     AutomaticValuationPreparationV1,
     ManualValuationOverrideRequestV1,
     bind_companyfacts_role_evidence,
-)
-from .forward_evidence import (
-    ForwardEvidenceReviewRequestV1,
-    ForwardEvidenceReviewResponseV1,
-)
-from .quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
-from .quarterly_mapping import (
-    QuarterlyCapitalFactSetPreparationRequestV1,
-    QuarterlyCommonSharesMappingDecisionV1,
-    QuarterlyCommonSharesMappingPreparationRequestV1,
-    QuarterlyCashMappingDecisionV1,
-    QuarterlyCashMappingPreparationRequestV1,
-    QuarterlyCurrentDebtMappingDecisionV1,
-    QuarterlyCurrentDebtMappingPreparationRequestV1,
-    QuarterlyOperatingLeaseMappingDecisionV1,
-    QuarterlyOperatingLeaseMappingPreparationRequestV1,
-    QuarterlyHeldForSaleAssetMappingDecisionV1,
-    QuarterlyHeldForSaleAssetMappingPreparationRequestV1,
-    QuarterlyAssetPerimeterDecisionV1,
-    QuarterlyAssetPerimeterMappingPreparationRequestV1,
-    QuarterlyNoncontrollingInterestMappingDecisionV1,
-    QuarterlyNoncontrollingInterestMappingPreparationRequestV1,
-    QuarterlyPreferredStockMappingDecisionV1,
-    QuarterlyPreferredStockMappingPreparationRequestV1,
 )
 
 LOGGER = logging.getLogger("fundamental_service")

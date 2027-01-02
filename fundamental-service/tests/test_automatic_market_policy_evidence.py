@@ -5,7 +5,6 @@ from decimal import Decimal
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
 from fundamental_service.application.service import ServiceError
 from fundamental_service.automatic_market_policy_evidence import (
     AUTOMATIC_MARKET_POLICY_REF_PREFIX,
@@ -13,6 +12,11 @@ from fundamental_service.automatic_market_policy_evidence import (
     assemble_authorized_market_policy_record,
     build_automatic_market_policy_evidence,
     load_release_automatic_market_policy,
+)
+from fundamental_service.capabilities.source.source_admission import (
+    SourceUsePolicyV1,
+    admit_macro_source,
+    admit_reference_source,
 )
 from fundamental_service.contracts import QualityStatus, ValuationEvidenceReadRequestV1
 from fundamental_service.data_releases import (
@@ -31,11 +35,6 @@ from fundamental_service.policies import (
 from fundamental_service.quote_sources import default_quote_providers
 from fundamental_service.release_runner import DataReleaseCanaryRunner
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.source_admission import (
-    SourceUsePolicyV1,
-    admit_macro_source,
-    admit_reference_source,
-)
 from test_automatic_market_policy import (
     AT,
     AlternateReferenceProvider,
@@ -47,7 +46,8 @@ from test_automatic_market_policy import (
 from test_preparation_runner import _fixture, _reviewed_candidate
 from test_release_runner import _candidate
 from test_source_admission_evidence import _packet
-from test_terminal_growth import AnnualAndDailyProvider, _inputs as macro_inputs
+from test_terminal_growth import AnnualAndDailyProvider
+from test_terminal_growth import _inputs as macro_inputs
 from test_terminal_growth_evidence import replace_metadata
 
 

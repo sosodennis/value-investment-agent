@@ -1,14 +1,13 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
 import hashlib
 import json
 import time
+from datetime import UTC, datetime, timedelta
 
 import pytest
+import test_fiscal_display_admission as display_cases
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
-from fundamental_service.fiscal_execution import PostgresFiscalStatementReads
 from fundamental_service.data_releases import (
     DataReleaseActivationCommandV1,
     DataReleaseTrustRootsV1,
@@ -18,24 +17,22 @@ from fundamental_service.fiscal_admission_history import (
     PostgresFiscalAdmissionHistory,
     ReadOnlyFiscalAdmissionHistory,
 )
+from fundamental_service.fiscal_authority_contracts import (
+    FiscalRevokeAuthorityCommandV1,
+)
 from fundamental_service.fiscal_display_runtime import build_fiscal_display_reader
+from fundamental_service.fiscal_execution import PostgresFiscalStatementReads
+from fundamental_service.fiscal_read_contracts import FiscalReadRequestV2
 from fundamental_service.fiscal_release_contracts import FiscalPublishV2
-from fundamental_service.fiscal_releases import (
+from fundamental_service.release.fiscal_releases import (
     FiscalReleaseReader,
     FiscalReleaseService,
     FiscalReleaseSigningJob,
 )
-from fundamental_service.fiscal_read_contracts import FiscalReadRequestV2
-from fundamental_service.fiscal_authority_contracts import (
-    FiscalRevokeAuthorityCommandV1,
-)
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import SnapshotError
-import test_fiscal_display_admission as display_cases
-
 from test_fiscal_admission_authority import public_key
 from test_fiscal_projection_builder import assert_frozen_candidate_projection
-
 
 environment = display_cases.environment
 protected_deployment_root = display_cases.protected_deployment_root
@@ -117,7 +114,8 @@ def release(display):
 
 def synthetic_workflow_canary_configuration(path, reader, monkeypatch):
     from contextlib import contextmanager
-    from fundamental_service import fiscal_release_runtime
+
+    from fundamental_service.release import fiscal_release_runtime
 
     path.write_bytes(
         canonical_bytes({"kind": "synthetic-full-replay-composition-test"})
@@ -164,8 +162,8 @@ def test_registry_candidate_display_release_canary_activate_both_frequencies_and
     from fundamental_service.fiscal_candidate_preparation import _CANDIDATE_OPERATION
     from fundamental_service.fiscal_published import PublishedFiscalStatementReader
     from fundamental_service.fiscal_source_closure import (
-        FiscalClosureReadBudget,
         _CLOSURE_BUDGET,
+        FiscalClosureReadBudget,
         _bind_owned_closure_budget,
     )
     from fundamental_service.metadata import _SCOPED_ARTIFACT_READS
@@ -317,11 +315,11 @@ def activation(receipt, command_id="fiscal-activate"):
 
 
 def test_closed_codec_preserves_legacy_bytes_and_rejects_unknown_or_cross_pair():
-    from fundamental_service.publication_codec import (
+    from fundamental_service.data_releases import DataReleaseError
+    from fundamental_service.release.publication_codec import (
         decode_release_manifest,
         decode_release_verification,
     )
-    from fundamental_service.data_releases import DataReleaseError
     from test_data_release_attestations import _manifest
 
     legacy = _manifest()
@@ -336,8 +334,8 @@ def test_closed_codec_preserves_legacy_bytes_and_rejects_unknown_or_cross_pair()
 
 
 def test_retry_canary_tamper_and_purpose_scope_boundaries(published, monkeypatch):
-    from fundamental_service.publication_codec import require_publication_pair
     from fundamental_service.data_releases import DataReleaseError
+    from fundamental_service.release.publication_codec import require_publication_pair
 
     display, current, service, reader, receipt = published
     pair = display.env.metadata.get_data_release_verification(receipt.manifest_digest)
@@ -362,7 +360,9 @@ def test_retry_canary_tamper_and_purpose_scope_boundaries(published, monkeypatch
     with pytest.raises(DataReleaseError, match="observation"):
         display.env.metadata.compare_and_swap_data_release(activation(receipt))
     with pytest.raises(DataReleaseError, match="signature"):
-        from fundamental_service.publication_codec import verify_fiscal_signature
+        from fundamental_service.release.publication_codec import (
+            verify_fiscal_signature,
+        )
 
         verify_fiscal_signature(
             pair.signed.model_copy(update={"signature": "0" * 128}),
@@ -402,13 +402,13 @@ def test_retry_canary_tamper_and_purpose_scope_boundaries(published, monkeypatch
 def test_authenticated_http_typed_dag_and_conditional_read(published):
     from fastapi.testclient import TestClient
     from fundamental_service.app import create_app
+    from fundamental_service.fiscal_read_contracts import FiscalReadResultV2
     from fundamental_service.operations import OperationsConfig
     from fundamental_service.testsupport import (
         TEST_SERVICE_TOKEN,
         auth_headers,
         make_internal_envelope,
     )
-    from fundamental_service.fiscal_read_contracts import FiscalReadResultV2
 
     display, _, _, reader, receipt = published
     manifest = display.env.metadata.get_data_release_manifest(receipt.manifest_digest)
@@ -491,7 +491,6 @@ def test_authenticated_fiscal_activation_and_rollback_use_worker_and_current_sco
     from threading import get_ident
 
     import httpx
-
     from fundamental_service.app import create_app
     from fundamental_service.operations import OperationsConfig
     from fundamental_service.testsupport import (
@@ -654,11 +653,12 @@ def test_same_transaction_activation_blocks_metadata_writer_then_current_refuses
     import asyncio
     from concurrent.futures import ThreadPoolExecutor, TimeoutError
     from threading import Event
+
     import asyncpg
+    from fundamental_service.data_releases import DataReleaseError
     from fundamental_service.fiscal_admission_history import (
         PostgresFiscalAdmissionHistory,
     )
-    from fundamental_service.data_releases import DataReleaseError
 
     display, _, _, reader, receipt = published
     completed = reader._consume_pinned(
@@ -731,6 +731,7 @@ def test_pointer_wait_crosses_expiry_without_activation(published):
     from concurrent.futures import ThreadPoolExecutor
     from dataclasses import replace
     from threading import Event
+
     import asyncpg
 
     display, _, _, reader, receipt = published
@@ -784,13 +785,14 @@ def test_select_only_fiscal_current_without_signing_keys(
 ):
     import os
     from dataclasses import replace
-    from fundamental_service.metadata import (
-        PostgresMetadataStore,
-        PostgresArtifactStore,
-        PostgresContentStore,
-    )
+
     from fundamental_service.fiscal_preparation_runtime import (
         build_fiscal_candidate_runtime,
+    )
+    from fundamental_service.metadata import (
+        PostgresArtifactStore,
+        PostgresContentStore,
+        PostgresMetadataStore,
     )
     from test_fiscal_candidate_read_runtime import select_only_role
     from test_fiscal_projection_builder import SyntheticRetainedSourcePort
@@ -882,27 +884,28 @@ def test_actual_backup_restore_retains_pair_and_refuses_old_epoch(published, tmp
     import asyncio
     import os
     from dataclasses import replace
-    from fundamental_service.metadata import (
-        PostgresMetadataStore,
-        PostgresArtifactStore,
-        PostgresContentStore,
-    )
-    from fundamental_service.persistence_recovery import (
-        export_backup,
-        restore_backup,
-        PersistenceBackupV2,
-        RecoveryError,
-    )
+
     from fundamental_service.fiscal_preparation_runtime import (
         build_fiscal_candidate_runtime,
     )
-    from test_fiscal_admission_history import _temporary_database
-    from test_fiscal_history_recovery import target_pin
-    from test_fiscal_projection_builder import SyntheticRetainedSourcePort
     from fundamental_service.fiscal_published import (
         PublishedFiscalStatementReader,
         prepare_published_fiscal_snapshot,
     )
+    from fundamental_service.metadata import (
+        PostgresArtifactStore,
+        PostgresContentStore,
+        PostgresMetadataStore,
+    )
+    from fundamental_service.persistence_recovery import (
+        PersistenceBackupV2,
+        RecoveryError,
+        export_backup,
+        restore_backup,
+    )
+    from test_fiscal_admission_history import _temporary_database
+    from test_fiscal_history_recovery import target_pin
+    from test_fiscal_projection_builder import SyntheticRetainedSourcePort
 
     display, _, service, reader, receipt = published
     roots = reader.trust_roots()
@@ -1043,14 +1046,15 @@ def test_protected_workflow_publish_and_exact_order_refusal(
     release, protected_deployment_root, monkeypatch
 ):
     import os
+
     from fundamental_service.automatic_data_release import (
         automatic_release_suite_digest,
     )
-    from fundamental_service.fiscal_release_runtime import (
-        FiscalReleaseRuntime,
+    from fundamental_service.release.fiscal_release_runtime import (
         FiscalReleaseInstallationV2,
-        FiscalReleaseReadConfigurationV1,
         FiscalReleaseOrderV2,
+        FiscalReleaseReadConfigurationV1,
+        FiscalReleaseRuntime,
         release_workflow_configuration_digest,
     )
     from test_fiscal_candidate_preparation import key_file
@@ -1147,6 +1151,7 @@ def test_protected_workflow_publish_and_exact_order_refusal(
     path.write_bytes(canonical_bytes(order))
 
     from contextlib import contextmanager
+
     from fundamental_service.metadata import _ScopeActor
 
     publication = FiscalReleaseService.open_publication
@@ -1191,11 +1196,12 @@ def test_same_transaction_revoke_writer_waits_and_old_observation_refuses(
     import asyncio
     from concurrent.futures import ThreadPoolExecutor, TimeoutError
     from threading import Event
-    from fundamental_service.metadata import PostgresMetadataStore
+
     from fundamental_service.fiscal_admission_history import (
-        PostgresFiscalAdmissionHistory,
         FiscalControlBindingV1,
+        PostgresFiscalAdmissionHistory,
     )
+    from fundamental_service.metadata import PostgresMetadataStore
 
     display, current, _, reader, receipt = published
     completed = reader._consume_pinned(
@@ -1270,11 +1276,12 @@ def test_recovery_table_fence_waits_for_same_transaction_activation(
     import asyncio
     from concurrent.futures import ThreadPoolExecutor, TimeoutError
     from threading import Event
+
     import asyncpg
     from fundamental_service.fiscal_admission_history import (
         PostgresFiscalAdmissionHistory,
     )
-    from fundamental_service.persistence_recovery import _lock, _installed_tables
+    from fundamental_service.persistence_recovery import _installed_tables, _lock
 
     display, _, _, reader, receipt = published
     completed = reader._consume_pinned(
@@ -1440,14 +1447,15 @@ def test_closed_release_cuts_own_metadata_scopes_and_restore_ambient_context(
     monkeypatch,
 ):
     from contextlib import contextmanager
+
     from fundamental_service.fiscal_candidate_preparation import _CANDIDATE_OPERATION
     from fundamental_service.fiscal_source_closure import (
-        FiscalClosureReadBudget,
         _CLOSURE_BUDGET,
+        FiscalClosureReadBudget,
         _bind_owned_closure_budget,
     )
-    from fundamental_service.fiscal_releases import _ReleasePublicationRead
     from fundamental_service.metadata import _SCOPED_ARTIFACT_READS
+    from fundamental_service.release.fiscal_releases import _ReleasePublicationRead
 
     _, current, _, reader = release
     approved = FiscalPublishV2(

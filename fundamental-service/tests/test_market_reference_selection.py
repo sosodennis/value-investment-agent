@@ -1,21 +1,31 @@
-from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime, timedelta
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from decimal import Context, Decimal, Inexact, localcontext
 
 import pytest
-
-from fundamental_service.damodaran_source import (
+from fundamental_service.capabilities.source.providers.damodaran_source import (
     DAMODARAN_BETA_PROFILE,
     DAMODARAN_SOURCE,
     DAMODARAN_TERMS,
     DamodaranReferenceProvider,
 )
-from fundamental_service.market_reference import (
+from fundamental_service.capabilities.source.providers.market_reference import (
     MarketReferenceVintageV1,
     ReferenceRowV1,
 )
+from fundamental_service.capabilities.source.source_admission import (
+    SourceUsePolicyV1,
+    SourceUseRuleV1,
+    TermsRequirementV1,
+    admit_reference_source,
+)
+from fundamental_service.capabilities.source.source_evidence import (
+    RetainedSourceV1,
+    SourceArtifactV1,
+)
+from fundamental_service.contracts import MarketPolicyInputsV1
 from fundamental_service.market_reference_selection import (
     IssuerMarketReferencePlanV1,
     MarketReferenceSelectionError,
@@ -24,19 +34,10 @@ from fundamental_service.market_reference_selection import (
     select_market_reference,
     verify_market_reference_policy_evidence,
 )
-from fundamental_service.contracts import MarketPolicyInputsV1
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from market_policy_fixtures import synthetic_market_inputs
-from test_source_admission import _admit as country_admission
-from fundamental_service.source_admission import (
-    SourceUsePolicyV1,
-    SourceUseRuleV1,
-    TermsRequirementV1,
-    admit_reference_source,
-)
-from fundamental_service.source_evidence import RetainedSourceV1, SourceArtifactV1
 from reference_source_fixtures import beta_xls
-
+from test_source_admission import _admit as country_admission
 
 CAPTURE = datetime(2026, 11, 12, tzinfo=UTC)
 VALUATION = datetime(2026, 11, 13, tzinfo=UTC)

@@ -6,16 +6,16 @@ from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
 
-from .conditional_share_scenario import ConditionalShareScenarioInputV1
-from .contracts import StrictModel
+from ...conditional_share_scenario import ConditionalShareScenarioInputV1
+from ...contracts import StrictModel
+from ...serialization import sha256_digest
+from ...working_capital import (
+    CompositeWorkingCapitalInputV1,
+    canonical_working_capital_inputs,
+)
 from .enterprise_research import (
     EnterpriseDiscountScenarioV1,
     EnterpriseResearchReportV1,
-)
-from .serialization import sha256_digest
-from .working_capital import (
-    CompositeWorkingCapitalInputV1,
-    canonical_working_capital_inputs,
 )
 
 

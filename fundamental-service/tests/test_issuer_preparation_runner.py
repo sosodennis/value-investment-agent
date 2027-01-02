@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
+from fundamental_service.capabilities.source.source_capture import SourceCaptureRequest
 from fundamental_service.contracts import SourceRole
 from fundamental_service.current_preparation import (
     CurrentSourcePreparation,
@@ -19,14 +19,13 @@ from fundamental_service.issuer_preparation_runner import _execute, _run_child, 
 from fundamental_service.original_source_plan import OriginalSourcePlanEvidenceV1
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import CapturedSource, SnapshotError
-from fundamental_service.source_capture import SourceCaptureRequest
 from fundamental_service.valuation_requirements import valuation_requirements_profile
+from test_original_preparation import case, execute
 from test_original_source_plan import (
     compiler_case,
     configuration,
     issuer_market_policy_template,
 )
-from test_original_preparation import case, execute
 from test_public_acquisition import acquisition, file_lock, inventory
 
 

@@ -35,7 +35,7 @@ from fundamental_service.fiscal_read_contracts import (
     FiscalReadResultV2,
 )
 from fundamental_service.fiscal_release_contracts import FiscalPublishV2
-from fundamental_service.fiscal_release_runtime import (
+from fundamental_service.release.fiscal_release_runtime import (
     FiscalReleaseInstallationV2,
     FiscalReleaseOrderV2,
     FiscalReleaseReadConfigurationV1,
@@ -43,7 +43,7 @@ from fundamental_service.fiscal_release_runtime import (
     build_fiscal_release_reader,
     release_workflow_configuration_digest,
 )
-from fundamental_service.fiscal_releases import FiscalReleaseService
+from fundamental_service.release.fiscal_releases import FiscalReleaseService
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import SnapshotError
 from pydantic import ValidationError

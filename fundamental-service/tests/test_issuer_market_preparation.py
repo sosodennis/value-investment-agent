@@ -6,25 +6,16 @@ from hashlib import sha256
 from types import SimpleNamespace
 
 import pytest
-from pydantic import ValidationError
-
-from fundamental_service.classification_crosswalk import ClassificationCrosswalkPolicyV1
-from fundamental_service.issuer_classification import IssuerClassificationSources
-from fundamental_service.contracts import SourceRecordV1, SourceRole
 from fundamental_service.automatic_market_policy_evidence import (
     AUTOMATIC_MARKET_POLICY_REF_PREFIX,
     load_release_automatic_market_policy,
 )
-from fundamental_service.data_releases import DataReleaseManifestV1
-from fundamental_service.metadata import (
-    PostgresArtifactStore,
-    PostgresContentStore,
-    PostgresMetadataStore,
-)
-from fundamental_service.persistence_recovery import export_backup
-from recovery_test_support import restore_backup
-from fundamental_service.policies import PolicyRecordV1
+from fundamental_service.capabilities.source.source_evidence import RetainedSourceV1
+from fundamental_service.classification_crosswalk import ClassificationCrosswalkPolicyV1
+from fundamental_service.contracts import SourceRecordV1, SourceRole
 from fundamental_service.current_preparation import CurrentSourcePreparationRequestV1
+from fundamental_service.data_releases import DataReleaseManifestV1
+from fundamental_service.issuer_classification import IssuerClassificationSources
 from fundamental_service.issuer_country_crosswalk import CountryCrosswalkPolicyV1
 from fundamental_service.issuer_market_policy_plan import (
     IssuerMarketReferencePlanPolicyV1,
@@ -35,8 +26,14 @@ from fundamental_service.issuer_market_preparation import (
     IssuerMarketPreparationEvidenceV1,
     IssuerMarketPreparationRequestV1,
 )
+from fundamental_service.metadata import (
+    PostgresArtifactStore,
+    PostgresContentStore,
+    PostgresMetadataStore,
+)
+from fundamental_service.persistence_recovery import export_backup
+from fundamental_service.policies import PolicyRecordV1
 from fundamental_service.preparation_runner import SourcePreparationRunner
-from fundamental_service.source_plan_contracts import SOURCE_PREPARATION_PLAN
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_classification_snapshot import (
     SecSnapshotClassificationSources,
@@ -51,8 +48,11 @@ from fundamental_service.sec_source import SEC_TERMS
 from fundamental_service.sec_state_country_crosswalk import SecStateCountryCrosswalk
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import FilesystemContentStore
-from fundamental_service.source_evidence import RetainedSourceV1
+from fundamental_service.source_plan_contracts import SOURCE_PREPARATION_PLAN
+from pydantic import ValidationError
+from recovery_test_support import restore_backup
 from test_automatic_market_policy import AT, _admissions, _market_policy, _plan_decision
+from test_automatic_market_policy_evidence import _bound
 from test_current_preparation import current_fixture, select
 from test_history_composition import _changed
 from test_issuer_classification import (
@@ -63,7 +63,6 @@ from test_issuer_classification import (
     sec_submission,
 )
 from test_postgres_metadata import _snapshot
-from test_automatic_market_policy_evidence import _bound
 from test_preparation_runner import (
     REVISION,
     _fixture,
@@ -279,10 +278,10 @@ def test_preparation_uses_formal_existing_policies_and_publishes_exact_release_i
 def test_dei_only_classification_flows_through_market_crosswalks_and_saved_evidence(
     tmp_path,
 ):
+    from fundamental_service.data_releases import ArtifactRefV1
     from fundamental_service.issuer_classification import (
         ORIGINAL_CLASSIFICATION_PROVIDER,
     )
-    from fundamental_service.data_releases import ArtifactRefV1
     from test_original_jurisdiction import occurrence, source
 
     f = fixture(tmp_path)

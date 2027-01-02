@@ -4,9 +4,14 @@ from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
-
+from fundamental_service.capabilities.source.providers.damodaran_source import (
+    DamodaranReferenceProvider,
+)
+from fundamental_service.capabilities.source.source_admission_evidence import (
+    load_release_source_admissions,
+)
+from fundamental_service.capabilities.source.source_capture import SourceCaptureRequest
 from fundamental_service.contracts import SourceRole
-from fundamental_service.damodaran_source import DamodaranReferenceProvider
 from fundamental_service.public_acquisition import PublicSourceAcquisitionRequestV1
 from fundamental_service.public_admission import (
     PublicSourceAdmission,
@@ -15,8 +20,6 @@ from fundamental_service.public_admission import (
 from fundamental_service.public_source import PublicSourceAdapter
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.snapshots import CapturedSource, SnapshotError
-from fundamental_service.source_admission_evidence import load_release_source_admissions
-from fundamental_service.source_capture import SourceCaptureRequest
 from test_public_acquisition import acquisition, inventory
 from test_public_source import FakeResponse
 from test_source_admission import CAPTURE, METRIC, _reference_policy, _source, _terms
@@ -118,9 +121,9 @@ def test_admission_publishes_release_lineage_and_reopened_repeat_writes_nothing(
     assert result == repeated and first.artifact == second.artifact and not second.wrote
     assert not reopened.capture.calls and inventory(tmp_path) == before
 
-    from test_preparation_runner import _fixture
     from fundamental_service.data_releases import DataReleaseManifestV1
     from fundamental_service.serialization import sha256_digest
+    from test_preparation_runner import _fixture
 
     baseline = _fixture(tmp_path / "release")
     payload = baseline.manifest.model_dump(exclude={"manifest_digest"})
@@ -244,7 +247,11 @@ def test_admission_refuses_corrupted_original_without_repair_or_download(tmp_pat
 
 def test_macro_provider_is_replaceable_without_admission_or_runner_changes(tmp_path):
     from hashlib import sha256
-    from fundamental_service.source_admission import SourceUsePolicyV1, SourceUseRuleV1
+
+    from fundamental_service.capabilities.source.source_admission import (
+        SourceUsePolicyV1,
+        SourceUseRuleV1,
+    )
     from test_public_source import AlternativeRateProvider
 
     fixture = admission_fixture(tmp_path)
@@ -295,18 +302,18 @@ def test_ordinary_preparation_pins_admission_before_formal_composer(
     tmp_path, bind_release
 ):
     from fundamental_service.data_releases import DataReleaseManifestV1
-    from fundamental_service.source_plan_contracts import SourcePreparationPlanV2
     from fundamental_service.serialization import sha256_digest
+    from fundamental_service.source_plan_contracts import SourcePreparationPlanV2
     from test_preparation_runner import VALUATION_TIME, _fixture, _reader, _run, _runner
 
     fixture = _fixture(tmp_path)
     baseline = _reader(fixture, _run(_runner(fixture), fixture.plan))
-    from quote_provider_fixtures import publish_synthetic_quote_admission
     from equity_award_fixtures import quote_source_bytes
     from fundamental_service.quote_admission import (
         QUOTE_ADMISSION_ROLE,
         QUOTE_TERMS_ROLE,
     )
+    from quote_provider_fixtures import publish_synthetic_quote_admission
 
     policy, quote_refs = publish_synthetic_quote_admission(
         fixture.dilution.quote,
@@ -421,18 +428,19 @@ def test_admission_persistence_survives_postgres_restart_and_empty_store_restore
     recovery_databases,
 ):
     import asyncio
-    from fundamental_service.persistence_recovery import export_backup
-    from recovery_test_support import restore_backup
+
     from fundamental_service.metadata import (
         PostgresArtifactStore,
         PostgresContentStore,
         PostgresMetadataStore,
     )
+    from fundamental_service.persistence_recovery import export_backup
     from fundamental_service.public_acquisition import (
         PostgresPublicCaptureLock,
         PublicSourceAcquisition,
     )
     from fundamental_service.serialization import canonical_bytes
+    from recovery_test_support import restore_backup
 
     source_database, target_database = recovery_databases
     fixture = admission_fixture(tmp_path / "setup")
@@ -509,8 +517,8 @@ def test_admission_persistence_survives_postgres_restart_and_empty_store_restore
 
 def test_plan_rejects_admission_for_unpinned_capture_or_different_date(tmp_path):
     from fundamental_service.source_plan_contracts import SourcePreparationPlanV2
-    from test_preparation_runner import VALUATION_TIME, _fixture
     from pydantic import ValidationError
+    from test_preparation_runner import VALUATION_TIME, _fixture
 
     fixture = _fixture(tmp_path)
     admitted = admission_fixture(tmp_path / "public", at=VALUATION_TIME)

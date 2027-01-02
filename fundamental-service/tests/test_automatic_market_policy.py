@@ -4,11 +4,25 @@ from datetime import UTC, datetime, timedelta
 from decimal import Context, Decimal, Inexact, localcontext
 
 import pytest
-from pydantic import ValidationError
-
 from fundamental_service.automatic_market_policy import (
     AutomaticMarketPolicyPolicyV1,
     evaluate_automatic_market_policy,
+)
+from fundamental_service.capabilities.source.providers.market_reference import (
+    MarketReferenceVintageV1,
+    ReferenceMetric,
+    ReferenceRowV1,
+)
+from fundamental_service.capabilities.source.source_admission import (
+    SourceUsePolicyV1,
+    SourceUseRuleV1,
+    TermsRequirementV1,
+    admit_macro_source,
+    admit_reference_source,
+)
+from fundamental_service.capabilities.source.source_evidence import (
+    RetainedSourceV1,
+    SourceArtifactV1,
 )
 from fundamental_service.classification_crosswalk import (
     ClassificationCrosswalkPolicyV1,
@@ -22,11 +36,6 @@ from fundamental_service.issuer_country_crosswalk import (
 from fundamental_service.issuer_market_policy_plan import (
     IssuerMarketReferencePlanPolicyV1,
     build_issuer_market_reference_plan,
-)
-from fundamental_service.market_reference import (
-    MarketReferenceVintageV1,
-    ReferenceMetric,
-    ReferenceRowV1,
 )
 from fundamental_service.market_source_selection import USD_RISK_FREE_POLICY
 from fundamental_service.sec_classification_source import (
@@ -43,20 +52,11 @@ from fundamental_service.sec_state_country_crosswalk import (
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import SnapshotError
-from fundamental_service.source_admission import (
-    SourceUsePolicyV1,
-    SourceUseRuleV1,
-    TermsRequirementV1,
-    admit_macro_source,
-    admit_reference_source,
-)
-from fundamental_service.source_evidence import (
-    RetainedSourceV1,
-    SourceArtifactV1,
-)
 from fundamental_service.terminal_growth import TerminalGrowthPlanV1
+from pydantic import ValidationError
 from test_issuer_classification import request, sec_submission
-from test_terminal_growth import AnnualAndDailyProvider, _inputs as macro_inputs
+from test_terminal_growth import AnnualAndDailyProvider
+from test_terminal_growth import _inputs as macro_inputs
 
 AT = datetime(2026, 11, 13, tzinfo=UTC)
 

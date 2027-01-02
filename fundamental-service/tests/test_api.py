@@ -9,10 +9,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from uuid import UUID
 
+import fundamental_service.app as app_module
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
-import fundamental_service.app as app_module
 from fundamental_service.app import create_app, create_runtime_app
 from fundamental_service.application.service import (
     FundamentalApplication,
@@ -1777,7 +1777,9 @@ def test_runtime_injects_deployment_data_release_trust_roots(
     monkeypatch.setenv(
         "FUNDAMENTAL_DATA_RELEASE_TRUST_ROOTS_FILE", str(trust_roots_file)
     )
-    from fundamental_service.source_admission import SourceUsePolicyV1
+    from fundamental_service.capabilities.source.source_admission import (
+        SourceUsePolicyV1,
+    )
 
     source_use_policy = SourceUsePolicyV1(policy_version="synthetic-empty-catalog-v1")
     source_use_file = tmp_path / "source-use-policy.json"

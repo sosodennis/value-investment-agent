@@ -5,13 +5,12 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
 from fundamental_service import fiscal_release_runner as runner
-from fundamental_service.fiscal_release_runtime import (
+from fundamental_service.metadata import PostgresMetadataStore
+from fundamental_service.release.fiscal_release_runtime import (
     FiscalReleaseOrderV2,
     FiscalReleaseRuntime,
 )
-from fundamental_service.metadata import PostgresMetadataStore
 from fundamental_service.serialization import canonical_bytes
 from fundamental_service.snapshots import SnapshotError
 

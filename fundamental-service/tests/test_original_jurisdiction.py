@@ -3,8 +3,7 @@
 from datetime import date
 
 import pytest
-from pydantic import ValidationError
-
+from fundamental_service.capabilities.source.source_evidence import SourceArtifactV1
 from fundamental_service.issuer_classification import (
     IssuerClassificationEvidenceV2,
     IssuerJurisdictionOccurrenceV1,
@@ -17,12 +16,12 @@ from fundamental_service.sec_classification_source import (
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import SnapshotError
-from fundamental_service.source_evidence import SourceArtifactV1
+from pydantic import ValidationError
 from test_issuer_classification import (
     ACCEPTED,
+    ACCESSION,
     CAPTURED,
     CIK,
-    ACCESSION,
     request,
     sec_submission,
 )

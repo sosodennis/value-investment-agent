@@ -6,8 +6,8 @@ from hashlib import sha256
 from types import SimpleNamespace
 
 import pytest
-from pydantic import ValidationError
-
+from equity_award_fixtures import quote_source_bytes
+from fundamental_service.capabilities.source.source_evidence import RetainedSourceV1
 from fundamental_service.contracts import ValuationEvidenceReadRequestV1
 from fundamental_service.data_releases import (
     ArtifactRefV1,
@@ -16,6 +16,7 @@ from fundamental_service.data_releases import (
 )
 from fundamental_service.equity_dilution import DilutionError
 from fundamental_service.free_source_policy import free_market_source_policy
+from fundamental_service.operations import ServiceError
 from fundamental_service.quote_admission import (
     QUOTE_ADMISSION_ROLE,
     QUOTE_TERMS_ROLE,
@@ -23,11 +24,9 @@ from fundamental_service.quote_admission import (
     admit_quote_source,
 )
 from fundamental_service.quote_sources import default_quote_providers
-from fundamental_service.operations import ServiceError
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.source_evidence import RetainedSourceV1
-from equity_award_fixtures import quote_source_bytes
+from pydantic import ValidationError
 from test_preparation_runner import _fixture, _reviewed_candidate
 
 

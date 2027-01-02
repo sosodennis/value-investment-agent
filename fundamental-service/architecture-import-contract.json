@@ -243,24 +243,17 @@
   "schema_version": 1,
   "capability_api_boundaries": [
     {
-      "compatibility_facades": [
-        "fundamental_service.bea_source",
-        "fundamental_service.damodaran_source",
-        "fundamental_service.macro_series",
-        "fundamental_service.market_reference",
-        "fundamental_service.sofr_source",
-        "fundamental_service.source_admission",
-        "fundamental_service.source_admission_evidence",
-        "fundamental_service.source_evidence",
-        "fundamental_service.treasury_source"
-      ],
       "external_callers": [
+        "fundamental_service.app",
         "fundamental_service.application.service",
+        "fundamental_service.automatic_data_release",
         "fundamental_service.automatic_market_authority",
         "fundamental_service.automatic_market_policy",
         "fundamental_service.automatic_market_policy_evidence",
+        "fundamental_service.equity_award_evidence",
         "fundamental_service.free_source_policy",
         "fundamental_service.industry_capital",
+        "fundamental_service.issuer_classification",
         "fundamental_service.issuer_market_policy_plan",
         "fundamental_service.issuer_market_preparation",
         "fundamental_service.market_policy_deployment",
@@ -268,14 +261,18 @@
         "fundamental_service.market_reference_selection",
         "fundamental_service.market_source_selection",
         "fundamental_service.original_source_plan",
+        "fundamental_service.preparation_runner",
         "fundamental_service.public_acquisition",
         "fundamental_service.public_admission",
         "fundamental_service.quote_admission",
         "fundamental_service.quote_capture",
         "fundamental_service.release_runner",
         "fundamental_service.sec_classification_snapshot",
+        "fundamental_service.sec_classification_source",
+        "fundamental_service.sec_jurisdiction_source",
         "fundamental_service.segment_inputs",
         "fundamental_service.source_use_deployment",
+        "fundamental_service.statement_issuer_scope",
         "fundamental_service.terminal_growth",
         "fundamental_service.terminal_growth_evidence"
       ],
@@ -293,18 +290,75 @@
         "fundamental_service.capabilities.source.source_evidence"
       ],
       "name": "source",
-      "pinned_compatibility_callers": [
-        "fundamental_service.app",
-        "fundamental_service.automatic_data_release",
-        "fundamental_service.equity_award_evidence",
-        "fundamental_service.issuer_classification",
-        "fundamental_service.preparation_runner",
-        "fundamental_service.sec_classification_source",
-        "fundamental_service.sec_jurisdiction_source",
-        "fundamental_service.statement_issuer_scope"
-      ],
       "pinned_manifest": "docs/acceptance/issue-500-evidence/retained-execution-v76/official/qualification-executing-sources.json",
-      "public_api": "fundamental_service.capabilities.source.api"
+      "public_api": "fundamental_service.capabilities.source.api",
+      "removed_modules": [
+        "fundamental_service.public_source_catalog",
+        "fundamental_service.source_capture",
+        "fundamental_service.source_evidence",
+        "fundamental_service.source_admission",
+        "fundamental_service.source_admission_evidence",
+        "fundamental_service.bea_source",
+        "fundamental_service.damodaran_source",
+        "fundamental_service.sofr_source",
+        "fundamental_service.treasury_source",
+        "fundamental_service.macro_series",
+        "fundamental_service.market_reference"
+      ]
+    },
+    {
+      "name": "valuation",
+      "public_api": [
+        "fundamental_service.capabilities.valuation.api",
+        "fundamental_service.capabilities.valuation.projection_api"
+      ],
+      "implementation_modules": [
+        "fundamental_service.capabilities.valuation.projection_api",
+        "fundamental_service.capabilities.valuation.enterprise_projection",
+        "fundamental_service.capabilities.valuation.enterprise_research",
+        "fundamental_service.capabilities.valuation.enterprise_research_api",
+        "fundamental_service.capabilities.valuation.enterprise_research_runner",
+        "fundamental_service.capabilities.valuation.enterprise_sensitivity"
+      ],
+      "external_callers": [
+        "fundamental_service.app",
+        "fundamental_service.application.service",
+        "fundamental_service.calculator"
+      ],
+      "removed_modules": [
+        "fundamental_service.enterprise_projection",
+        "fundamental_service.enterprise_research",
+        "fundamental_service.enterprise_research_api",
+        "fundamental_service.enterprise_research_runner",
+        "fundamental_service.enterprise_sensitivity"
+      ]
+    },
+    {
+      "name": "release",
+      "public_api": [
+        "fundamental_service.release.fiscal_release_recovery",
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.release.fiscal_releases",
+        "fundamental_service.release.publication_codec"
+      ],
+      "implementation_modules": [
+        "fundamental_service.release.fiscal_release_recovery",
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.release.fiscal_releases",
+        "fundamental_service.release.publication_codec"
+      ],
+      "external_callers": [
+        "fundamental_service.app",
+        "fundamental_service.application.service",
+        "fundamental_service.automatic_data_release",
+        "fundamental_service.metadata"
+      ],
+      "removed_modules": [
+        "fundamental_service.publication_codec",
+        "fundamental_service.fiscal_releases",
+        "fundamental_service.fiscal_release_recovery",
+        "fundamental_service.fiscal_release_runtime"
+      ]
     }
   ]
 }

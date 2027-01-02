@@ -15,23 +15,24 @@ from pydantic import (
     Field,
     TypeAdapter,
     ValidationInfo,
-    model_validator,
     field_validator,
+    model_validator,
 )
 
-from .automatic_release_evidence import require_automatic_release_sources
-from .publication_codec import decode_release_manifest
-
-from .parser_action_evidence import require_current_parser_action_refs
-from .parser_action_identity import ParserBuildChecks
 from .automatic_market_authority import (
     AutomaticMarketAuthorityRuntime,
     AutomaticMarketPolicyAuthorizationV1,
     authorize_compiled_market_policy,
 )
+from .automatic_release_evidence import require_automatic_release_sources
+from .capabilities.source.api import (
+    MacroSeriesProviderPort,
+    MarketReferenceProviderPort,
+    SourceUsePolicyV1,
+    load_release_source_admissions,
+)
 from .command_artifacts import EvidenceArtifactStore
-from .contracts import InitialModelId
-from .contracts import SourceSnapshotV1
+from .contracts import InitialModelId, SourceSnapshotV1
 from .data_releases import (
     REQUIRED_DATA_RELEASE_GATES,
     ArtifactRefV1,
@@ -45,18 +46,19 @@ from .data_releases import (
     sign_data_release_verification,
 )
 from .facts import CanonicalFactRepository, CanonicalMappingV1
-from .macro_series import MacroSeriesProviderPort
-from .market_reference import MarketReferenceProviderPort
 from .market_reference_evidence import read_release_market_reference_plan
-from .terminal_growth_evidence import read_release_terminal_growth_plan
+from .operations import guard_execution_deadline
+from .original_preparation import OriginalPreparation
+from .parser_action_evidence import require_current_parser_action_refs
+from .parser_action_identity import ParserBuildChecks
 from .policies import (
     PolicyError,
     PolicyRecordV1,
     PolicyRegistry,
     executable_model_specs,
 )
-from .operations import guard_execution_deadline
 from .quote_providers import QuoteSourceProviderPort
+from .release.publication_codec import decode_release_manifest
 from .release_runner import (
     DataReleaseCanaryRunner,
     ReleaseMappingReader,
@@ -64,15 +66,12 @@ from .release_runner import (
 )
 from .replay import ArtifactPublicationV1
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
-from .source_admission import SourceUsePolicyV1
-from .source_admission_evidence import load_release_source_admissions
+from .snapshots import ContentAddressedStore, SnapshotError
 from .source_plan_contracts import AutomaticSourcePreparationPlanV1
 from .statement_contracts import StatementProfileV1
 from .statement_profiles import annual_statement_profile, statement_executable_digest
-from .statement_releases import read_statement_release, RetainedStatementExecution
-from .original_preparation import OriginalPreparation
-from .snapshots import ContentAddressedStore
+from .statement_releases import RetainedStatementExecution, read_statement_release
+from .terminal_growth_evidence import read_release_terminal_growth_plan
 from .valuation_release_inputs import valuation_release_requirements
 from .valuation_requirements import (
     composite_working_capital_requirements_profile,

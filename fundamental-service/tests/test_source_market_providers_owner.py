@@ -4,12 +4,6 @@ from pathlib import Path
 
 
 def test_market_provider_implementations_and_contracts_live_in_source_providers():
-    from fundamental_service import bea_source
-    from fundamental_service import damodaran_source
-    from fundamental_service import macro_series
-    from fundamental_service import market_reference
-    from fundamental_service import sofr_source
-    from fundamental_service import treasury_source
     from fundamental_service.capabilities.source import api
     from fundamental_service.capabilities.source.providers import bea_source as bea_impl
     from fundamental_service.capabilities.source.providers import (
@@ -40,23 +34,25 @@ def test_market_provider_implementations_and_contracts_live_in_source_providers(
         Path(module.__file__).parent.name == "providers" for module in implementations
     )
 
-    assert bea_source.BeaNominalGdpVintageProvider is api.BeaNominalGdpVintageProvider
-    assert damodaran_source.DamodaranReferenceProvider is api.DamodaranReferenceProvider
-    assert macro_series.MacroSeriesVintageV1 is api.MacroSeriesVintageV1
-    assert market_reference.MarketReferenceVintageV1 is api.MarketReferenceVintageV1
-    assert sofr_source.parse_new_york_fed_sofr is api.parse_new_york_fed_sofr
-    assert treasury_source.TreasuryParYieldVintageProvider is (
+    assert bea_impl.BeaNominalGdpVintageProvider is api.BeaNominalGdpVintageProvider
+    assert damodaran_impl.DamodaranReferenceProvider is api.DamodaranReferenceProvider
+    assert macro_impl.MacroSeriesVintageV1 is api.MacroSeriesVintageV1
+    assert reference_impl.MarketReferenceVintageV1 is api.MarketReferenceVintageV1
+    assert sofr_impl.parse_new_york_fed_sofr is api.parse_new_york_fed_sofr
+    assert treasury_impl.TreasuryParYieldVintageProvider is (
         api.TreasuryParYieldVintageProvider
     )
 
 
 def test_non_pinned_production_callers_use_source_provider_contracts():
-    from fundamental_service import application
-    from fundamental_service import industry_capital
-    from fundamental_service import market_policy_deployment
-    from fundamental_service import market_source_selection
-    from fundamental_service import public_admission
-    from fundamental_service import terminal_growth
+    from fundamental_service import (
+        application,
+        industry_capital,
+        market_policy_deployment,
+        market_source_selection,
+        public_admission,
+        terminal_growth,
+    )
     from fundamental_service.capabilities.source import api
 
     assert application.service.MacroSeriesProviderPort is api.MacroSeriesProviderPort
@@ -75,21 +71,23 @@ def test_non_pinned_production_callers_use_source_provider_contracts():
     assert terminal_growth.MacroSeriesVintageV1 is api.MacroSeriesVintageV1
 
 
-def test_terminal_growth_policy_stays_with_valuation_owner_and_legacy_import():
-    from fundamental_service import macro_series, terminal_growth
-    from fundamental_service.capabilities.source import api
+def test_terminal_growth_policy_stays_with_valuation_owner():
+    from fundamental_service import terminal_growth
+    from fundamental_service.capabilities.source.providers import macro_series
 
-    assert (
-        macro_series.NominalGdpGrowthCeilingV1
-        is terminal_growth.NominalGdpGrowthCeilingV1
+    assert terminal_growth.NominalGdpGrowthCeilingV1.__module__ == (
+        "fundamental_service.terminal_growth"
     )
-    assert not hasattr(api, "NominalGdpGrowthCeilingV1")
+    assert not hasattr(macro_series, "NominalGdpGrowthCeilingV1")
 
 
-def test_v76_pinned_composition_callers_keep_legacy_provider_identities():
+def test_pinned_composition_callers_use_canonical_provider_contracts():
     from fundamental_service import app, automatic_data_release
-    from fundamental_service import macro_series, market_reference
     from fundamental_service.capabilities.source import api
+    from fundamental_service.capabilities.source.providers import (
+        macro_series,
+        market_reference,
+    )
 
     assert app.MacroSeriesProviderPort is api.MacroSeriesProviderPort
     assert app.MarketReferenceProviderPort is api.MarketReferenceProviderPort

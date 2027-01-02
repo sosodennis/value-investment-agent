@@ -7,12 +7,12 @@ from typing import Annotated, Final, Literal
 
 from pydantic import Field, model_validator
 
-from .contracts import CalculationNodeV1, ForecastAssumptionsV1, StrictModel
+from ...contracts import CalculationNodeV1, ForecastAssumptionsV1, StrictModel
+from ...forecast_timeline_contracts import ForecastTimelineV1
+from ...numerical_policy import using_valuation_context
+from ...operating_forecast import OperatingForecastV2
+from ...operating_projection import OperatingProjectionError
 from .enterprise_projection import discount_enterprise_nodes
-from .forecast_timeline_contracts import ForecastTimelineV1
-from .numerical_policy import using_valuation_context
-from .operating_forecast import OperatingForecastV2
-from .operating_projection import OperatingProjectionError
 
 _GRID_COORDINATES = tuple(product((-100, 0, 100), (-50, 0, 50)))
 _GRID_POLICY: Final = "conditional-ev-wacc-growth-grid-v1"

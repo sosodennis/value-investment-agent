@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import argparse
 import ast
-from collections import Counter
 import json
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -199,23 +199,42 @@ def check(
             failures.append(f"forbidden import edge: {edge[0]} -> {edge[1]}")
 
     for boundary in contract.get("capability_api_boundaries", []):
-        api = boundary["public_api"]
-        implementation_modules = set(boundary["implementation_modules"])
-        compatibility_facades = set(boundary["compatibility_facades"])
+        api_value = boundary["public_api"]
+        public_apis = {api_value} if isinstance(api_value, str) else set(api_value)
+        api_label = ", ".join(sorted(public_apis))
+        implementation_modules = set(boundary["implementation_modules"]) - public_apis
         external_callers = set(boundary["external_callers"])
+        removed_modules = set(boundary.get("removed_modules", []))
+        compatibility_facades = set(boundary.get("compatibility_facades", []))
+        if compatibility_facades:
+            failures.append(
+                f"{boundary['name']} boundary declares prohibited compatibility "
+                f"facades: {', '.join(sorted(compatibility_facades))}"
+            )
         for source, target in sorted(all_edges):
-            if source in external_callers and target in (
-                implementation_modules | compatibility_facades
-            ):
+            if source in external_callers and target in implementation_modules:
                 failures.append(
-                    f"{boundary['name']} caller bypasses capability API {api}: "
+                    f"{boundary['name']} caller bypasses capability API {api_label}: "
                     f"{source} -> {target}"
                 )
-            if source in implementation_modules and target in compatibility_facades:
-                failures.append(
-                    f"{boundary['name']} implementation imports compatibility facade: "
-                    f"{source} -> {target}"
-                )
+        if removed_modules:
+            for path in sorted(package_root.rglob("*.py")):
+                source = _module_name(path, package_root)
+                runtime_names, type_only_names = _imports(path, source)
+                for imported in sorted(runtime_names | type_only_names):
+                    removed = next(
+                        (
+                            module
+                            for module in sorted(removed_modules)
+                            if imported == module or imported.startswith(module + ".")
+                        ),
+                        None,
+                    )
+                    if removed is not None:
+                        failures.append(
+                            f"{boundary['name']} caller imports removed module "
+                            f"{removed}: {source}"
+                        )
 
     fan_in = Counter(target for _, target in all_edges)
     fan_out = Counter(source for source, _ in all_edges)
@@ -237,6 +256,10 @@ def check(
         "legacy_cycle_edges": len(expected_cycles),
         "forbidden_edge_rules": len(contract.get("forbidden_edges", [])),
         "capability_api_boundaries": len(contract.get("capability_api_boundaries", [])),
+        "removed_import_rules": sum(
+            len(item.get("removed_modules", []))
+            for item in contract.get("capability_api_boundaries", [])
+        ),
         "top_fan_in": fan_in.most_common(10),
         "top_fan_out": fan_out.most_common(10),
     }

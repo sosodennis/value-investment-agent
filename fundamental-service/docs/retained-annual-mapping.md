@@ -135,11 +135,15 @@ four publications and twenty classifications. The [V14 evidence bundle](https://
 records its source maps and commands. V14 is a historical predecessor, not the
 current loaded policy.
 
-The installed V76 loader qualifies the parser output contract move.
-The [V76 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v76/README.md)
-records the 92 executing sources and both replays. The loader checks the
-packaged V75 resource. The V76 verifier reads the V75 replay outputs from
-the checkout.
+The installed V77 loader qualifies the clean source, release and valuation
+module-path cutover. It removes the old root import modules and migrates the
+nine V76-pinned callers to their canonical owner paths. The
+[V77 receipt](../../docs/acceptance/issue-500-evidence/retained-execution-v77/README.md)
+records the unchanged 92-source closure, its candidate and installed-loader
+replays, 500 mapping decisions, four publications and 20 classifications.
+V76 remains an immutable predecessor. The loader verifies the packaged V75,
+V76 and V77 resources. The V77 verifier reads the V76 resource and replay
+outputs from the checkout.
 
 Apply the repository's formatting hooks to the qualification tools before
 freezing their hashes. If a tool changes after the freeze, regenerate the

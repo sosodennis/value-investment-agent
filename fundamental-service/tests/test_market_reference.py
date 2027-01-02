@@ -7,8 +7,7 @@ from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import pytest
-
-from fundamental_service.market_reference import (
+from fundamental_service.capabilities.source.providers.market_reference import (
     MarketReferenceProviderPort,
     MarketReferenceVintageV1,
     ReferenceMetric,
@@ -16,9 +15,12 @@ from fundamental_service.market_reference import (
     reproduce_reference_vintage,
     select_reference_vintage,
 )
+from fundamental_service.capabilities.source.source_evidence import (
+    RetainedSourceV1,
+    SourceArtifactV1,
+)
 from fundamental_service.reference_workbook import read_reference_xlsx
 from fundamental_service.serialization import sha256_digest
-from fundamental_service.source_evidence import RetainedSourceV1, SourceArtifactV1
 
 _CAPTURE = datetime(2026, 11, 12, tzinfo=UTC)
 _AVAILABILITY = datetime(2026, 1, 1, tzinfo=UTC)

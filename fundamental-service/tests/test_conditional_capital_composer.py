@@ -5,20 +5,22 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
-
+from equity_award_fixtures import award_evidence
+from fundamental_service.capabilities.source.source_admission import SourceUsePolicyV1
+from fundamental_service.capabilities.source.source_evidence import RetainedSourceV1
 from fundamental_service.contracts import ValuationInputV1
-from fundamental_service.equity_award_evidence import EQUITY_DILUTION_ARTIFACT_ROLE
 from fundamental_service.data_releases import ArtifactRefV1, DataReleaseError
+from fundamental_service.equity_award_evidence import EQUITY_DILUTION_ARTIFACT_ROLE
+from fundamental_service.policies import PolicyRecordV1
 from fundamental_service.quote_admission import (
+    EQUITY_QUOTE_SOURCE_ROLE,
     QUOTE_ADMISSION_ROLE,
     QUOTE_TERMS_ROLE,
-    EQUITY_QUOTE_SOURCE_ROLE,
     QuoteAdmissionV1,
     admit_quote_source,
 )
 from fundamental_service.quote_sources import default_quote_providers
-from fundamental_service.source_evidence import RetainedSourceV1
-from fundamental_service.source_admission import SourceUsePolicyV1
+from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.testsupport import auth_headers, make_internal_envelope
 from fundamental_service.uncertainty import UncertaintyEvidenceV1
 from fundamental_service.valuation_preparation import (
@@ -27,12 +29,9 @@ from fundamental_service.valuation_preparation import (
     PreparationError,
     apply_manual_override,
 )
-from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.policies import PolicyRecordV1
 from test_conditional_capital_release import _conditional_fixture
 from test_preparation_runner import _reviewed_candidate
 from test_valuation_release_inputs import _client, _manifest_with, _prepare
-from equity_award_fixtures import award_evidence
 
 
 def _prepared_case(tmp_path, *, balance_hypotheses=None):

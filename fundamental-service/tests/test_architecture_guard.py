@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-
 from fundamental_service.architecture_guard import check
 
 
@@ -119,7 +118,7 @@ def test_release_codec_cannot_depend_on_compatibility_facade(tmp_path):
         ),
     ],
 )
-def test_release_owner_cannot_fall_back_to_fiscal_compatibility_facades(
+def test_release_owner_cannot_import_removed_root_paths(
     tmp_path, source, target, statement
 ):
     import runpy
@@ -245,7 +244,7 @@ def test_source_capture_uses_source_capability_facade_boundaries(
     )
 
 
-def test_capability_api_boundary_rejects_facade_and_private_import_spellings(
+def test_capability_api_boundary_rejects_removed_and_private_import_spellings(
     tmp_path,
 ):
     import json
@@ -262,7 +261,7 @@ def test_capability_api_boundary_rejects_facade_and_private_import_spellings(
     implementation = source_package / "source_admission_evidence.py"
     implementation.write_text("value = 1\n")
     pinned = package / "automatic_data_release.py"
-    pinned.write_text("from .source_admission import SourceUsePolicyV1\n")
+    pinned.write_text("from .capabilities.source.api import SourceUsePolicyV1\n")
 
     contract_path = tmp_path / "architecture-import-contract.json"
     contract_path.write_text(
@@ -279,7 +278,7 @@ def test_capability_api_boundary_rejects_facade_and_private_import_spellings(
                             "fundamental_service.capabilities.source.source_admission",
                             "fundamental_service.capabilities.source.source_admission_evidence",
                         ],
-                        "compatibility_facades": [
+                        "removed_modules": [
                             "fundamental_service.source_admission",
                         ],
                         "external_callers": [
@@ -296,9 +295,20 @@ def test_capability_api_boundary_rejects_facade_and_private_import_spellings(
     failures, _ = guard["check"](package, contract_path)
     assert not failures
 
+    contract = json.loads(contract_path.read_text())
+    contract["capability_api_boundaries"][0]["compatibility_facades"] = [
+        "fundamental_service.old_source_admission"
+    ]
+    contract_path.write_text(json.dumps(contract))
+    failures, _ = guard["check"](package, contract_path)
+    assert any("prohibited compatibility facades" in failure for failure in failures)
+
+    del contract["capability_api_boundaries"][0]["compatibility_facades"]
+    contract_path.write_text(json.dumps(contract))
+
     external.write_text("from .source_admission import SourceAdmissionV1\n")
     failures, _ = guard["check"](package, contract_path)
-    assert any("bypasses capability API" in failure for failure in failures)
+    assert any("imports removed module" in failure for failure in failures)
 
     external.write_text(
         "from .capabilities.source.source_admission import SourceAdmissionV1\n"
@@ -309,17 +319,19 @@ def test_capability_api_boundary_rejects_facade_and_private_import_spellings(
     external.write_text("from .capabilities.source.api import SourceAdmissionV1\n")
     implementation.write_text("from ...source_admission import SourceUsePolicyV1\n")
     failures, _ = guard["check"](package, contract_path)
-    assert any(
-        "implementation imports compatibility facade" in failure for failure in failures
-    )
+    assert any("imports removed module" in failure for failure in failures)
 
     pinned.write_text("from .source_admission import SourceUsePolicyV1\n")
     implementation.write_text("value = 1\n")
     failures, _ = guard["check"](package, contract_path)
+    assert any("imports removed module" in failure for failure in failures)
+
+    pinned.write_text("from .capabilities.source.api import SourceUsePolicyV1\n")
+    failures, _ = guard["check"](package, contract_path)
     assert not failures
 
 
-def test_source_provider_boundary_rejects_facade_and_private_import_spellings(
+def test_source_provider_boundary_rejects_removed_and_private_import_spellings(
     tmp_path,
 ):
     import json
@@ -350,7 +362,7 @@ def test_source_provider_boundary_rejects_facade_and_private_import_spellings(
                         "implementation_modules": [
                             "fundamental_service.capabilities.source.providers.macro_series"
                         ],
-                        "compatibility_facades": ["fundamental_service.macro_series"],
+                        "removed_modules": ["fundamental_service.macro_series"],
                         "external_callers": [
                             "fundamental_service.market_source_selection"
                         ],
@@ -363,35 +375,96 @@ def test_source_provider_boundary_rejects_facade_and_private_import_spellings(
     guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
 
     failures, _ = guard["check"](package, contract_path)
-    assert not failures
-
-    (package / "market_source_selection.py").write_text(
-        "from .macro_series import MacroSeriesVintageV1\n"
-    )
-    failures, _ = guard["check"](package, contract_path)
-    assert any("bypasses capability API" in failure for failure in failures)
-
-    (package / "market_source_selection.py").write_text(
-        "from .capabilities.source.providers.macro_series import MacroSeriesVintageV1\n"
-    )
-    failures, _ = guard["check"](package, contract_path)
-    assert any("bypasses capability API" in failure for failure in failures)
+    assert any("imports removed module" in failure for failure in failures)
 
     (providers / "macro_series.py").write_text(
         "from ....macro_series import MacroSeriesVintageV1\n"
     )
-    (package / "market_source_selection.py").write_text(
+    (package / "app.py").write_text(
         "from .capabilities.source.api import MacroSeriesVintageV1\n"
     )
     failures, _ = guard["check"](package, contract_path)
-    assert any(
-        "implementation imports compatibility facade" in failure for failure in failures
-    )
+    assert any("imports removed module" in failure for failure in failures)
 
-    (package / "app.py").write_text("from .macro_series import MacroSeriesVintageV1\n")
     (providers / "macro_series.py").write_text("value = 1\n")
+    (package / "app.py").write_text(
+        "from .capabilities.source.api import MacroSeriesVintageV1\n"
+    )
     failures, _ = guard["check"](package, contract_path)
     assert not failures
+
+
+def test_valuation_boundary_rejects_root_facade_and_private_imports(tmp_path):
+    import json
+    import runpy
+
+    package = tmp_path / "fundamental_service"
+    valuation = package / "capabilities/valuation"
+    valuation.mkdir(parents=True)
+    (valuation / "api.py").write_text("value = 1\n")
+    (valuation / "enterprise_research.py").write_text("value = 1\n")
+    (package / "enterprise_research.py").write_text("value = 1\n")
+    caller = package / "calculator.py"
+    caller.write_text("from .capabilities.valuation.api import project\n")
+    app = package / "app.py"
+    app.write_text("from .capabilities.valuation.api import Request\n")
+
+    contract_path = tmp_path / "architecture-import-contract.json"
+    contract_path.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "active_legacy_cycle_edges": [],
+                "forbidden_edges": [],
+                "capability_api_boundaries": [
+                    {
+                        "name": "valuation",
+                        "public_api": "fundamental_service.capabilities.valuation.api",
+                        "implementation_modules": [
+                            "fundamental_service.capabilities.valuation.enterprise_research"
+                        ],
+                        "removed_modules": [
+                            "fundamental_service.enterprise_research",
+                            "fundamental_service.enterprise_research_api",
+                        ],
+                        "external_callers": [
+                            "fundamental_service.app",
+                            "fundamental_service.calculator",
+                        ],
+                    }
+                ],
+            }
+        )
+    )
+    root = Path(__file__).resolve().parents[1]
+    guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+
+    failures, _ = guard["check"](package, contract_path)
+    assert not failures
+
+    caller.write_text("from .enterprise_research import research_enterprise_value\n")
+    failures, _ = guard["check"](package, contract_path)
+    assert any("imports removed module" in failure for failure in failures)
+
+    caller.write_text(
+        "from .capabilities.valuation.enterprise_research import research_enterprise_value\n"
+    )
+    failures, _ = guard["check"](package, contract_path)
+    assert any("bypasses capability API" in failure for failure in failures)
+
+    caller.write_text(
+        "from .capabilities.valuation.api import research_enterprise_value\n"
+    )
+    (valuation / "enterprise_research.py").write_text(
+        "from ...enterprise_research import research_enterprise_value\n"
+    )
+    failures, _ = guard["check"](package, contract_path)
+    assert any("imports removed module" in x for x in failures)
+
+    app.write_text("from .enterprise_research_api import Request\n")
+    (valuation / "enterprise_research.py").write_text("value = 1\n")
+    failures, _ = guard["check"](package, contract_path)
+    assert any("imports removed module" in failure for failure in failures)
 
 
 @pytest.mark.parametrize(

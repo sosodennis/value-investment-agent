@@ -102,7 +102,31 @@ def _assert_latest_successor_chain(resource_root, v71, policy):
         "automatic_mapping.py",
         "award_disclosures.py",
     }
-    assert policy._executing_sources == v76["executing_sources"]
+    v77_raw = (
+        resource_root / "retained-annual-mapping-31b-execution-500-v77.json"
+    ).read_bytes()
+    v77 = json.loads(v77_raw)
+    assert hashlib.sha256(v77_raw).hexdigest() == (
+        retained._CLEAN_CAPABILITY_CUTOVER_V77_QUALIFICATION_SHA256
+    )
+    assert v77["qualification_id"] == "issue500-original31b-execution-v77"
+    assert v77["executing_sources"].keys() == v76["executing_sources"].keys()
+    assert {
+        source
+        for source, digest in v76["executing_sources"].items()
+        if digest != v77["executing_sources"][source]
+    } == {
+        "app.py",
+        "automatic_data_release.py",
+        "equity_award_evidence.py",
+        "issuer_classification.py",
+        "metadata.py",
+        "preparation_runner.py",
+        "sec_classification_source.py",
+        "sec_jurisdiction_source.py",
+        "statement_issuer_scope.py",
+    }
+    assert policy._executing_sources == v77["executing_sources"]
 
 
 def test_retained_policy_is_exact_deployment_owned_and_public_evaluator_stays_current():

@@ -8,7 +8,12 @@ from types import SimpleNamespace
 from urllib.parse import urlencode
 
 import pytest
-
+from fundamental_service.capabilities.source.source_admission import (
+    SourceUsePolicyV1,
+    SourceUseRuleV1,
+    TermsRequirementV1,
+)
+from fundamental_service.capabilities.source.source_capture import SourceCaptureRequest
 from fundamental_service.contracts import SourceRole
 from fundamental_service.data_releases import DataReleaseManifestV1
 from fundamental_service.public_acquisition import PublicSourceAcquisitionRequestV1
@@ -19,28 +24,22 @@ from fundamental_service.public_admission import (
 )
 from fundamental_service.quote_admission import QUOTE_ADMISSION_ROLE, QUOTE_TERMS_ROLE
 from fundamental_service.quote_capture import (
-    quote_preparation_source_adapter,
     TWELVE_TERMS_SOURCE,
+    quote_preparation_source_adapter,
 )
 from fundamental_service.quote_sources import default_quote_providers
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import CapturedSource, SnapshotError
-from fundamental_service.source_admission import (
-    SourceUsePolicyV1,
-    SourceUseRuleV1,
-    TermsRequirementV1,
-)
-from fundamental_service.source_capture import SourceCaptureRequest
 from fundamental_service.twelve_quote_source import (
-    TWELVE_CLOSE_SOURCE,
     TWELVE_CLOSE_PROFILE,
+    TWELVE_CLOSE_SOURCE,
     TWELVE_TERMS,
 )
+from test_equity_award_evidence import _with_alternative_quote
+from test_preparation_runner import VALUATION_TIME, _fixture, _reader, _run, _runner
 from test_public_acquisition import acquisition, inventory
 from test_public_source import FakeResponse
-from test_preparation_runner import _fixture, _run, _reader, _runner, VALUATION_TIME
-from test_twelve_quote_source import _response, _query
-from test_equity_award_evidence import _with_alternative_quote
+from test_twelve_quote_source import _query, _response
 
 
 def quote_fixture(tmp_path, *, baseline=None):
@@ -427,9 +426,10 @@ def test_quote_capture_refuses_before_unauthorized_io_or_secret_persistence(
 
 
 def test_quote_capture_never_follows_authenticated_redirect():
-    from fundamental_service.quote_capture import _NoQuoteRedirect
-    from urllib.request import Request
     from email.message import Message
+    from urllib.request import Request
+
+    from fundamental_service.quote_capture import _NoQuoteRedirect
 
     request = Request("https://api.twelvedata.com/time_series")
     request.add_header("Authorization", "apikey synthetic-key")

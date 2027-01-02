@@ -3,8 +3,11 @@ from datetime import timedelta
 from decimal import Decimal, localcontext
 
 import pytest
-
-from fundamental_service.damodaran_source import DamodaranReferenceProvider
+from fundamental_service.capabilities.source.providers.damodaran_source import (
+    DamodaranReferenceProvider,
+)
+from fundamental_service.capabilities.source.source_admission import SourceUsePolicyV1
+from fundamental_service.capabilities.source.source_evidence import RetainedSourceV1
 from fundamental_service.industry_capital import (
     adopt_industry_capital,
     industry_capital_evidence,
@@ -16,14 +19,12 @@ from fundamental_service.market_reference_selection import (
     select_issuer_market_references,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.source_admission import SourceUsePolicyV1
-from fundamental_service.source_evidence import RetainedSourceV1
 from test_industry_capital_source import (
-    AlternateCapitalProvider,
     CAPTURE,
     METRICS,
     TERMS,
     VALUATION,
+    AlternateCapitalProvider,
     admission,
     original,
 )

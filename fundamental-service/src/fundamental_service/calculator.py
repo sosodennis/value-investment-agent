@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import UTC
 from decimal import Decimal
 
+from .capabilities.valuation.projection_api import project_enterprise_nodes
 from .contracts import (
     CalculationArtifactV1,
     CalculationNodeV1,
@@ -13,7 +14,6 @@ from .contracts import (
     TraceV1,
     ValuationInputV1,
 )
-from .enterprise_projection import project_enterprise_nodes
 from .numerical_policy import using_valuation_context
 from .operating_projection import (
     OperatingProjectionError,

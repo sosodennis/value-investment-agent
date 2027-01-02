@@ -7,13 +7,13 @@ import re
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from .capabilities.source.api import RetainedSourceV1, SourceArtifactV1
 from .issuer_classification import (
     IssuerClassificationAttributeV1,
     IssuerClassificationObservationV1,
 )
 from .sec_source import SEC_TERMS
 from .snapshots import SnapshotError
-from .source_evidence import RetainedSourceV1, SourceArtifactV1
 
 SEC_CLASSIFICATION_SOURCE = "sec-complete-submission"
 SEC_CLASSIFICATION_PROFILE = "sec-submission-header-classification-v1"

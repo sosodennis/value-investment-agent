@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta, timezone
 from threading import Event
 
 import pytest
-
+from fundamental_service.capabilities.source.source_capture import SourceCaptureRequest
 from fundamental_service.contracts import SourceRole
 from fundamental_service.public_acquisition import (
     PostgresPublicCaptureLock,
@@ -21,7 +21,6 @@ from fundamental_service.snapshots import (
     FilesystemContentStore,
     SnapshotError,
 )
-from fundamental_service.source_capture import SourceCaptureRequest
 from test_public_source import FakeResponse
 
 AT = datetime(2026, 11, 13, 12, tzinfo=UTC)

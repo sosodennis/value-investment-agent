@@ -17,9 +17,6 @@ from tempfile import TemporaryDirectory
 from typing import Literal
 from zipfile import ZipFile
 
-from lxml import etree
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, TypeAdapter
-
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
@@ -28,6 +25,7 @@ from fundamental_service.arelle_parser import (
     fact_semantic_digest,
     parse_filing_offline,
 )
+from fundamental_service.capabilities.source.source_admission import admit_macro_source
 from fundamental_service.free_source_policy import (
     default_macro_providers,
     default_reference_providers,
@@ -47,9 +45,9 @@ from fundamental_service.regulatory_validation import require_sec_validation_evi
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import FilesystemContentStore, SnapshotError
-from fundamental_service.source_admission import admit_macro_source
 from fundamental_service.source_use_deployment import load_runtime_source_use_policy
-
+from lxml import etree
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, TypeAdapter
 from verify_source_research_matrix import verify_matrix
 
 REPOSITORY = Path(__file__).resolve().parents[2]

@@ -9,67 +9,68 @@ from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
-
-from fundamental_service.bea_source import BEA_CURRENT_GDP_PROFILE, BEA_CURRENT_GDP_URI
-from fundamental_service.damodaran_source import (
+from fundamental_service.arelle_parser import ArelleParserError
+from fundamental_service.automatic_mapping import automatic_mapping_policy_digest
+from fundamental_service.capabilities.source.providers.bea_source import (
+    BEA_CURRENT_GDP_PROFILE,
+    BEA_CURRENT_GDP_URI,
+    BEA_GDP_TERMS,
+)
+from fundamental_service.capabilities.source.providers.damodaran_source import (
     DAMODARAN_CAPITAL_PROFILE,
     DAMODARAN_COUNTRY_CURRENT_PROFILE,
     DAMODARAN_SOURCE,
     DAMODARAN_TERMS,
 )
+from fundamental_service.capabilities.source.providers.treasury_source import (
+    TREASURY_PROFILE,
+    TREASURY_SOURCE,
+    TREASURY_TERMS,
+)
+from fundamental_service.classification_crosswalk import ClassificationCrosswalkPolicyV1
+from fundamental_service.data_releases import ArtifactRefV1
+from fundamental_service.equity_dilution import TreasuryStockPolicyV1
 from fundamental_service.free_source_policy import (
     DAMODARAN_USE_URI,
     US_GOVERNMENT_WORKS_URI,
     free_market_source_policy,
 )
-from fundamental_service.automatic_mapping import automatic_mapping_policy_digest
-from fundamental_service.classification_crosswalk import ClassificationCrosswalkPolicyV1
 from fundamental_service.issuer_country_crosswalk import CountryCrosswalkPolicyV1
+from fundamental_service.issuer_identity import DEFAULT_ORIGINAL_HISTORY_IDENTITY_POLICY
 from fundamental_service.issuer_market_policy_plan import (
     IssuerMarketReferencePlanPolicyV1,
 )
 from fundamental_service.market_source_selection import USD_RISK_FREE_POLICY
-from fundamental_service.bea_source import BEA_GDP_TERMS
-from fundamental_service.treasury_source import (
-    TREASURY_PROFILE,
-    TREASURY_SOURCE,
-    TREASURY_TERMS,
-)
-from fundamental_service.arelle_parser import ArelleParserError
-from fundamental_service.equity_dilution import TreasuryStockPolicyV1
-from fundamental_service.issuer_identity import DEFAULT_ORIGINAL_HISTORY_IDENTITY_POLICY
 from fundamental_service.operations import ServiceError
-from fundamental_service.original_source_plan import (
-    AutomaticMarketSourceTemplateV1,
-    AutomaticMarketSourcesTemplateV1,
-    AutomaticPublicSourceRequestTemplateV1,
-    AutomaticIssuerMarketPolicyTemplateV1,
-    AutomaticWorkingCapitalRecipeTemplateV1,
-    AutomaticSourcePlanConfigurationV1,
-    OriginalSourcePlan,
-    OriginalSourcePlanRequestV1,
-)
 from fundamental_service.original_preparation import (
     OriginalFilingRuntimeV1,
     StatementOriginalPreparationRequestV1,
     ValuationOriginalPreparationRequestV1,
 )
-from fundamental_service.data_releases import ArtifactRefV1
+from fundamental_service.original_source_plan import (
+    AutomaticIssuerMarketPolicyTemplateV1,
+    AutomaticMarketSourcesTemplateV1,
+    AutomaticMarketSourceTemplateV1,
+    AutomaticPublicSourceRequestTemplateV1,
+    AutomaticSourcePlanConfigurationV1,
+    AutomaticWorkingCapitalRecipeTemplateV1,
+    OriginalSourcePlan,
+    OriginalSourcePlanRequestV1,
+)
 from fundamental_service.preparation_runner import (
     SourcePreparationEvidenceV1,
     SourcePreparationRunner,
 )
-from fundamental_service.source_plan_contracts import SOURCE_PREPARATION_PLAN
-from fundamental_service.replay import ArtifactStore
 from fundamental_service.public_acquisition import PostgresPublicCaptureLock
-from test_public_acquisition import BusyCaptureMetadata
-from fundamental_service.sec_source import SecSourceError
-from fundamental_service.serialization import canonical_bytes, sha256_digest
+from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_sic_damodaran_crosswalk import (
     SecSicDamodaranIndustryCrosswalk,
 )
+from fundamental_service.sec_source import SecSourceError
 from fundamental_service.sec_state_country_crosswalk import SecStateCountryCrosswalk
+from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_plan_contracts import SOURCE_PREPARATION_PLAN
 from fundamental_service.valuation_requirements import (
     composite_working_capital_requirements_profile,
     source_preparation_requirements_profile,
@@ -79,11 +80,12 @@ from fundamental_service.working_capital_preparation import (
     WorkingCapitalExclusionRecipeV1,
 )
 from test_annual_discovery_service import _inventory
-from test_automatic_source_preparation import run
-from test_automatic_source_acquisition import acquire
 from test_automatic_mapping import EVALUATOR
-from test_original_preparation import case, execute
 from test_automatic_market_policy import _market_policy
+from test_automatic_source_acquisition import acquire
+from test_automatic_source_preparation import run
+from test_original_preparation import case, execute
+from test_public_acquisition import BusyCaptureMetadata
 from test_public_admission import admission_fixture
 from test_source_admission import METRIC, _source, _terms
 

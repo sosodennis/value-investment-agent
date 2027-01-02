@@ -3,14 +3,21 @@ import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
-from decimal import Context, Decimal, Inexact, ROUND_DOWN, localcontext
+from decimal import ROUND_DOWN, Context, Decimal, Inexact, localcontext
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
-
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from equity_award_fixtures import (
+    award_evidence,
+    publish_empty_award_review,
+    quote_source_bytes,
+    quote_source_payload,
+)
 from fundamental_service.app import create_app
+from fundamental_service.capabilities.source.source_capture import SourceCaptureRequest
 from fundamental_service.contracts import (
     QualityStatus,
     SecIngestionResponseV1,
@@ -18,59 +25,17 @@ from fundamental_service.contracts import (
     SourceRole,
 )
 from fundamental_service.data_releases import (
-    ArtifactRefV1,
     ActiveDataReleaseV1,
     ActiveDataReleaseWithManifestV1,
+    ArtifactRefV1,
     DataReleaseCandidatePublishRequestV1,
     DataReleaseError,
     DataReleaseManifestV1,
     MappingRefV1,
-    verify_data_release_candidate,
     sign_data_release_verification,
     sign_mapping_review_evidence,
+    verify_data_release_candidate,
 )
-from fundamental_service.facts import (
-    CanonicalMappingV1,
-    FilesystemCanonicalFactRepository,
-)
-from fundamental_service.operations import OperationsConfig, ServiceError
-from fundamental_service.persistence_recovery import export_backup
-from recovery_test_support import restore_backup, assert_same_data_plane_projection
-from fundamental_service.metadata import (
-    PostgresArtifactStore,
-    PostgresCanonicalFactRepository,
-    PostgresContentStore,
-    PostgresMetadataStore,
-    PostgresSnapshotRepository,
-)
-from fundamental_service.preparation_runner import (
-    SourcePreparationEvidenceV1,
-    SourcePreparationRunner,
-    main,
-)
-from fundamental_service.source_plan_contracts import SourcePreparationPlanV2
-from fundamental_service.release_runner import DataReleaseCanaryRunner
-from fundamental_service.quote_sources import default_quote_providers
-from fundamental_service.quote_admission import (
-    QUOTE_ADMISSION_ROLE,
-    QUOTE_TERMS_ROLE,
-    QUOTE_METRIC,
-)
-from fundamental_service.public_acquisition import PublicSourceAcquisitionRequestV1
-from fundamental_service.public_admission import (
-    PublicQuoteSelectionV1,
-    PublicSourceAdmission,
-    PublicSourceAdmissionRequestV1,
-)
-from fundamental_service.source_capture import SourceCaptureRequest
-from fundamental_service.snapshots import CapturedSource
-from quote_provider_fixtures import (
-    SyntheticQuoteProvider,
-    publish_synthetic_quote_admission,
-)
-from fundamental_service.replay import ArtifactRecordV1, ArtifactStore
-from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import FilesystemSnapshotRepository, SnapshotError
 from fundamental_service.equity_award_evidence import (
     EQUITY_DILUTION_ARTIFACT_ROLE,
     EQUITY_DILUTION_ARTIFACT_ROLE_V2,
@@ -79,21 +44,57 @@ from fundamental_service.equity_award_evidence import (
     EquityDilutionEvidenceV2,
 )
 from fundamental_service.equity_coverage import AUTOMATIC_EMPTY_AWARD_COVERAGE_ROLE
-from equity_award_fixtures import (
-    award_evidence,
-    quote_source_bytes,
-    quote_source_payload,
-    publish_empty_award_review,
+from fundamental_service.facts import (
+    CanonicalMappingV1,
+    FilesystemCanonicalFactRepository,
 )
+from fundamental_service.metadata import (
+    PostgresArtifactStore,
+    PostgresCanonicalFactRepository,
+    PostgresContentStore,
+    PostgresMetadataStore,
+    PostgresSnapshotRepository,
+)
+from fundamental_service.operations import OperationsConfig, ServiceError
+from fundamental_service.persistence_recovery import export_backup
+from fundamental_service.preparation_runner import (
+    SourcePreparationEvidenceV1,
+    SourcePreparationRunner,
+    main,
+)
+from fundamental_service.public_acquisition import PublicSourceAcquisitionRequestV1
+from fundamental_service.public_admission import (
+    PublicQuoteSelectionV1,
+    PublicSourceAdmission,
+    PublicSourceAdmissionRequestV1,
+)
+from fundamental_service.quote_admission import (
+    QUOTE_ADMISSION_ROLE,
+    QUOTE_METRIC,
+    QUOTE_TERMS_ROLE,
+)
+from fundamental_service.quote_sources import default_quote_providers
+from fundamental_service.release_runner import DataReleaseCanaryRunner
+from fundamental_service.replay import ArtifactRecordV1, ArtifactStore
+from fundamental_service.serialization import canonical_bytes, sha256_digest
+from fundamental_service.snapshots import (
+    CapturedSource,
+    FilesystemSnapshotRepository,
+    SnapshotError,
+)
+from fundamental_service.source_plan_contracts import SourcePreparationPlanV2
 from fundamental_service.valuation_requirements import valuation_requirements_profile
+from market_policy_fixtures import synthetic_policy_registry
+from quote_provider_fixtures import (
+    SyntheticQuoteProvider,
+    publish_synthetic_quote_admission,
+)
+from recovery_test_support import assert_same_data_plane_projection, restore_backup
 from test_api import _release_manifest_for, _release_verification_for
+from test_history_composition import _changed, _original
 from test_postgres_metadata import DATABASE_URL, _sec_ingestion_request, _snapshot
 from test_release_runner import _candidate
-from test_history_composition import _changed, _original
 from test_valuation_preparation import _facts
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from market_policy_fixtures import synthetic_policy_registry
-
 
 REVISION = "1" * 40
 VALUATION_TIME = datetime(2026, 3, 1, tzinfo=UTC)
@@ -2613,6 +2614,7 @@ def test_command_reports_stable_source_refusal_code_and_retryability(
     monkeypatch, capsys
 ):
     import json
+
     import fundamental_service.preparation_runner as command
 
     async def busy(_args):
@@ -2672,8 +2674,8 @@ def test_source_command_calculates_by_default_and_honors_prepare_only(
     tmp_path, monkeypatch, capsys, prepare_only
 ):
     import importlib
-    from contextlib import asynccontextmanager
     import json
+    from contextlib import asynccontextmanager
 
     app_module = importlib.import_module("fundamental_service.app")
     fixture = _fixture(tmp_path)
