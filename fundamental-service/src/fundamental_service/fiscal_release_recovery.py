@@ -15,7 +15,7 @@ from .fiscal_release_contracts import (
     FiscalStoredVerificationV2,
     fiscal_manifest,
 )
-from .publication_codec import verify_publication_pair
+from .release.publication_codec import verify_publication_pair
 from .serialization import canonical_bytes, sha256_digest
 
 

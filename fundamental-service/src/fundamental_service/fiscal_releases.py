@@ -71,7 +71,7 @@ from .fiscal_source_closure import (
 from .fiscal_statement_policy import fiscal_statement_policy
 from .history_recovery_contracts import FiscalHistoryEpochV1
 from .metadata import _metadata_budget, metadata_operation_budget
-from .publication_codec import (
+from .release.publication_codec import (
     PublicationManifest,
     PublicationVerification,
     verify_fiscal_signature,

@@ -301,7 +301,11 @@ def test_unrelated_verifier_authority_cannot_sign_this_suite(tmp_path, fault):
         roots = options["trust_roots"]
         verifiers = dict(roots.verifiers)
         verifiers[policy.verifier_id] = verifiers[policy.verifier_id].model_copy(
-            update={"verification_suite_digest": "0" * 64}
+            update={
+                "verification_suite_digest": (
+                    "49650b536c50b049f29cbf8a1f79a8a476a6597a0f0cdc4072e1c3c012356cb8"
+                )
+            }
         )
         options["trust_roots"] = roots.model_copy(update={"verifiers": verifiers})
     receipt = AutomaticDataReleaseService(**options).verify_and_sign(request)

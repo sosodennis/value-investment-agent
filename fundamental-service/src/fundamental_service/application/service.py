@@ -261,7 +261,7 @@ from ..conditional_reinvestment_release import (
 from ..fiscal_read_contracts import FiscalReadRequestV2, FiscalReadResultV2
 from ..fiscal_release_contracts import ActiveFiscalReleaseV2, FiscalReleaseManifestV2
 from ..fiscal_releases import FiscalReleaseReader
-from ..publication_codec import ActivePublication, active_publication
+from ..release.publication_codec import ActivePublication, active_publication
 
 from ..forecast_timeline import ForecastTimelineError, verify_forecast_timeline_sources
 
