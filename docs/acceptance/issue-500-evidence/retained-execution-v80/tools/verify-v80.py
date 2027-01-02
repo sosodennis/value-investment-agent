@@ -116,11 +116,14 @@ assert (
     }
     == set(changed)
     == {
+        "app.py",
+        "automatic_data_release.py",
         "automatic_mapping.py",
-        "automatic_mapping_batch.py",
-        "automatic_mapping_runner.py",
-        "quarterly_capital_fact_set.py",
+        "equity_award_evidence.py",
+        "facts.py",
+        "metadata.py",
         "quarterly_mapping.py",
+        "source_acquisition.py",
     }
 )
 assert closure_digest == resource["executing_closure_digest"]
