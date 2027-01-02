@@ -63,7 +63,10 @@ from .fiscal_statement_mapping import (
 )
 from .fiscal_statement_policy import fiscal_statement_policy
 from .fiscal_validation_contracts import FiscalValidationPinV1
-from .metadata import _metadata_budget, metadata_operation_budget
+from .metadata_budget import (
+    _metadata_budget,
+    metadata_operation_budget,
+)
 from .parser_action_identity import (
     _CurrentParserResourceOperation,
     _ParserResourceOperation,

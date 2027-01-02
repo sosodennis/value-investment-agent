@@ -6,10 +6,8 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Context, Decimal, Inexact, localcontext
 
 import pytest
-from fundamental_service.application.service import (
-    ServiceError,
-    _approved_market_policy,
-)
+from fundamental_service.application.service import _approved_market_policy
+from fundamental_service.operations import ServiceError
 from fundamental_service.capabilities.source.providers.macro_series import (
     MacroObservationV1,
     MacroSeriesVintageV1,

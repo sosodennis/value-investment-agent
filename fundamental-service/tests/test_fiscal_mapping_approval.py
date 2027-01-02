@@ -27,8 +27,8 @@ from fundamental_service.metadata import (
     PostgresArtifactStore,
     PostgresContentStore,
     PostgresMetadataStore,
-    metadata_operation_budget,
 )
+from fundamental_service.metadata_budget import metadata_operation_budget
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.source_errors import SnapshotError
 

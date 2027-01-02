@@ -124,6 +124,82 @@ def test_guard_rejects_removed_internal_symbol_imports(
     [
         ("automatic_mapping", "AutomaticMappingSourceV1", "automatic_mapping_evidence"),
         (
+            "automatic_data_release",
+            "decode_release_manifest",
+            "release.publication_codec",
+        ),
+        (
+            "automatic_mapping",
+            "AutomaticMappingApprovalV1",
+            "data_releases",
+        ),
+        ("application.service", "ServiceError", "operations"),
+        (
+            "equity_award_evidence",
+            "EQUITY_QUOTE_SOURCE_ROLE",
+            "quote_admission",
+        ),
+        ("facts", "fact_semantic_digest", "arelle_parser"),
+        ("metadata", "_MetadataBudget", "metadata_budget"),
+        ("metadata", "_check_metadata_budget", "metadata_budget"),
+        ("metadata", "_metadata_budget", "metadata_budget"),
+        ("metadata", "metadata_operation_budget", "metadata_budget"),
+        (
+            "quarterly_mapping",
+            "QuarterlyAssetPerimeterDecisionV1",
+            "q3_asset_perimeter_mapping",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyCashMappingDecisionV1",
+            "q3_cash_mapping",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyCommonSharesMappingDecisionV1",
+            "q3_common_stock_mapping",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyCurrentDebtMappingDecisionV1",
+            "quarterly_accounting_contracts",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyHeldForSaleAssetMappingDecisionV1",
+            "q3_held_for_sale_mapping",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyNoncontrollingInterestMappingDecisionV1",
+            "q3_noncontrolling_interest_mapping",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyOperatingLeaseMappingDecisionV1",
+            "q3_lease_mapping",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyParserEvidencePackageV1",
+            "quarterly_accounting_contracts",
+        ),
+        (
+            "quarterly_mapping",
+            "QuarterlyPreferredStockMappingDecisionV1",
+            "q3_preferred_stock_mapping",
+        ),
+        (
+            "release.fiscal_release_recovery",
+            "verify_publication_pair",
+            "release.publication_codec",
+        ),
+        (
+            "release.fiscal_releases",
+            "verify_publication_pair",
+            "release.publication_codec",
+        ),
+        (
             "fiscal_candidate_preparation",
             "CurrentFiscalCandidate",
             "fiscal_preparation_ports",

@@ -38,11 +38,11 @@ from .fiscal_display_contracts import (
     SignedFiscalDisplayDecisionV3,
 )
 from .history_recovery_contracts import FiscalIssuanceContextV1
+from .metadata_budget import metadata_operation_budget
 from .metadata import (
     IngestionLockLease,
     PostgresArtifactStore,
     PostgresMetadataStore,
-    metadata_operation_budget,
 )
 from .serialization import canonical_bytes, sha256_digest
 from .source_errors import SnapshotError

@@ -52,14 +52,16 @@ from .fiscal_releases import (
     _CompletedFiscalReplay,
 )
 from ..history_recovery_contracts import FiscalIssuanceContextV1
+from ..metadata_budget import (
+    _metadata_budget,
+    metadata_operation_budget,
+)
 from ..metadata import (
     PostgresArtifactStore,
     PostgresMetadataStore,
     PostgresContentStore,
     PostgresSnapshotRepository,
     PostgresCanonicalFactRepository,
-    metadata_operation_budget,
-    _metadata_budget,
 )
 from ..serialization import canonical_bytes, sha256_digest
 from ..source_errors import SnapshotError

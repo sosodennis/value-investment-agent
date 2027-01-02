@@ -50,12 +50,12 @@ from fundamental_service.quarterly_mapping import (
     QuarterlyCapitalFactSetPreparationRequestV1,
     QuarterlyCashMappingPreparationRequestV1,
     QuarterlyCommonSharesMappingPreparationRequestV1,
-    QuarterlyCurrentDebtMappingDecisionV1,
     QuarterlyOperatingLeaseMappingPreparationRequestV1,
     QuarterlyAssetPerimeterMappingPreparationRequestV1,
     _read_receipt,
 )
 from fundamental_service.quarterly_accounting_contracts import (
+    QuarterlyCurrentDebtMappingDecisionV1,
     QuarterlyMappingDecisionV1,
     QuarterlySourceReceiptRefV1,
 )

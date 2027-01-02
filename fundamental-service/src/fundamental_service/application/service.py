@@ -161,7 +161,7 @@ from ..market_source_selection import MarketSourceError, verify_observed_market_
 from ..operations import (
     OperationalMetrics,
     OperationsConfig,
-    ServiceError,
+    ServiceError as _ServiceError,
     guard_calculation_budget,
     guard_execution_deadline,
 )
@@ -407,12 +407,12 @@ def normalize_uncertainty_payload(raw: Mapping[str, object]) -> dict[str, object
     return data
 
 
-def _snapshot_error(error: SnapshotError) -> ServiceError:
+def _snapshot_error(error: SnapshotError) -> _ServiceError:
     if error.code in {
         "ACCOUNTING_ROLE_MAPPING_MISMATCH",
         "ACCOUNTING_ROLE_INTEGRITY_MISMATCH",
     }:
-        return ServiceError(
+        return _ServiceError(
             error.code,
             "accounting evidence conflicts with its released mapping or original",
             status_code=409,
@@ -423,20 +423,20 @@ def _snapshot_error(error: SnapshotError) -> ServiceError:
         "ARTIFACT_NOT_FOUND",
         "FACT_NOT_FOUND",
     }:
-        return ServiceError(
+        return _ServiceError(
             error.code,
             "requested immutable evidence was not found",
             status_code=404,
             retryable=False,
         )
     if error.code in {"FACT_CONFLICT", "FACT_AMENDMENT_SCOPE_UNKNOWN"}:
-        return ServiceError(
+        return _ServiceError(
             error.code,
             "canonical fact selection is not verified for this snapshot",
             status_code=422,
             retryable=False,
         )
-    return ServiceError(
+    return _ServiceError(
         error.code,
         "immutable evidence is temporarily unavailable",
         status_code=503,
@@ -444,7 +444,7 @@ def _snapshot_error(error: SnapshotError) -> ServiceError:
     )
 
 
-def _policy_error(error: PolicyError) -> ServiceError:
+def _policy_error(error: PolicyError) -> _ServiceError:
     if error.code == "POLICY_NOT_FOUND":
         status_code = 404
         retryable = False
@@ -460,7 +460,7 @@ def _policy_error(error: PolicyError) -> ServiceError:
     else:
         status_code = 422
         retryable = False
-    return ServiceError(
+    return _ServiceError(
         error.code,
         str(error),
         status_code=status_code,
@@ -468,7 +468,7 @@ def _policy_error(error: PolicyError) -> ServiceError:
     )
 
 
-def _data_release_error(error: DataReleaseError) -> ServiceError:
+def _data_release_error(error: DataReleaseError) -> _ServiceError:
     if error.code in {
         "DATA_RELEASE_POINTER_CONFLICT",
         "DATA_RELEASE_IDEMPOTENCY_CONFLICT",
@@ -490,7 +490,7 @@ def _data_release_error(error: DataReleaseError) -> ServiceError:
         status_code = 422
     else:
         status_code = 503
-    return ServiceError(
+    return _ServiceError(
         error.code,
         "data release operation could not be completed",
         status_code=status_code,
@@ -625,7 +625,7 @@ class FundamentalApplication:
     @timed_valuation_stage("release.fact_references")
     def _verify_fact_references(self, value: ValuationInputV1) -> None:
         if self.snapshot_repository is None or self.fact_repository is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "source_unavailable",
                 "canonical fact dependencies are unavailable",
                 status_code=503,
@@ -638,7 +638,7 @@ class FundamentalApplication:
             try:
                 fact = self.fact_repository.get(fact_id)
             except SnapshotError as error:
-                raise ServiceError(
+                raise _ServiceError(
                     "FACT_NOT_FOUND",
                     "a requested canonical fact is unavailable",
                     status_code=404,
@@ -651,7 +651,7 @@ class FundamentalApplication:
                 or fact.available_at > value.valuation_context.valuation_timestamp
                 or fact.source.content_hash not in source_hashes
             ):
-                raise ServiceError(
+                raise _ServiceError(
                     "FACT_PROVENANCE_MISMATCH",
                     "a requested canonical fact does not belong to the selected "
                     "snapshot",
@@ -670,7 +670,7 @@ class FundamentalApplication:
                     base_revenue=forecast.base_revenue,
                 )
             except ForecastTimelineError as error:
-                raise ServiceError(
+                raise _ServiceError(
                     error.code, str(error), status_code=422, retryable=False
                 ) from error
         release_manifest = self._data_release_manifest(
@@ -697,7 +697,7 @@ class FundamentalApplication:
     ) -> DataReleaseManifestV1 | None:
         if manifest_digest is None:
             if self.require_metadata:
-                raise ServiceError(
+                raise _ServiceError(
                     "DATA_RELEASE_MANIFEST_REQUIRED",
                     "production requests require a pinned data release manifest",
                     status_code=422,
@@ -705,7 +705,7 @@ class FundamentalApplication:
                 )
             return None
         if self.metadata_store is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_UNAVAILABLE",
                 "release metadata is unavailable",
                 status_code=503,
@@ -715,7 +715,7 @@ class FundamentalApplication:
             self.metadata_store, "get_data_release_manifest", None
         )
         if not callable(manifest_reader):
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_UNAVAILABLE",
                 "release metadata is unavailable",
                 status_code=503,
@@ -724,35 +724,35 @@ class FundamentalApplication:
         try:
             manifest = manifest_reader(manifest_digest)
         except DataReleaseError as error:
-            raise ServiceError(
+            raise _ServiceError(
                 error.code,
                 "release metadata is temporarily unavailable",
                 status_code=503,
                 retryable=error.retryable,
             ) from error
         except Exception as error:  # pragma: no cover - persistence boundary
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_UNAVAILABLE",
                 "release metadata is temporarily unavailable",
                 status_code=503,
                 retryable=True,
             ) from error
         if manifest is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_NOT_FOUND",
                 "the pinned data release manifest is unavailable",
                 status_code=404,
                 retryable=False,
             )
         if not isinstance(manifest, DataReleaseManifestV1):
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_PURPOSE_MISMATCH",
                 "this operation requires a canonical data release",
                 status_code=422,
                 retryable=False,
             )
         if manifest.manifest_digest != manifest_digest:
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_MANIFEST_MISMATCH",
                 "the stored data release does not match the requested digest",
                 status_code=409,
@@ -778,7 +778,7 @@ class FundamentalApplication:
         """
         artifacts = artifacts if artifacts is not None else self.artifact_store
         if artifacts is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "ARTIFACT_UNAVAILABLE",
                 "release dependencies are unavailable",
                 status_code=503,
@@ -903,7 +903,7 @@ class FundamentalApplication:
         self, manifest: DataReleaseManifestV1, verification: DataReleaseVerificationV1
     ) -> DataReleaseCandidateReceiptV1:
         if self.metadata_store is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_UNAVAILABLE",
                 "release metadata is unavailable",
                 status_code=503,
@@ -914,7 +914,7 @@ class FundamentalApplication:
             isinstance(manifest, IssuerOperatingReleaseManifestV1)
             and release_service is None
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "ISSUER_OPERATING_RELEASE_UNAVAILABLE",
                 "issuer operating release publication is unavailable",
                 status_code=503,
@@ -940,7 +940,7 @@ class FundamentalApplication:
         except DataReleaseError as error:
             raise _data_release_error(error) from error
         except Exception as error:  # pragma: no cover - persistence boundary
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_UNAVAILABLE",
                 "candidate publication is temporarily unavailable",
                 status_code=503,
@@ -956,7 +956,7 @@ class FundamentalApplication:
 
     def active_data_release(self, profile_id: str) -> ActivePublication:
         if self.metadata_store is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_UNAVAILABLE",
                 "release metadata is unavailable",
                 status_code=503,
@@ -969,14 +969,14 @@ class FundamentalApplication:
         except DataReleaseError as error:
             raise _data_release_error(error) from error
         except Exception as error:  # pragma: no cover - persistence boundary
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_UNAVAILABLE",
                 "active release is temporarily unavailable",
                 status_code=503,
                 retryable=True,
             ) from error
         if active is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_NOT_ACTIVE",
                 "no data release is active for this profile",
                 status_code=404,
@@ -1008,7 +1008,7 @@ class FundamentalApplication:
         deadline_at: datetime | None = None,
     ) -> ActivePublication:
         if self.metadata_store is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_UNAVAILABLE",
                 "release metadata is unavailable",
                 status_code=503,
@@ -1032,14 +1032,14 @@ class FundamentalApplication:
             )
             if isinstance(candidate, FiscalReleaseManifestV2):
                 if self.fiscal_reader_factory is None:
-                    raise ServiceError(
+                    raise _ServiceError(
                         "FISCAL_READING_UNAVAILABLE",
                         "fiscal release reader is unavailable",
                         status_code=503,
                         retryable=True,
                     )
                 if deadline_at is None:
-                    raise ServiceError(
+                    raise _ServiceError(
                         "REQUEST_DEADLINE_REQUIRED",
                         "fiscal activation requires an absolute deadline",
                         status_code=422,
@@ -1055,19 +1055,19 @@ class FundamentalApplication:
             )
         except SnapshotError as error:
             raise _snapshot_error(error) from error
-        except ServiceError:
+        except _ServiceError:
             raise
         except DataReleaseError as error:
             raise _data_release_error(error) from error
         except Exception as error:  # pragma: no cover - persistence boundary
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_UNAVAILABLE",
                 "release activation is temporarily unavailable",
                 status_code=503,
                 retryable=True,
             ) from error
         if manifest is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_NOT_FOUND",
                 "activated release manifest is unavailable",
                 status_code=503,
@@ -1092,7 +1092,7 @@ class FundamentalApplication:
             declared_snapshot is None
             or declared_snapshot.manifest_digest != snapshot.manifest_digest
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_SNAPSHOT_MISMATCH",
                 "the snapshot does not match the pinned data release",
                 status_code=409,
@@ -1103,7 +1103,7 @@ class FundamentalApplication:
             for reference in declared_snapshot.facts:
                 fact = self.fact_repository.get(reference.fact_id)
                 if canonical_fact_digest(fact) != reference.fact_digest:
-                    raise ServiceError(
+                    raise _ServiceError(
                         "DATA_RELEASE_FACT_MISMATCH",
                         "a canonical fact does not match the pinned data release",
                         status_code=409,
@@ -1113,7 +1113,7 @@ class FundamentalApplication:
         except SnapshotError as error:
             if error.code != "FACT_NOT_FOUND":
                 raise _snapshot_error(error) from error
-            raise ServiceError(
+            raise _ServiceError(
                 "FACT_NOT_FOUND",
                 "a release-declared canonical fact is unavailable",
                 status_code=404,
@@ -1130,7 +1130,7 @@ class FundamentalApplication:
         required_fields: tuple[str, ...],
     ) -> None:
         if not set(required_fields).issubset(manifest.required_fields):
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_FIELDS_UNAVAILABLE",
                 "the pinned release does not cover all requested fields",
                 status_code=422,
@@ -1148,7 +1148,7 @@ class FundamentalApplication:
             declared_snapshot is None
             or declared_snapshot.manifest_digest != snapshot.manifest_digest
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_SNAPSHOT_MISMATCH",
                 "the snapshot does not match the pinned data release",
                 status_code=409,
@@ -1162,7 +1162,7 @@ class FundamentalApplication:
             or canonical_fact_digest(fact) != declared_facts[fact.fact_id]
             for fact in facts
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_FACT_MISMATCH",
                 "selected canonical facts do not match the pinned data release",
                 status_code=409,
@@ -1170,7 +1170,7 @@ class FundamentalApplication:
             )
         selected_fields = {fact.normalized_field for fact in facts}
         if not set(required_fields).issubset(selected_fields):
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_FIELDS_UNAVAILABLE",
                 "the pinned release does not contain all requested fields",
                 status_code=422,
@@ -1180,7 +1180,7 @@ class FundamentalApplication:
     @timed_valuation_stage("policy.resolve")
     def _resolve_policy(self, value: ValuationInputV1) -> tuple[ValuationInputV1, Any]:
         if self.policy_registry is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "POLICY_UNAVAILABLE",
                 "no service-owned policy registry is available",
                 status_code=503,
@@ -1207,7 +1207,7 @@ class FundamentalApplication:
         except PolicyError as error:
             raise _policy_error(error) from error
         except ValueError as error:
-            raise ServiceError(
+            raise _ServiceError(
                 "POLICY_INVALID",
                 str(error),
                 status_code=422,
@@ -1218,7 +1218,7 @@ class FundamentalApplication:
         self, value: PolicyValuationInputV1
     ) -> tuple[ValuationInputV1, Any]:
         if self.policy_registry is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "POLICY_UNAVAILABLE",
                 "no service-owned policy registry is available",
                 status_code=503,
@@ -1237,14 +1237,14 @@ class FundamentalApplication:
         except PolicyError as error:
             raise _policy_error(error) from error
         except ValueError as error:
-            raise ServiceError(
+            raise _ServiceError(
                 "POLICY_INVALID",
                 str(error),
                 status_code=422,
                 retryable=False,
             ) from error
         except Exception as error:  # pragma: no cover - persistence boundary
-            raise ServiceError(
+            raise _ServiceError(
                 "POLICY_UNAVAILABLE",
                 "service-owned policy registry is temporarily unavailable",
                 status_code=503,
@@ -1288,7 +1288,7 @@ class FundamentalApplication:
         if value.model_id not in {"fcff_dcf", "transition_fcff_dcf"}:
             return ("MODEL_FAMILY_NOT_RELEASED",)
         if self.policy_registry is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "POLICY_UNAVAILABLE",
                 "no service-owned model registry is available",
                 status_code=503,
@@ -1317,7 +1317,7 @@ class FundamentalApplication:
     def _require_released_calculator_model(self, value: ValuationInputV1) -> None:
         issues = self._model_release_issues(value)
         if issues:
-            raise ServiceError(
+            raise _ServiceError(
                 "MODEL_UNSUPPORTED",
                 f"model {value.model_id} is not released: {', '.join(issues)}",
                 status_code=422,
@@ -1336,21 +1336,21 @@ class FundamentalApplication:
         if not is_digest(snapshot.manifest_digest) or any(
             not is_digest(content_hash) for content_hash in source_hashes
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "SNAPSHOT_PROVENANCE_INVALID",
                 "selected snapshot does not contain verified content hashes",
                 status_code=422,
                 retryable=False,
             )
         if request.provenance.snapshot_id != snapshot.snapshot_id:
-            raise ServiceError(
+            raise _ServiceError(
                 "SNAPSHOT_PROVENANCE_MISMATCH",
                 "request provenance does not identify the selected snapshot",
                 status_code=422,
                 retryable=False,
             )
         if not request.historical_facts:
-            raise ServiceError(
+            raise _ServiceError(
                 "FACT_PROVENANCE_MISSING",
                 "calculation evidence requires canonical fact IDs",
                 status_code=422,
@@ -1387,7 +1387,7 @@ class FundamentalApplication:
         result: CalculationArtifactV1,
     ) -> CalculationArtifactV1:
         if self.artifact_store is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "ARTIFACT_UNAVAILABLE",
                 "calculation evidence storage is unavailable",
                 status_code=503,
@@ -1395,7 +1395,7 @@ class FundamentalApplication:
             )
         trace = result.trace
         if trace is None or result.policy_resolution is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "CALCULATION_EVIDENCE_INCOMPLETE",
                 "calculation evidence trace is incomplete",
                 status_code=422,
@@ -1454,7 +1454,7 @@ class FundamentalApplication:
         request: dict[str, object],
     ) -> UncertaintyReportV1:
         if self.artifact_store is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "ARTIFACT_UNAVAILABLE",
                 "uncertainty evidence storage is unavailable",
                 status_code=503,
@@ -1462,7 +1462,7 @@ class FundamentalApplication:
             )
         trace = result.base.trace
         if trace is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "UNCERTAINTY_EVIDENCE_INCOMPLETE",
                 "uncertainty evidence requires a complete base trace",
                 status_code=422,
@@ -1526,7 +1526,7 @@ class FundamentalApplication:
     def snapshot(self, snapshot_id: str) -> SourceSnapshotV1:
         if self.snapshot_repository is None:
             self.metrics.increment("source_health_failures_total")
-            raise ServiceError(
+            raise _ServiceError(
                 "source_unavailable",
                 "selected immutable snapshot is unavailable",
                 status_code=503,
@@ -1541,7 +1541,7 @@ class FundamentalApplication:
             raise _snapshot_error(error) from error
         except Exception as error:  # pragma: no cover - defensive provider boundary
             self.metrics.increment("source_health_failures_total")
-            raise ServiceError(
+            raise _ServiceError(
                 "source_unavailable",
                 "selected immutable snapshot is unavailable",
                 status_code=503,
@@ -1560,7 +1560,7 @@ class FundamentalApplication:
             or organization_id
             not in self.config.release_publish_authorized_organizations
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "HEALTH_PUBLICATION_FORBIDDEN",
                 "organization is not authorized to publish health metrics",
                 status_code=403,
@@ -1585,7 +1585,7 @@ class FundamentalApplication:
                     deadline_at=deadline_at,
                 )
                 if annual.statements.scope != request.scope:
-                    raise ServiceError(
+                    raise _ServiceError(
                         "HEALTH_SOURCE_SCOPE_MISMATCH",
                         "health source scope differs from the publication",
                         status_code=422,
@@ -1628,7 +1628,7 @@ class FundamentalApplication:
         deadline_at: datetime,
     ) -> HealthMetricsV1:
         if organization_id is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "HEALTH_PUBLICATION_FORBIDDEN",
                 "health metrics require organization scope",
                 status_code=403,
@@ -1656,7 +1656,7 @@ class FundamentalApplication:
             or organization_id
             not in self.config.release_publish_authorized_organizations
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "HEALTH_PUBLICATION_FORBIDDEN",
                 "organization is not authorized to replay health metrics",
                 status_code=403,
@@ -1685,7 +1685,7 @@ class FundamentalApplication:
             or organization_id
             not in self.config.release_publish_authorized_organizations
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "PEER_PUBLICATION_FORBIDDEN",
                 "Organization cannot prepare peer comparisons",
                 status_code=403,
@@ -1742,7 +1742,7 @@ class FundamentalApplication:
         except SnapshotError as error:
             raise _snapshot_error(error) from error
         except ValueError as error:
-            raise ServiceError(
+            raise _ServiceError(
                 "PEER_INPUT_BINDING_INVALID",
                 str(error),
                 status_code=422,
@@ -1757,7 +1757,7 @@ class FundamentalApplication:
         deadline_at: datetime,
     ) -> PeerComparisonV1:
         if organization_id is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "PEER_PUBLICATION_FORBIDDEN",
                 "Peer comparisons require organization scope",
                 status_code=403,
@@ -1785,7 +1785,7 @@ class FundamentalApplication:
             or organization_id
             not in self.config.release_publish_authorized_organizations
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "PEER_PUBLICATION_FORBIDDEN",
                 "Organization cannot replay peer comparisons",
                 status_code=403,
@@ -1813,14 +1813,14 @@ class FundamentalApplication:
             or organization_id
             not in self.config.release_publish_authorized_organizations
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "SEGMENT_PUBLICATION_FORBIDDEN",
                 "organization is not authorized to publish segment analysis",
                 status_code=403,
                 retryable=False,
             )
         if self.artifact_store is None or self.content_store is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "SEGMENT_PUBLICATION_UNAVAILABLE",
                 "segment publication storage is unavailable",
                 status_code=503,
@@ -1840,7 +1840,7 @@ class FundamentalApplication:
                 deadline_at=deadline_at,
             )
             if annual.statements.scope != request.scope:
-                raise ServiceError(
+                raise _ServiceError(
                     "SEGMENT_SOURCE_SCOPE_MISMATCH",
                     "segment source scope differs from the published statement",
                     status_code=422,
@@ -1894,14 +1894,14 @@ class FundamentalApplication:
         deadline_at: datetime,
     ) -> SegmentAnalysisV1:
         if organization_id is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "SEGMENT_PUBLICATION_FORBIDDEN",
                 "segment analysis requires organization scope",
                 status_code=403,
                 retryable=False,
             )
         if self.artifact_store is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "SEGMENT_PUBLICATION_UNAVAILABLE",
                 "segment publication storage is unavailable",
                 status_code=503,
@@ -1929,14 +1929,14 @@ class FundamentalApplication:
             or organization_id
             not in self.config.release_publish_authorized_organizations
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "SEGMENT_PUBLICATION_FORBIDDEN",
                 "organization is not authorized to replay segment analysis",
                 status_code=403,
                 retryable=False,
             )
         if self.artifact_store is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "SEGMENT_PUBLICATION_UNAVAILABLE",
                 "segment publication storage is unavailable",
                 status_code=503,
@@ -1957,7 +1957,7 @@ class FundamentalApplication:
         self, request: FiscalReadRequestV2, *, deadline_at: datetime
     ) -> FiscalReadResultV2:
         if self.fiscal_reads is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "FISCAL_READING_UNAVAILABLE",
                 "fiscal release reader is unavailable",
                 status_code=503,
@@ -1977,7 +1977,7 @@ class FundamentalApplication:
         deadline_at: datetime | None = None,
     ) -> AnnualStatementsReadResponseV1:
         if self.metadata_store is None or self.artifact_store is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "STATEMENT_READING_UNAVAILABLE",
                 "published statement storage is unavailable",
                 status_code=503,
@@ -1999,7 +1999,7 @@ class FundamentalApplication:
                 check_deadline=lambda: guard_execution_deadline(deadline_at),
             )
             if result.cutoff_at != request.cutoff_at:
-                raise ServiceError(
+                raise _ServiceError(
                     "STATEMENT_CUTOFF_MISMATCH",
                     "requested scope or cutoff differs from the published result",
                     status_code=422,
@@ -2027,7 +2027,7 @@ class FundamentalApplication:
 
     def read_facts(self, request: FactsReadRequestV1) -> FactsReadResponseV1:
         if self.fact_repository is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "source_unavailable",
                 "canonical fact dependencies are unavailable",
                 status_code=503,
@@ -2082,7 +2082,7 @@ class FundamentalApplication:
         guard_execution_deadline(deadline_at)
         identity_snapshot = self.snapshot(request.snapshot_id)
         if identity_snapshot.identity.security_id != request.ticker:
-            raise ServiceError(
+            raise _ServiceError(
                 "IDENTITY_MISMATCH",
                 "enterprise research snapshot does not match the selected ticker",
                 status_code=422,
@@ -2100,7 +2100,7 @@ class FundamentalApplication:
         if uses_issuer_operating_release:
             release_service = self.issuer_operating_release_service
             if release_service is None:
-                raise ServiceError(
+                raise _ServiceError(
                     "ISSUER_OPERATING_RELEASE_UNAVAILABLE",
                     "issuer operating release reads are unavailable",
                     status_code=503,
@@ -2111,7 +2111,7 @@ class FundamentalApplication:
                 or request.issuer_operating_source_snapshot_id is None
                 or request.issuer_operating_release_artifact_id is None
             ):
-                raise ServiceError(
+                raise _ServiceError(
                     "invalid_request",
                     "issuer operating reads require exact release pins",
                     status_code=400,
@@ -2130,7 +2130,7 @@ class FundamentalApplication:
             except SnapshotError as error:
                 raise _snapshot_error(error) from error
             except ValidationError as error:
-                raise ServiceError(
+                raise _ServiceError(
                     "DATA_RELEASE_INVALID",
                     "issuer operating release does not match its stored contract",
                     status_code=409,
@@ -2146,7 +2146,7 @@ class FundamentalApplication:
                 or operating_snapshot.valuation_timestamp
                 != identity_snapshot.valuation_timestamp
             ):
-                raise ServiceError(
+                raise _ServiceError(
                     "IDENTITY_OR_CUTOFF_MISMATCH",
                     "issuer operating release does not match the selected identity and cutoff",
                     status_code=422,
@@ -2159,7 +2159,7 @@ class FundamentalApplication:
                 or released.forecast.policy_version != request.policy_version
                 or released.forecast.mapping_version != request.mapping_version
             ):
-                raise ServiceError(
+                raise _ServiceError(
                     "DATA_RELEASE_MODEL_MISMATCH",
                     "issuer operating release does not match the requested model policy",
                     status_code=422,
@@ -2168,7 +2168,7 @@ class FundamentalApplication:
             if request.working_capital_inputs and (
                 request.working_capital_inputs != released.working_capital_inputs
             ):
-                raise ServiceError(
+                raise _ServiceError(
                     "DATA_RELEASE_WORKING_CAPITAL_POLICY_MISMATCH",
                     "caller working-capital inputs differ from the pinned issuer release",
                     status_code=422,
@@ -2178,7 +2178,7 @@ class FundamentalApplication:
             working_capital_inputs = released.working_capital_inputs
         else:
             if self.fact_repository is None:
-                raise ServiceError(
+                raise _ServiceError(
                     "source_unavailable",
                     "canonical fact dependencies are unavailable",
                     status_code=503,
@@ -2245,7 +2245,7 @@ class FundamentalApplication:
         try:
             report = research_enterprise_value(research_request)
         except ValueError as error:
-            raise ServiceError(
+            raise _ServiceError(
                 "ENTERPRISE_RESEARCH_INPUT_INVALID",
                 "conditional enterprise research inputs are invalid",
                 status_code=422,
@@ -2277,14 +2277,14 @@ class FundamentalApplication:
             None,
         )
         if enterprise_value is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "CAPITAL_SCENARIO_EV_UNAVAILABLE",
                 "capital scenario requires a computed conditional enterprise value",
                 status_code=422,
                 retryable=False,
             )
         if assumptions.measurement_date > snapshot.valuation_timestamp.date():
-            raise ServiceError(
+            raise _ServiceError(
                 "CAPITAL_SCENARIO_SCOPE_MISMATCH",
                 "the capital measurement date is after the valuation cutoff",
                 status_code=422,
@@ -2311,7 +2311,7 @@ class FundamentalApplication:
                         )
                     }
                 )
-            raise ServiceError(
+            raise _ServiceError(
                 "CAPITAL_SCENARIO_EVIDENCE_UNAVAILABLE",
                 "capital scenario requires the exact retained quarterly fact set",
                 status_code=422,
@@ -2326,7 +2326,7 @@ class FundamentalApplication:
                 snapshot=snapshot,
             )
         except ConditionalShareScenarioError as error:
-            raise ServiceError(
+            raise _ServiceError(
                 error.code, str(error), status_code=422, retryable=False
             ) from error
         return report.model_copy(
@@ -2343,7 +2343,7 @@ class FundamentalApplication:
         mapping_reader = getattr(self.metadata_store, "get_mapping", None)
         if not callable(mapping_reader):
             if self.require_metadata:
-                raise ServiceError(
+                raise _ServiceError(
                     "DATA_RELEASE_MAPPING_UNAVAILABLE",
                     "release mapping metadata is unavailable",
                     status_code=503,
@@ -2362,7 +2362,7 @@ class FundamentalApplication:
             or mapping.status != "approved"
             for mapping, ref in zip(mappings, manifest.mapping_refs, strict=True)
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_MAPPING_MISMATCH",
                 "a canonical mapping differs from the pinned release",
                 status_code=409,
@@ -2376,7 +2376,7 @@ class FundamentalApplication:
         """Load only the immutable fact IDs declared by a pinned data release."""
 
         if self.fact_repository is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "source_unavailable",
                 "canonical fact dependencies are unavailable",
                 status_code=503,
@@ -2387,7 +2387,7 @@ class FundamentalApplication:
         try:
             profile = valuation_release_requirements(manifest, request.model_id)
         except DataReleaseError as error:
-            raise ServiceError(
+            raise _ServiceError(
                 error.code, str(error), status_code=422, retryable=False
             ) from error
         facts = self._release_snapshot_facts(manifest, snapshot)
@@ -2397,7 +2397,7 @@ class FundamentalApplication:
                 manifest, snapshot
             )
         except DataReleaseError as error:
-            raise ServiceError(
+            raise _ServiceError(
                 error.code, str(error), status_code=422, retryable=False
             ) from error
 
@@ -2439,7 +2439,7 @@ class FundamentalApplication:
                 != fact.normalized_field
                 for fact in selection.facts
             ):
-                raise ServiceError(
+                raise _ServiceError(
                     "DATA_RELEASE_MAPPING_FACT_MISMATCH",
                     "release facts must bind one coherent reviewed mapping version",
                     status_code=409,
@@ -2497,7 +2497,7 @@ class FundamentalApplication:
                     "preparation must use the exact model bound by its release",
                 )
         except DataReleaseError as error:
-            raise ServiceError(
+            raise _ServiceError(
                 error.code, str(error), status_code=422, retryable=False
             ) from error
         working_capital_inputs = valuation_release_working_capital_inputs(
@@ -2508,7 +2508,7 @@ class FundamentalApplication:
             declared_input_policy is not None
             and evidence.mapping_version != declared_input_policy.mapping_version
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "DATA_RELEASE_MAPPING_VERSION_MISMATCH",
                 "valuation working-capital inputs require the release mapping version",
                 status_code=422,
@@ -2523,7 +2523,7 @@ class FundamentalApplication:
                 reference_providers=self.reference_providers,
             )
         except (DataReleaseError, SnapshotError, ValueError) as error:
-            raise ServiceError(
+            raise _ServiceError(
                 getattr(error, "code", "SOURCE_ADMISSION_INVALID"),
                 str(error),
                 status_code=422,
@@ -2546,7 +2546,7 @@ class FundamentalApplication:
                     data_release_manifest_digest=manifest.manifest_digest,
                 )
             except PolicyError as error:
-                raise ServiceError(
+                raise _ServiceError(
                     error.code,
                     "an effective service-owned valuation policy is unavailable",
                     status_code=422,
@@ -2590,7 +2590,7 @@ class FundamentalApplication:
                 terminal_selection=terminal_selection,
             )
         except (MarketSourceError, DataReleaseError, SnapshotError) as error:
-            raise ServiceError(
+            raise _ServiceError(
                 error.code, str(error), status_code=422, retryable=False
             ) from error
         try:
@@ -2629,7 +2629,7 @@ class FundamentalApplication:
                     trust_roots=self.data_release_trust_roots,
                 )
         except (DataReleaseError, DilutionError, SnapshotError, ValueError) as error:
-            raise ServiceError(
+            raise _ServiceError(
                 getattr(error, "code", "DILUTION_EVIDENCE_INVALID"),
                 str(error),
                 status_code=422,
@@ -2769,7 +2769,7 @@ class FundamentalApplication:
         deadline_at: datetime | None = None,
     ) -> ForwardEvidenceReviewResponseV1:
         if self.artifact_store is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "ARTIFACT_UNAVAILABLE",
                 "review evidence storage is unavailable",
                 status_code=503,
@@ -2785,7 +2785,7 @@ class FundamentalApplication:
         except SnapshotError as error:
             raise _snapshot_error(error) from error
         except ValueError as error:
-            raise ServiceError(
+            raise _ServiceError(
                 "FORWARD_REVIEW_INVALID",
                 "review evidence could not be retained",
                 status_code=422,
@@ -2825,7 +2825,7 @@ class FundamentalApplication:
                     deadline_at=deadline_at,
                 )
             if request.forward_review_ref is not None:
-                raise ServiceError(
+                raise _ServiceError(
                     "FORWARD_REVIEW_UNSUPPORTED",
                     "retained forward reviews require a conditional preparation",
                     status_code=422,
@@ -2843,7 +2843,7 @@ class FundamentalApplication:
                 provenance=provenance,
             )
         except ConditionalRevisionForbidden as error:
-            raise ServiceError(
+            raise _ServiceError(
                 "CONDITIONAL_REVISION_FORBIDDEN",
                 str(error),
                 status_code=403,
@@ -2852,7 +2852,7 @@ class FundamentalApplication:
         except SnapshotError as error:
             raise _snapshot_error(error) from error
         except ValueError as error:
-            raise ServiceError(
+            raise _ServiceError(
                 "MANUAL_OVERRIDE_INVALID",
                 str(error),
                 status_code=422,
@@ -2861,7 +2861,7 @@ class FundamentalApplication:
 
     def policy(self, policy_id: str) -> PolicyRecordV1:
         if self.policy_registry is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "POLICY_UNAVAILABLE",
                 "service-owned policy registry is unavailable",
                 status_code=503,
@@ -2872,14 +2872,14 @@ class FundamentalApplication:
         except PolicyError as error:
             raise _policy_error(error) from error
         except Exception as error:  # pragma: no cover - defensive persistence boundary
-            raise ServiceError(
+            raise _ServiceError(
                 "POLICY_UNAVAILABLE",
                 "service-owned policy release is unavailable",
                 status_code=503,
                 retryable=True,
             ) from error
         if policy is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "POLICY_NOT_FOUND",
                 "requested policy release was not found",
                 status_code=404,
@@ -2893,7 +2893,7 @@ class FundamentalApplication:
         active_release: ActiveDataReleaseWithManifestV1 | None,
     ) -> tuple[SourceSnapshotV1, ...]:
         if active_release is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "SERIES_RELEASE_REQUIRED",
                 "series selection requires an active release",
                 status_code=422,
@@ -2904,7 +2904,7 @@ class FundamentalApplication:
             identity.share_class != identity.security_id
             or re.fullmatch(r"[A-Z0-9.-]{1,32}", identity.security_id) is None
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "SERIES_KEY_INVALID",
                 "series selection requires the opaque selected SEC ticker key",
                 status_code=422,
@@ -2914,7 +2914,7 @@ class FundamentalApplication:
         for ref in active_release.manifest.snapshot_refs:
             snapshot = self.snapshot(ref.snapshot_id)
             if snapshot.manifest_digest != ref.manifest_digest:
-                raise ServiceError(
+                raise _ServiceError(
                     "DATA_RELEASE_SNAPSHOT_MISMATCH",
                     "released snapshot identity failed verification",
                     status_code=409,
@@ -2936,7 +2936,7 @@ class FundamentalApplication:
             self._release_snapshot_facts(active_release.manifest, snapshot)
             candidates.append(snapshot)
         if len({snapshot.identity.share_class for snapshot in candidates}) > 1:
-            raise ServiceError(
+            raise _ServiceError(
                 "SERIES_IDENTITY_AMBIGUOUS",
                 "the released series does not select one canonical share class",
                 status_code=422,
@@ -2957,7 +2957,7 @@ class FundamentalApplication:
         self, request: SnapshotResolutionRequestV1
     ) -> SnapshotResolutionV1:
         if self.snapshot_repository is None or self.fact_repository is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "source_unavailable",
                 "snapshot resolution dependencies are unavailable",
                 status_code=503,
@@ -2971,7 +2971,7 @@ class FundamentalApplication:
         cache_dependencies: tuple[str, ...] = ()
         if request.release_profile_id is None:
             if self.require_metadata:
-                raise ServiceError(
+                raise _ServiceError(
                     "DATA_RELEASE_PROFILE_REQUIRED",
                     "production snapshot resolution requires a release profile",
                     status_code=422,
@@ -2979,7 +2979,7 @@ class FundamentalApplication:
                 )
         else:
             if self.metadata_store is None:
-                raise ServiceError(
+                raise _ServiceError(
                     "DATA_RELEASE_UNAVAILABLE",
                     "release metadata is unavailable",
                     status_code=503,
@@ -2989,7 +2989,7 @@ class FundamentalApplication:
                 self.metadata_store, "get_active_data_release_with_manifest", None
             )
             if not callable(release_reader):
-                raise ServiceError(
+                raise _ServiceError(
                     "DATA_RELEASE_UNAVAILABLE",
                     "release metadata is unavailable",
                     status_code=503,
@@ -2998,21 +2998,21 @@ class FundamentalApplication:
             try:
                 active_release = release_reader(request.release_profile_id)
             except DataReleaseError as error:
-                raise ServiceError(
+                raise _ServiceError(
                     error.code,
                     "active data release is temporarily unavailable",
                     status_code=503,
                     retryable=error.retryable,
                 ) from error
             if active_release is None:
-                raise ServiceError(
+                raise _ServiceError(
                     "DATA_RELEASE_NOT_ACTIVE",
                     "no active data release is available for this profile",
                     status_code=503,
                     retryable=True,
                 )
             if not isinstance(active_release.manifest, DataReleaseManifestV1):
-                raise ServiceError(
+                raise _ServiceError(
                     "DATA_RELEASE_PURPOSE_MISMATCH",
                     "snapshot resolution requires a canonical data release",
                     status_code=422,
@@ -3021,7 +3021,7 @@ class FundamentalApplication:
             if not set(request.required_fields).issubset(
                 active_release.manifest.required_fields
             ):
-                raise ServiceError(
+                raise _ServiceError(
                     "DATA_RELEASE_FIELDS_UNAVAILABLE",
                     "the active release does not cover all required fields",
                     status_code=422,
@@ -3105,7 +3105,7 @@ class FundamentalApplication:
                 if snapshot.snapshot_id in declared_snapshots
             )
         if not candidates:
-            raise ServiceError(
+            raise _ServiceError(
                 "SNAPSHOT_NOT_FOUND",
                 "no immutable snapshot is available for the requested "
                 "identity and time",
@@ -3144,7 +3144,7 @@ class FundamentalApplication:
                 if released_facts is None:
                     list_facts = getattr(self.fact_repository, "list", None)
                     if not callable(list_facts):
-                        raise ServiceError(
+                        raise _ServiceError(
                             "FISCAL_PERIODS_UNAVAILABLE",
                             "the fact repository cannot resolve issuer fiscal periods",
                             status_code=503,
@@ -3163,7 +3163,7 @@ class FundamentalApplication:
                 period_resolution = selection.resolution
                 resolved_periods = period_resolution.resolved_periods
                 if period_resolution.status != "resolved":
-                    raise ServiceError(
+                    raise _ServiceError(
                         period_resolution.issue_codes[0],
                         "requested fiscal periods are not fully available as of "
                         "the valuation timestamp",
@@ -3223,7 +3223,7 @@ class FundamentalApplication:
                     ttl_seconds=60,
                 )
             return result
-        raise ServiceError(
+        raise _ServiceError(
             "FACT_NOT_FOUND",
             "required canonical facts are not available for the requested snapshot",
             status_code=404,
@@ -3238,7 +3238,7 @@ class FundamentalApplication:
         deadline_at: datetime | None,
     ) -> tuple[ArtifactRecordV1, bytes | None]:
         if self.artifact_store is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "source_unavailable",
                 "released artifact is unavailable",
                 status_code=503,
@@ -3312,7 +3312,7 @@ class FundamentalApplication:
             guard_execution_deadline(deadline_at)
             return record, raw
         except ConditionalRevisionForbidden as error:
-            raise ServiceError(
+            raise _ServiceError(
                 "CONDITIONAL_REVISION_FORBIDDEN",
                 "evidence requires its authenticated owner",
                 status_code=403,
@@ -3321,7 +3321,7 @@ class FundamentalApplication:
         except SnapshotError as error:
             raise _snapshot_error(error) from error
         except (ValueError, DataReleaseError) as error:
-            raise ServiceError(
+            raise _ServiceError(
                 "ARTIFACT_EVIDENCE_INVALID",
                 "retained evidence did not verify",
                 status_code=422,
@@ -3397,7 +3397,7 @@ class FundamentalApplication:
         """Run runner-owned Monte Carlo after exact source re-preparation."""
         value = preparation.input
         if preparation.status != "prepared" or value is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "PROVISIONAL_CALCULATION_NOT_PREPARED",
                 "service scenarios require a prepared automatic valuation",
                 status_code=422,
@@ -3428,7 +3428,7 @@ class FundamentalApplication:
         guard_execution_deadline(deadline_at)
         self._require_released_calculator_model(value)
         if value.policy_id is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "POLICY_ID_REQUIRED",
                 "verified calculations require an explicit immutable policy_id",
                 status_code=422,
@@ -3458,7 +3458,7 @@ class FundamentalApplication:
         ):
             context = value.valuation_context
             if context.data_release_manifest_digest is None:
-                raise ServiceError(
+                raise _ServiceError(
                     "PROVISIONAL_CALCULATION_NOT_PREPARED",
                     "provisional calculation requires an exact Service prepared input",
                     status_code=422,
@@ -3467,7 +3467,7 @@ class FundamentalApplication:
             if value.model_id == "fcff_dcf" or value.model_id == "transition_fcff_dcf":
                 prepared_model_id = value.model_id
             else:
-                raise ServiceError(
+                raise _ServiceError(
                     "PROVISIONAL_CALCULATION_NOT_PREPARED",
                     "provisional bridge calculations require an FCFF model",
                     status_code=422,
@@ -3486,7 +3486,7 @@ class FundamentalApplication:
             exact_preparation = _is_exact_service_preparation(value, preparation)
             provisional_bridge = _is_exact_provisional_preparation(value, preparation)
             if not exact_preparation or not provisional_bridge:
-                raise ServiceError(
+                raise _ServiceError(
                     "PROVISIONAL_CALCULATION_NOT_PREPARED",
                     "provisional arithmetic requires an exact Service preparation and supported bridge readiness",
                     status_code=422,
@@ -3517,7 +3517,7 @@ class FundamentalApplication:
             resolved.quality.status is QualityStatus.PROVISIONAL
             and resolved.provenance.conditional_revision_ref is None
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "PROVISIONAL_CALCULATION_NOT_PREPARED",
                 "caller policy overrides cannot authorize provisional arithmetic",
                 status_code=422,
@@ -3553,7 +3553,7 @@ class FundamentalApplication:
             or manifest.conditional_reinvestment_policies
         ):
             if tagged or value.provenance.conditional_revision_ref is not None:
-                raise ServiceError(
+                raise _ServiceError(
                     "CONDITIONAL_CAPITAL_RELEASE_MISSING",
                     "conditional composition requires a pinned conditional release",
                     status_code=422,
@@ -3561,7 +3561,7 @@ class FundamentalApplication:
                 )
             return False
         if value.model_id != "fcff_dcf" and value.model_id != "transition_fcff_dcf":
-            raise ServiceError(
+            raise _ServiceError(
                 f"{prefix}_MODEL_MISMATCH",
                 "conditional inputs require a released FCFF composer",
                 status_code=422,
@@ -3586,14 +3586,14 @@ class FundamentalApplication:
                     automatic=expected,
                 )
             except ConditionalRevisionForbidden as error:
-                raise ServiceError(
+                raise _ServiceError(
                     "CONDITIONAL_REVISION_FORBIDDEN",
                     str(error),
                     status_code=403,
                     retryable=False,
                 ) from error
             except (ValueError, SnapshotError, DataReleaseError) as error:
-                raise ServiceError(
+                raise _ServiceError(
                     "CONDITIONAL_REVISION_INVALID",
                     "retained revision did not reproduce",
                     status_code=422,
@@ -3606,7 +3606,7 @@ class FundamentalApplication:
         if resolved is None or canonical_bytes(
             resolved.model_dump(exclude={"input_digest"})
         ) != canonical_bytes(value.model_dump(exclude={"input_digest"})):
-            raise ServiceError(
+            raise _ServiceError(
                 f"{prefix}_INPUT_MISMATCH",
                 "conditional calculation requires the exact recomposed release input and joint scenarios",
                 status_code=422,
@@ -3627,7 +3627,7 @@ class FundamentalApplication:
     ) -> CalculationArtifactV1 | UncertaintyReportV1:
         guard_execution_deadline(deadline_at)
         if resolution.input_digest != resolved.input_digest:
-            raise ServiceError(
+            raise _ServiceError(
                 "INPUT_DIGEST_MISMATCH",
                 "policy resolution is not bound to the calculation input",
                 status_code=409,
@@ -3645,7 +3645,7 @@ class FundamentalApplication:
                     manifest, deadline_at=deadline_at
                 )
             except DataReleaseError as error:
-                raise ServiceError(
+                raise _ServiceError(
                     error.code, str(error), status_code=422, retryable=False
                 ) from error
         self._verify_fact_references(resolved)
@@ -3661,7 +3661,7 @@ class FundamentalApplication:
             try:
                 validate_uncertainty_controls(resolved)
             except ValueError as error:
-                raise ServiceError(
+                raise _ServiceError(
                     "UNCERTAINTY_INVALID",
                     str(error),
                     status_code=422,
@@ -3690,7 +3690,7 @@ class FundamentalApplication:
                     allow_provisional=service_owned_uncertainty,
                 )
         except CalculationRefusal as error:
-            raise ServiceError(
+            raise _ServiceError(
                 error.code,
                 str(error),
                 status_code=422,
@@ -3718,14 +3718,14 @@ class FundamentalApplication:
                     allow_provisional=service_owned_uncertainty,
                 )
         except (CalculationRefusal, ValueError) as error:
-            raise ServiceError(
+            raise _ServiceError(
                 getattr(error, "code", "uncertainty_invalid"),
                 str(error),
                 status_code=422,
                 retryable=False,
             ) from error
         if uncertainty.base.result_hash != result.result_hash:
-            raise ServiceError(
+            raise _ServiceError(
                 "UNCERTAINTY_BASE_MISMATCH",
                 "uncertainty did not use the resolved deterministic calculation",
                 status_code=422,
@@ -3747,7 +3747,7 @@ class FundamentalApplication:
             envelope.request.provenance.conditional_revision_ref is not None
             or envelope.request.uncertainty.quantile_basis is not None
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "CONDITIONAL_REPLAY_UNSUPPORTED",
                 "conditional inputs require the authenticated canonical calculation route",
                 status_code=422,
@@ -3755,7 +3755,7 @@ class FundamentalApplication:
             )
         if self.artifact_store is None or self.snapshot_repository is None:
             self.metrics.increment("provenance_replay_failures_total")
-            raise ServiceError(
+            raise _ServiceError(
                 "source_unavailable",
                 "replay dependencies are unavailable",
                 status_code=503,
@@ -3771,7 +3771,7 @@ class FundamentalApplication:
             self.metrics.increment("provenance_replay_failures_total")
             if isinstance(error, SnapshotError):
                 raise _snapshot_error(error) from error
-            raise ServiceError(
+            raise _ServiceError(
                 "replay_mismatch",
                 "released evidence did not reproduce",
                 status_code=422,
@@ -3797,7 +3797,7 @@ class FundamentalApplication:
                 or manifest.conditional_reinvestment_policies
             )
         ):
-            raise ServiceError(
+            raise _ServiceError(
                 "CONDITIONAL_UNCERTAINTY_ROUTE_UNSUPPORTED",
                 "conditional inputs require the canonical calculation route",
                 status_code=422,
@@ -3805,7 +3805,7 @@ class FundamentalApplication:
             )
         self._require_released_calculator_model(value)
         if value.policy_id is None:
-            raise ServiceError(
+            raise _ServiceError(
                 "POLICY_ID_REQUIRED",
                 "verified uncertainty calculations require an explicit immutable "
                 "policy_id",
@@ -3813,7 +3813,7 @@ class FundamentalApplication:
                 retryable=False,
             )
         if value.quality.status is QualityStatus.PROVISIONAL:
-            raise ServiceError(
+            raise _ServiceError(
                 "PROVISIONAL_CALCULATION_NOT_PREPARED",
                 "uncertainty calculations require a separately prepared verified input",
                 status_code=422,
@@ -3826,7 +3826,7 @@ class FundamentalApplication:
                 sensitivity=value.sensitivity,
             )
         except ValueError as error:
-            raise ServiceError(
+            raise _ServiceError(
                 "UNCERTAINTY_INVALID",
                 str(error),
                 status_code=422,
@@ -3874,14 +3874,14 @@ class FundamentalApplication:
                 allow_provisional=resolved.quality.status is QualityStatus.PROVISIONAL,
             )
         except (CalculationRefusal, ValueError) as error:
-            raise ServiceError(
+            raise _ServiceError(
                 getattr(error, "code", "uncertainty_invalid"),
                 str(error),
                 status_code=422,
                 retryable=False,
             ) from error
         if result.base.result_hash != base.result_hash:
-            raise ServiceError(
+            raise _ServiceError(
                 "UNCERTAINTY_BASE_MISMATCH",
                 "uncertainty did not use the approved deterministic calculation",
                 status_code=422,

@@ -63,7 +63,7 @@ from .fiscal_source_closure import (
     FiscalSourceContentReadSet,
 )
 from .fiscal_validation_contracts import FiscalRetainedInputBindingV1
-from .metadata import metadata_operation_budget
+from .metadata_budget import metadata_operation_budget
 from .replay import (
     ArtifactPublicationDeadlineExceeded,
     ArtifactPublicationV1,

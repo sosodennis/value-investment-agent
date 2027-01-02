@@ -35,16 +35,43 @@ Required roles still missing from this filing's candidate set include convertibl
 
 ## Reproduction
 
-Run from the repository root with the retained V48 closure and retained primary filing paths.
+This verifier is preserved byte-for-byte with the V49 receipt. Its decision
+union and `quarterly_mapping` import belong to the source snapshot that
+introduced this verifier, commit
+`e1cfd8381efae2d86f8c5252112a57a3f9d265aa`. I reran it in that detached
+checkout with both the current venv and the checkout's locked `uv` environment.
+Both attempts exited `1` while validating the retained preferred-stock
+decision. The decision omits `preferred_claims_reason_codes`, which the pinned
+owner contract requires when a preferred-claims mapping is absent.
+
+The checked-in `verification-summary.json` still records
+`PASS_PARTIAL_SOURCE_BOUND_FACT_SET`, but this exact-source replay does not
+reproduce that status. The first unproved judgment is which verifier/source
+identity produced the saved pass. The saved output therefore remains a retained
+receipt, while its independent replay is unverified.
 
 ```sh
-PYTHONPATH=fundamental-service/src:finance-agent-core/src \
-fundamental-service/.venv/bin/python \
-docs/acceptance/issue-500-evidence/q3-capital-fact-set-v49/verify-retained-fact-set.py \
+git worktree add --detach /private/tmp/issue500-q3-v49 e1cfd8381efae2d86f8c5252112a57a3f9d265aa
+PYTHONPATH=/private/tmp/issue500-q3-v49/fundamental-service/src:/private/tmp/issue500-q3-v49/finance-agent-core/src \
+/Users/denniswong/.codex/worktrees/issue696-symbol-clean-cutover/fundamental-service/.venv/bin/python -B \
+/private/tmp/issue500-q3-v49/docs/acceptance/issue-500-evidence/q3-capital-fact-set-v49/verify-retained-fact-set.py \
   --evidence-root /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v48/evidence \
   --raw-source /Users/denniswong/.codex/issue-evidence/500-qualified/research/cvr-five-followups-20261220/0000019871-26-000025-cvr-20260930.htm \
-  --output docs/acceptance/issue-500-evidence/q3-capital-fact-set-v49/retained-fact-set.json
+  --output /private/tmp/issue500-q3-v49/retained-fact-set-recheck.json
+
+PYTHONPATH=/private/tmp/issue500-q3-v49/fundamental-service/src:/private/tmp/issue500-q3-v49/finance-agent-core/src \
+uv run --project /private/tmp/issue500-q3-v49/fundamental-service --python 3.12.12 --locked python -B \
+/private/tmp/issue500-q3-v49/docs/acceptance/issue-500-evidence/q3-capital-fact-set-v49/verify-retained-fact-set.py \
+  --evidence-root /Users/denniswong/.codex/issue-evidence/500-qualified/q3-capital-roles-v48/evidence \
+  --raw-source /Users/denniswong/.codex/issue-evidence/500-qualified/research/cvr-five-followups-20261220/0000019871-26-000025-cvr-20260930.htm \
+  --output /private/tmp/issue500-q3-v49/retained-fact-set-recheck-locked.json
 ```
+
+Both commands exited `1` at
+`q3-capital-fact-set-v49/verify-retained-fact-set.py:139` with a Pydantic
+validation error stating `unresolved preferred claims require a reason and no
+value`. Remove the detached worktree after replay with
+`git worktree remove /private/tmp/issue500-q3-v49`.
 
 The candidate JSON SHA-256 is `ce2504b1d3a70b8c7223ae45fc53e9b6cced82fedaeb69deb9926869894e6cc2`. Its canonical fact-set digest is `a5fdc6d3a5393ccb9e3d6d5b42b586617d6c2e324444f94df3d4216135a2431e`.
 

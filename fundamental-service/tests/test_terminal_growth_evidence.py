@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from fundamental_service.application.service import ServiceError
+from fundamental_service.operations import ServiceError
 from fundamental_service.capabilities.source.source_admission import admit_macro_source
 from fundamental_service.contracts import QualityStatus, ValuationEvidenceReadRequestV1
 from fundamental_service.data_releases import (

@@ -12,11 +12,11 @@ from fundamental_service.capital_bridge_policy import (
     require_disjoint_capital_roles,
 )
 from fundamental_service.automatic_mapping import (
-    AutomaticMappingApprovalV1,
     AutomaticMappingDecisionV1,
     automatic_mapping_proposal,
     verify_automatic_mapping_replay,
 )
+from fundamental_service.data_releases import AutomaticMappingApprovalV1
 from fundamental_service.sec_rebuild import (
     parsed_facts_to_candidates,
     select_canonical_fact,

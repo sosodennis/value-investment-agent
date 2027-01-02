@@ -83,12 +83,12 @@ from .fiscal_source_producer_contracts import (
 )
 from .fiscal_validation_contracts import FiscalValidationCompleteRefusedV1
 from .history_recovery_contracts import FiscalIssuanceContextV1
+from .metadata_budget import metadata_operation_budget
 from .metadata import (
     IngestionLockLease,
     PostgresArtifactStore,
     PostgresContentStore,
     PostgresMetadataStore,
-    metadata_operation_budget,
 )
 from .replay import ArtifactRecordV1
 from .serialization import canonical_bytes, sha256_digest

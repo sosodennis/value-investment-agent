@@ -53,7 +53,10 @@ from .fiscal_source_closure import (
     fiscal_closure_read_operation,
 )
 from .fiscal_statement_policy import FiscalRowPolicyV1, fiscal_statement_policy
-from .metadata import _metadata_budget, metadata_operation_budget
+from .metadata_budget import (
+    _metadata_budget,
+    metadata_operation_budget,
+)
 from .replay import (
     ArtifactPublicationDeadlineExceeded,
     ArtifactPublicationV1,

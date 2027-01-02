@@ -44,7 +44,7 @@ from fundamental_service.fiscal_validation_contracts import (
     FiscalRetainedOriginalCommandV1,
 )
 from fundamental_service.ingestion import SecIngestionService
-from fundamental_service.metadata import _check_metadata_budget
+from fundamental_service.metadata_budget import _check_metadata_budget
 from fundamental_service.parser_action_contracts import ParserBuildIdentityV1
 from fundamental_service.parser_action_identity import ParserBuildChecks
 from fundamental_service.parser_actions import ParserActions

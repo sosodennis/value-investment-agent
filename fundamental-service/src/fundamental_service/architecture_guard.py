@@ -17,7 +17,25 @@ LEGACY_AUTH_MARKERS = (
     "require" + "_auth",
 )
 PROHIBITED_SYMBOL_IMPORTS = {
-    "fundamental_service.automatic_mapping": frozenset({"AutomaticMappingSourceV1"}),
+    "fundamental_service.automatic_data_release": frozenset(
+        {"decode_release_manifest"}
+    ),
+    "fundamental_service.automatic_mapping": frozenset(
+        {"AutomaticMappingApprovalV1", "AutomaticMappingSourceV1"}
+    ),
+    "fundamental_service.application.service": frozenset({"ServiceError"}),
+    "fundamental_service.equity_award_evidence": frozenset(
+        {"EQUITY_QUOTE_SOURCE_ROLE"}
+    ),
+    "fundamental_service.facts": frozenset({"fact_semantic_digest"}),
+    "fundamental_service.metadata": frozenset(
+        {
+            "_MetadataBudget",
+            "_check_metadata_budget",
+            "_metadata_budget",
+            "metadata_operation_budget",
+        }
+    ),
     "fundamental_service.snapshots": frozenset({"SnapshotError"}),
     "fundamental_service.arelle_parser": frozenset({"ParsedXbrlFactV1"}),
     "fundamental_service.fiscal_candidate_preparation": frozenset(
@@ -80,13 +98,25 @@ PROHIBITED_SYMBOL_IMPORTS = {
     ),
     "fundamental_service.quarterly_mapping": frozenset(
         {
+            "QuarterlyAssetPerimeterDecisionV1",
+            "QuarterlyCashMappingDecisionV1",
+            "QuarterlyCommonSharesMappingDecisionV1",
+            "QuarterlyCurrentDebtMappingDecisionV1",
             "QuarterlyMappingDecisionArtifactV1",
+            "QuarterlyHeldForSaleAssetMappingDecisionV1",
+            "QuarterlyNoncontrollingInterestMappingDecisionV1",
+            "QuarterlyOperatingLeaseMappingDecisionV1",
+            "QuarterlyParserEvidencePackageV1",
+            "QuarterlyPreferredStockMappingDecisionV1",
             "QuarterlySourceReceiptRefV1",
             "Q3_VALIDATION_PROFILE_DIGEST",
         }
     ),
+    "fundamental_service.release.fiscal_release_recovery": frozenset(
+        {"verify_publication_pair"}
+    ),
     "fundamental_service.release.fiscal_releases": frozenset(
-        {"assemble_fiscal_result"}
+        {"assemble_fiscal_result", "verify_publication_pair"}
     ),
     "fundamental_service.uncertainty": frozenset(
         {"ScenarioV1", "SensitivityRequestV1"}

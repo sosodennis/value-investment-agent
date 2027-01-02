@@ -70,12 +70,15 @@ from ..fiscal_source_closure import (
 )
 from ..fiscal_statement_policy import fiscal_statement_policy
 from ..history_recovery_contracts import FiscalHistoryEpochV1
-from ..metadata import _metadata_budget, metadata_operation_budget
+from ..metadata_budget import (
+    _metadata_budget,
+    metadata_operation_budget,
+)
 from .publication_codec import (
     PublicationManifest,
     PublicationVerification,
     verify_fiscal_signature,
-    verify_publication_pair,
+    verify_publication_pair as _verify_publication_pair,
 )
 from ..replay import ArtifactRecordV1
 from ..serialization import canonical_bytes, sha256_digest
@@ -267,7 +270,7 @@ class FiscalReleaseReader:
             or manifest.manifest_digest != digest
         ):
             raise _invalid("pinned fiscal publication is unavailable")
-        verify_publication_pair(manifest, verification, self.trust_roots())
+        _verify_publication_pair(manifest, verification, self.trust_roots())
         return deepcopy((manifest, verification))
 
     def _load(

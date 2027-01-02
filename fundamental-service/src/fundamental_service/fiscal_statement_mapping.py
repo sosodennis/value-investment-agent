@@ -51,7 +51,7 @@ from .fiscal_validation_contracts import (
     FiscalValidationIncompleteV1,
 )
 from .ingestion import read_sec_xbrl_archive
-from .metadata import metadata_operation_budget
+from .metadata_budget import metadata_operation_budget
 from .serialization import canonical_bytes, sha256_digest
 from .source_errors import SnapshotError
 from .statement_contracts import StatementRowId

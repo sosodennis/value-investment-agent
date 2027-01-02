@@ -60,8 +60,8 @@ from fundamental_service.metadata import (
     PostgresContentStore,
     PostgresMetadataStore,
     PostgresSnapshotRepository,
-    metadata_operation_budget,
 )
+from fundamental_service.metadata_budget import metadata_operation_budget
 from fundamental_service.operations import OperationsConfig
 from fundamental_service.policies import PolicyRecordV1, initial_model_specs
 from fundamental_service.replay import ArtifactPublicationDeadlineExceeded
@@ -2963,10 +2963,10 @@ def test_finite_fiscal_queries_keep_actor_and_immediate_context(
     from contextvars import Context
 
     from fundamental_service.metadata import (
-        _metadata_budget,
         _SCOPED_ARTIFACT_READS,
         _ScopeActor,
     )
+    from fundamental_service.metadata_budget import _metadata_budget
 
     artifacts = PostgresArtifactStore(
         metadata, PostgresContentStore(tmp_path / "content", metadata)
@@ -3073,7 +3073,10 @@ def test_finite_fiscal_foreign_store_query_and_disposal_are_cooperative(
 ):
     from contextvars import Context
 
-    from fundamental_service.metadata import _metadata_budget, _ScopeActor
+    from fundamental_service.metadata import (
+        _ScopeActor,
+    )
+    from fundamental_service.metadata_budget import _metadata_budget
 
     assert DATABASE_URL is not None
     marker = ContextVar("finite-canary-context", default="empty")

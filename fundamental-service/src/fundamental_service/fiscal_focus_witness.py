@@ -61,7 +61,7 @@ from .fiscal_validation_contracts import (
 )
 from .ingestion import read_sec_xbrl_archive
 from .inline_xbrl import InlineDocumentSetInputV1
-from .metadata import metadata_operation_budget
+from .metadata_budget import metadata_operation_budget
 from .parser_action_contracts import (
     ParserActionInputV3,
     ParserActionDeliveryV2,

@@ -34,7 +34,7 @@ from .fiscal_validation_contracts import (
     FiscalOriginalValidationRequestV1,
     FiscalRetainedOriginalCommandV1,
 )
-from .metadata import metadata_operation_budget
+from .metadata_budget import metadata_operation_budget
 from .operations import ServiceError
 from .process_output import write_stdout
 from .replay import ArtifactPublicationV1

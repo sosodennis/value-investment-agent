@@ -920,7 +920,7 @@ def test_success_exit_rechecks_last_dependency_and_whole_snapshot(
 def test_parent_metadata_budget_cancels_candidate_before_any_issuance(prepared_runtime):
     from time import monotonic
 
-    from fundamental_service.metadata import metadata_operation_budget
+    from fundamental_service.metadata_budget import metadata_operation_budget
 
     env, _, _, builder, command, _ = prepared_runtime
     started = monotonic()
@@ -1663,7 +1663,7 @@ def test_closed_release_candidate_cleanup_failure_discards_result(prepared_runti
 
 
 def test_closed_replay_preserves_shorter_parent_metadata_deadline(prepared_runtime):
-    from fundamental_service.metadata import metadata_operation_budget
+    from fundamental_service.metadata_budget import metadata_operation_budget
 
     _, _, _, builder, command, _ = prepared_runtime
     first = builder.prepare(command, deadline_at=deadline())

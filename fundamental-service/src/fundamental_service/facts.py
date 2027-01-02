@@ -34,7 +34,7 @@ from .accounting_roles import (
     AccountingRoleRules,
     IssuerAccountingRoleRuleSetV1,
 )
-from .arelle_parser import fact_semantic_digest
+from . import arelle_parser
 from .original_issuer import (
     IssuerOperatingSourceV1,
     fact_matches_operating_identity,
@@ -317,7 +317,8 @@ def verify_accounting_role_evidence(
             item.source.content_hash == rules.raw_content_hash
             and item.source.accession_number == rules.accession_number
             and item.source.parser_input_hash == rules.parser_input_hash
-            and fact_semantic_digest(item.report) == rules.parser_fact_digest
+            and arelle_parser.fact_semantic_digest(item.report)
+            == rules.parser_fact_digest
             and rules.issuer_id == snapshot.identity.issuer_id
             for item in snapshot.originals
         ):

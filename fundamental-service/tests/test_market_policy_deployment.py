@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from fundamental_service.application.service import ServiceError
+from fundamental_service.operations import ServiceError
 from fundamental_service.contracts import (
     QualityStatus,
     ValuationEvidenceReadRequestV1,

@@ -26,8 +26,8 @@ from fundamental_service.metadata import (
     PostgresArtifactStore,
     PostgresContentStore,
     PostgresMetadataStore,
-    _check_metadata_budget,
 )
+from fundamental_service.metadata_budget import _check_metadata_budget
 from fundamental_service.replay import ArtifactPublicationV1
 
 import test_postgres_metadata

@@ -8,11 +8,11 @@ import pytest
 from fundamental_service import registered_investment_assets as policy
 from fundamental_service.arelle_parser import fact_semantic_digest
 from fundamental_service.automatic_mapping import (
-    AutomaticMappingApprovalV1,
     AutomaticMappingDecisionV1,
     automatic_mapping_proposal,
     verify_automatic_mapping_replay,
 )
+from fundamental_service.data_releases import AutomaticMappingApprovalV1
 from fundamental_service.automatic_mapping_batch import AutomaticMappingBatchRequestV1
 from fundamental_service.automatic_mapping_runner import approve_mapping_batch
 from fundamental_service.replay import ArtifactStore

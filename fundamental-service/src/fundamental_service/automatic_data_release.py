@@ -58,7 +58,9 @@ from .policies import (
     executable_model_specs,
 )
 from .quote_providers import QuoteSourceProviderPort
-from .release.publication_codec import decode_release_manifest
+from .release.publication_codec import (
+    decode_release_manifest as _decode_release_manifest,
+)
 from .release_runner import (
     DataReleaseCanaryRunner,
     ReleaseMappingReader,
@@ -181,7 +183,7 @@ class AutomaticDataReleaseRequestV1(ReleaseModel):
     @field_validator("manifest", mode="before")
     @classmethod
     def exact_purpose(cls, value: object) -> DataReleaseManifestV1:
-        manifest = decode_release_manifest(canonical_bytes(value))
+        manifest = _decode_release_manifest(canonical_bytes(value))
         if not isinstance(manifest, DataReleaseManifestV1):
             raise ValueError("fiscal releases require the refs-only fiscal workflow")
         return manifest
@@ -194,7 +196,7 @@ class AutomaticDataReleaseCandidateV1(ReleaseModel):
     @field_validator("manifest", mode="before")
     @classmethod
     def exact_purpose(cls, value: object) -> DataReleaseManifestV1:
-        manifest = decode_release_manifest(canonical_bytes(value))
+        manifest = _decode_release_manifest(canonical_bytes(value))
         if not isinstance(manifest, DataReleaseManifestV1):
             raise ValueError("fiscal releases require the refs-only fiscal workflow")
         return manifest

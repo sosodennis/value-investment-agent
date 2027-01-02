@@ -39,6 +39,7 @@ from fundamental_service.data_releases import (
 )
 from fundamental_service.history_composition import verify_history_components
 from fundamental_service.facts import CanonicalMappingV1
+from fundamental_service.metadata_budget import metadata_operation_budget
 from fundamental_service.metadata import (
     PostgresArtifactStore,
     PostgresCanonicalFactRepository,
@@ -46,7 +47,6 @@ from fundamental_service.metadata import (
     PostgresMetadataStore,
     PostgresSnapshotRepository,
     RegisteredContentV1,
-    metadata_operation_budget,
 )
 from fundamental_service.original_preparation import (
     OriginalPreparation,

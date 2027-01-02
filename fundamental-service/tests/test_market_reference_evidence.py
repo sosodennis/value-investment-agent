@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
-from fundamental_service.application.service import ServiceError
+from fundamental_service.operations import ServiceError
 from fundamental_service.capabilities.source.providers.damodaran_source import (
     DamodaranReferenceProvider,
 )

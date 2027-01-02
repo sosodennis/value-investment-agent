@@ -21,7 +21,7 @@ from .automatic_mapping_disclosures import (
     STOCK_COMPENSATION_DISCLOSURE,
 )
 from .data_releases import (
-    AutomaticMappingApprovalV1,
+    AutomaticMappingApprovalV1 as _AutomaticMappingApprovalV1,
     DataReleaseError,
     ReleaseModel,
 )
@@ -1487,7 +1487,7 @@ def _evaluate_automatic_mapping(
 
 
 def verify_automatic_mapping_replay(
-    approval: AutomaticMappingApprovalV1,
+    approval: _AutomaticMappingApprovalV1,
     mapping: CanonicalMappingV1,
     *,
     artifacts: MappingInputReader,

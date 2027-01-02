@@ -43,12 +43,12 @@ from .fiscal_authority_contracts import (
     fiscal_authority_command_digest,
 )
 from .history_recovery_contracts import FiscalIssuanceContextV1
+from .metadata_budget import metadata_operation_budget
 from .metadata import (
     IngestionLockLease,
     PostgresArtifactStore,
     PostgresContentStore,
     PostgresMetadataStore,
-    metadata_operation_budget,
 )
 from .serialization import canonical_bytes, sha256_digest
 from .source_errors import SnapshotError
