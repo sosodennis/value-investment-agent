@@ -48,6 +48,39 @@
         "fundamental_service.governance"
       ],
       "qualification": "Neither moved source implementation nor its migrated callers are members of V76's 92-source closure."
+    },
+    {
+      "merge_sha": "1ca67f1374629f8fa9c0c4591007041141085f69",
+      "moved_implementation_modules": [
+        "fundamental_service.capabilities.source.source_evidence",
+        "fundamental_service.capabilities.source.source_admission",
+        "fundamental_service.capabilities.source.source_admission_evidence"
+      ],
+      "owner": "source",
+      "pr": 768,
+      "production_callers_moved": [
+        "fundamental_service.application.service",
+        "fundamental_service.automatic_market_authority",
+        "fundamental_service.automatic_market_policy",
+        "fundamental_service.automatic_market_policy_evidence",
+        "fundamental_service.free_source_policy",
+        "fundamental_service.issuer_market_preparation",
+        "fundamental_service.market_policy_deployment",
+        "fundamental_service.market_reference_evidence",
+        "fundamental_service.market_reference_selection",
+        "fundamental_service.market_source_selection",
+        "fundamental_service.public_acquisition",
+        "fundamental_service.public_admission",
+        "fundamental_service.quote_admission",
+        "fundamental_service.quote_capture",
+        "fundamental_service.release_runner",
+        "fundamental_service.sec_classification_snapshot",
+        "fundamental_service.segment_inputs",
+        "fundamental_service.source_use_deployment",
+        "fundamental_service.terminal_growth",
+        "fundamental_service.terminal_growth_evidence"
+      ],
+      "qualification": "None of the three moved implementations is a V76 executing source. All eight V76-pinned callers retain their exact manifest SHA through root compatibility facades."
     }
   ],
   "metrics": {
@@ -4522,6 +4555,7 @@
       "fundamental_service.capabilities.source.source_admission_evidence -> fundamental_service.capabilities.source.source_evidence",
       "fundamental_service.capabilities.source.api -> all three source implementations"
     ],
+    "merge_sha": "1ca67f1374629f8fa9c0c4591007041141085f69",
     "module_map_row_delta_from_baseline": {
       "baseline_commit": "401ce291d66772c752266f83db82f38ebb932a77",
       "changed_caller_rows": 12,
@@ -4537,6 +4571,7 @@
     "openapi_digest_after": "7567f54a266c367816539d11487814b7ddb292519deff998bd6b0426c0183f4a",
     "openapi_digest_before": "7567f54a266c367816539d11487814b7ddb292519deff998bd6b0426c0183f4a",
     "owner": "source",
+    "pr": 768,
     "production_callers_moved": [
       "fundamental_service.application.service",
       "fundamental_service.automatic_market_authority",
@@ -4576,6 +4611,7 @@
     "release_suite_digest_after": "8a491649f417ee3c9fae22d33f3d2814339177385f629c5687b99ae7980f7edd",
     "release_suite_digest_before": "8f54c21a5497593fe24415db4d317e4ddf71b903574e1162f9365f4a9f3169e7",
     "rollback": "restore source_evidence.py, source_admission.py, and source_admission_evidence.py to the root package, restore non-V76 callers to the root imports, remove API boundary contract rules, then restore map and path-ledger blobs",
+    "status": "completed",
     "to": [
       "fundamental_service.capabilities.source.source_evidence",
       "fundamental_service.capabilities.source.source_admission",
