@@ -1,0 +1,119 @@
+{
+  "protocol": "fundamental-503-retained-quote-artifact-revalidation-v1",
+  "baseline_main": "80a079902a96a98cce7f829597397eea013bbaa1",
+  "scope": "retained repository bytes, source-use catalogs, terms artifacts, prior issue-361/503 receipts, connected manifests, and quote-provider fixtures only",
+  "network_capture": false,
+  "decision": "NO-GO",
+  "production_start": false,
+  "predicate": "fundamental-505-production-market-priced-v1",
+  "required_fields": [
+    "source_security_identity",
+    "raw_quote_bytes",
+    "as_of",
+    "available_at",
+    "captured_at",
+    "frozen_cutoff",
+    "terms_sha256",
+    "intended_use_scope",
+    "service_workspace_admission",
+    "selector_replay_consumer"
+  ],
+  "candidates": [
+    {
+      "id": "cvr-retained-macro-admission",
+      "artifacts": ["docs/acceptance/issue-500-evidence/cvr-market-source-admission-2026-12-26.md"],
+      "artifact_sha256": "030205b7b87a29f0b8f23840f305dceaac087660b63af093170d08075336fdc9",
+      "source_identity": "CVR/0000019871, fcff_dcf-v2, frozen cutoff 2026-12-26T08:30:40.918930Z",
+      "terms_sha256": ["70f8cbdf0faa46c4fcba6b11cc4ea3d3a0d6b94948cffd25b226b063053fd78b", "be9a8a2918c3f674506e80087565ce9f5479ea358394313daf02e3aa0a1491ba", "6d8ccb3d77715d951c8fa1ccf76654396fbf4f4bbcf8cb87487ac26656bb04aa"],
+      "field_disposition": {"source_security_identity": "present_for_macro_inputs_only", "raw_quote_bytes": "missing", "as_of": "macro_source_dates_only", "available_at": "macro_source_capture_times_only", "captured_at": "macro_source_capture_times_only", "frozen_cutoff": "present", "terms_sha256": "present_for_macro_inputs_only", "intended_use_scope": "valuation_macro_inputs_only", "service_workspace_admission": "missing", "selector_replay_consumer": "macro_admission_replay_only"},
+      "status": "NO-GO",
+      "first_missing": "common-share quote bytes and quote-specific admission",
+      "consumer": "retained macro/reference admission replay",
+      "negative_control": "select_market_rate retains MARKET_RATE_SOURCE_STALE for the retained Treasury vintage"
+    },
+    {
+      "id": "massive-individual-terms-screen",
+      "artifacts": ["docs/acceptance/issue-500-evidence/cvr-massive-quote-rights-screen-2026-12-29.md", "docs/acceptance/issue-503-quote-policy-audit-2027-01-03.md"],
+      "artifact_sha256": ["98781180fa4c5463241b8c16bda200763eb98ede4a46a605d2baf487cc5bfd8a", "9ed10c84fc263c9f80f580b023174db1378695fe48e1dda5d25ec77546ce50ce"],
+      "source_identity": "Massive terms and daily endpoint documentation, no retained CVR observation",
+      "terms_sha256": ["fd53efadbd5f2e6302e770ed4dcd61a642f34f3b4b1159520eacd68b79e1b036", "733c02039e99ab70e77a2d353b4a9a2c9633341aed231797a3c76f80b00f4703", "a9a5da8c694406bced38fb63cf094d65e82bb4ea46094114f653f4376d6c50ce", "32c20446ef407638dc2e45bddadb1c44716cf4f0c46f6626ecfbd3e421c8c970"],
+      "field_disposition": {"source_security_identity": "missing", "raw_quote_bytes": "missing", "as_of": "missing", "available_at": "missing", "captured_at": "terms_retrieval_only", "frozen_cutoff": "missing", "terms_sha256": "present", "intended_use_scope": "individual_noncommercial_only", "service_workspace_admission": "unsupported", "selector_replay_consumer": "rights_screen_only"},
+      "status": "NO-GO",
+      "first_missing": "authorized Service/Workspace source-use policy and retained quote payload",
+      "consumer": "rights-screen receipt, not quote provider replay",
+      "negative_control": "the retained Individual Terms exclude employer/organization use and providing a service/application"
+    },
+    {
+      "id": "personal-local-yahoo-catalog",
+      "artifacts": ["fundamental-service/src/fundamental_service/resources/personal-local-source-use-v1.json", "docs/acceptance/issue-361-personal-local-source-policy.md"],
+      "artifact_sha256": ["648da58f2a7da03f0d528c9ff0ac20732c38d1b5e8bafd522ccf2eb2083e3587", "a6e3f6038bdd10456fe8daa667ba4431668a7950cb0c1b542ad26920c39524f3"],
+      "source_identity": "yahoo-chart-daily-close / yahoo-us-equity-latest-completed-daily-close-capture-v1",
+      "terms_sha256": ["f6ff1ebb920c22b867fe4f126218677682d06958be30f5f1bbb6db1eceddca2b"],
+      "field_disposition": {"source_security_identity": "profile_only", "raw_quote_bytes": "missing", "as_of": "missing", "available_at": "missing", "captured_at": "missing", "frozen_cutoff": "missing", "terms_sha256": "present", "intended_use_scope": "personal_noncommercial_local_only", "service_workspace_admission": "unsupported", "selector_replay_consumer": "policy_loader_and_intercepted_transport_test"},
+      "status": "NO-GO",
+      "first_missing": "provider authorization and retained quote bytes/date chain",
+      "consumer": "opt-in local catalog tests only",
+      "negative_control": "test_local_policy_still_refuses_missing_changed_terms_and_redistribution"
+    },
+    {
+      "id": "twelve-data-synthetic-provider-fixture",
+      "artifacts": ["fundamental-service/tests/quote_provider_fixtures.py", "docs/acceptance/issue-361-quote-admission-checkpoint.json"],
+      "artifact_sha256": ["e162e5887a87ca53a7697bdb491ea9e7476da49db1c49d2b5571a4de3e733496", "1614ee802b533e98baf241a098921bf74222dee486ed82f2111e28f4da160dc5"],
+      "source_identity": "synthetic-quote-vendor / synthetic-v1 or twelve-data-daily-close profile",
+      "terms_sha256": "synthetic-test-only",
+      "field_disposition": {"source_security_identity": "synthetic_only", "raw_quote_bytes": "generated_in_test_not_retained_source", "as_of": "synthetic_fixture", "available_at": "synthetic_fixture", "captured_at": "synthetic_fixture", "frozen_cutoff": "synthetic_fixture", "terms_sha256": "synthetic_only", "intended_use_scope": "test_only", "service_workspace_admission": "unsupported_for_production", "selector_replay_consumer": "test_fixture_composer"},
+      "status": "NO-GO",
+      "first_missing": "real entitled provider artifact and production source-use admission",
+      "consumer": "synthetic provider/admission tests",
+      "negative_control": "checkpoint records changed quote and unpermitted canary/serving refusals"
+    },
+    {
+      "id": "synthetic-market-policy-fixture",
+      "artifacts": ["fundamental-service/tests/market_policy_fixtures.py", "docs/acceptance/issue-361-market-source-checkpoint.json"],
+      "artifact_sha256": ["3a01ffe9463e10a7ed453925087918d77d5628c23f5dc52f630bd8b4dafc0c64", "65c4cfa9ad5928c2a72f69a4170af1d68809604d35b34f07fd1ec615953b06ec"],
+      "source_identity": "synthetic-market-policy-v1 macro/WACC inputs, no common-share security",
+      "terms_sha256": "urn:test:synthetic-only",
+      "field_disposition": {"source_security_identity": "not_applicable_to_common_share_quote", "raw_quote_bytes": "not_applicable", "as_of": "synthetic_fixture", "available_at": "synthetic_fixture", "captured_at": "synthetic_fixture", "frozen_cutoff": "synthetic_fixture", "terms_sha256": "synthetic_only", "intended_use_scope": "test_only", "service_workspace_admission": "unsupported_for_production", "selector_replay_consumer": "market_policy_unit_tests"},
+      "status": "NO-GO",
+      "first_missing": "common-share quote artifact is not present in this candidate",
+      "consumer": "synthetic market policy tests",
+      "negative_control": "checkpoint acceptance.full_market_policy_admitted=false"
+    },
+    {
+      "id": "fred-alfred-risk-free-fixtures",
+      "artifacts": ["fundamental-service/tests/fixtures/public-sources/fred-dgs10-2025.csv", "fundamental-service/tests/fixtures/public-sources/alfred-dgs10-vintage-2025-01-03.csv"],
+      "artifact_sha256": ["1cf8c2d38f773142b58b772bde5028d12f00dfd72bf37b40c2327e15d418ea28", "c73ae286332cb1d3f94ebb4b11ccfb3fc65b79bade134dad703ab1af044587da"],
+      "source_identity": "DGS10 risk-free series fixtures, not issuer common-share security",
+      "terms_sha256": "not quote-specific",
+      "field_disposition": {"source_security_identity": "not_applicable_to_common_share_quote", "raw_quote_bytes": "macro_series_bytes", "as_of": "macro_observation_dates", "available_at": "fixture_contract_only", "captured_at": "fixture_contract_only", "frozen_cutoff": "not CVR cutoff-bound", "terms_sha256": "not_admitted_quote_terms", "intended_use_scope": "risk_free_macro_fixture", "service_workspace_admission": "not_applicable", "selector_replay_consumer": "public-source macro tests"},
+      "status": "NO-GO",
+      "first_missing": "common-share quote bytes and quote-specific terms/admission",
+      "consumer": "macro source fixture tests",
+      "negative_control": "risk-free series identity cannot satisfy common_share_quote source role"
+    },
+    {
+      "id": "issue361-retained-quote-checkpoints",
+      "artifacts": ["docs/acceptance/issue-361-quote-provider-checkpoint.json", "docs/acceptance/issue-361-quote-admission-checkpoint.json", "docs/acceptance/issue-361-quote-source-checkpoint.json", "docs/acceptance/issue-361-market-policy-deployment-checkpoint.json", "docs/acceptance/issue-361-market-source-checkpoint.json"],
+      "artifact_sha256": ["499435728349ec1357cc8fda0329a66a920c9bd130171ec8439fd73a3890db11", "1614ee802b533e98baf241a098921bf74222dee486ed82f2111e28f4da160dc5", "1c5ab7c6d1415da4c940687ca78b0272f7d219c884e34fe9cdd98726928b0477", "478a7700e68377bfdbe918ff1413e43d0de33dc4cb8bf5e609c0056e4ffa63fe", "65c4cfa9ad5928c2a72f69a4170af1d68809604d35b34f07fd1ec615953b06ec"],
+      "source_identity": "historical issue-361 receipts with synthetic or refused quote scopes",
+      "terms_sha256": "varies_by_checkpoint; none grants current Service/Workspace use",
+      "field_disposition": {"source_security_identity": "historical_or_synthetic", "raw_quote_bytes": "not_a_current_retained_CVR_payload", "as_of": "historical_receipt_fields_only", "available_at": "historical_receipt_fields_only", "captured_at": "historical_receipt_fields_only", "frozen_cutoff": "not_current_CVR_admission", "terms_sha256": "historical_receipt_terms_only", "intended_use_scope": "synthetic_or_incomplete", "service_workspace_admission": "missing", "selector_replay_consumer": "historical receipt verification"},
+      "status": "NO-GO",
+      "first_missing": "current selected-issuer quote artifact satisfying all hard-gate fields",
+      "consumer": "historical evidence/readback only",
+      "negative_control": "each retained checkpoint keeps complete_market_policy_admitted=false or real_quote_admitted=false"
+    }
+  ],
+  "empty_award_path": {
+    "status": "CONDITIONAL_SUPPORTED",
+    "consumer": "compute_treasury_stock_dilution and empty-award coverage/release tests",
+    "quote_required": false,
+    "conditions": ["complete issuer-wide claims coverage", "signed release", "no price-sensitive inventory"],
+    "not_generalized_to": ["non-empty price-sensitive awards", "market-observed WACC weights", "market comparisons"]
+  },
+  "next_external_action": "An authorized Service/Workspace source-use artifact with retained selected-security quote bytes, as_of, available_at, captured_at, frozen-cutoff comparison, terms digest, intended-use admission, and selector replay receipt.",
+  "stop_condition": "Do not search general markets, capture a new provider, weaken identity/hash/cutoff binding, or start #505 production market-priced implementation until every predicate hard gate is GO.",
+  "sql_rerun": false,
+  "runtime_change": false,
+  "focused_revalidation": {"command": "uv run --frozen --extra dev --project fundamental-service pytest -p no:cacheprovider -q fundamental-service/tests/test_quote_sources.py fundamental-service/tests/test_quote_admission.py fundamental-service/tests/test_source_use_deployment.py fundamental-service/tests/test_empty_award_coverage.py", "cwd": "/tmp/issue503-quote-revalidation", "exit_code": 0, "result": "104 passed in 16.59s"}
+}
