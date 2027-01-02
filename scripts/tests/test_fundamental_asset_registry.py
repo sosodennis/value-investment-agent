@@ -1069,6 +1069,62 @@ def test_issue613_oracle_is_evidence_only_and_binds_frozen_review():
     assert "no production comparator" in oracle["required_replay"]
 
 
+def test_golden_cohort_binds_live_release_gate_and_schema():
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    refs = registry.verification_cohort_references(
+        root, registry.git_blobs(root, "HEAD")
+    )
+    cohort = refs[registry.GOLDEN_COHORT]
+    assert cohort["status"] == "live/runtime"
+    assert (
+        cohort["owner"] == "Fundamental Service independent verification release gate"
+    )
+    assert cohort["schema"] == {
+        "schema_version": "fundamental-verification-cohort-v1",
+        "cohort_id": "fundamental-engineering-cohort-v1",
+        "case_count": 21,
+        "positive_count": 10,
+        "abstain_or_degraded_count": 11,
+        "source_snapshot_ids": [
+            "apple-2024-original",
+            "tesla-2024-original",
+            "tesla-2025-amendment",
+        ],
+    }
+    assert cohort["reader_ref"]["function"] == "run_release_gate"
+    assert cohort["ci_ref"]["job"] == "fundamental-service-release-gate"
+    assert len(cohort["test_refs"]) == 2
+
+
+@pytest.mark.parametrize("mutation", ["missing", "tamper", "schema", "duplicate"])
+def test_golden_cohort_rejects_integrity_mutations(tmp_path, mutation):
+    from scripts import fundamental_asset_registry as registry
+
+    root = Path(__file__).resolve().parents[2]
+    path = registry.GOLDEN_COHORT
+    destination = tmp_path / path
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    copyfile(root / path, destination)
+    blobs = {path: "e768051ceb7918a4cc14752b4a26853dae76657e"}
+    if mutation == "missing":
+        destination.unlink()
+        blobs = {f"{registry.VERIFICATION_FIXTURES}/other.json": "other"}
+    elif mutation == "tamper":
+        raw = destination.read_bytes()
+        destination.write_bytes(raw[:-1] + (b" " if raw[-1:] != b" " else b"!"))
+    else:
+        payload = json.loads(destination.read_bytes())
+        if mutation == "schema":
+            payload["schema_version"] = "wrong-v1"
+        else:
+            payload["cases"].append(payload["cases"][0])
+        destination.write_bytes(canonical_json(payload))
+    with pytest.raises(ValueError, match="golden cohort|absent"):
+        registry.verification_cohort_references(tmp_path, blobs)
+
+
 @pytest.mark.parametrize("mutation", ["missing", "tamper", "wrong_protocol"])
 def test_issue613_oracle_rejects_mutated_evidence(tmp_path, mutation):
     root = Path(__file__).resolve().parents[2]
