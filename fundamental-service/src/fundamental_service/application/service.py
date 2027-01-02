@@ -2,50 +2,73 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from datetime import datetime
 from hashlib import sha256
-import re
 from typing import Any, overload
 
 from pydantic import ValidationError, model_validator
 
-from ..conditional_revision import (
-    REVISION_PREFIX,
-    FORWARD_REVIEW_PREFIX,
-    ConditionalRevisionError,
-    ConditionalRevisionForbidden,
-    ConditionalRevisionSelectorV1,
-    RevisionActor,
-    bind_revision,
-    issue_revision,
-    read_revision,
-    read_forward_review,
-    retain_forward_review,
-    validate_revision_forward_review,
-    revision_selector,
+from ..artifact_evidence import (
+    EvidenceArtifactReader,
+    read_retained_artifact,
+    retained_artifact_operation,
 )
-from ..forward_evidence import (
-    ForwardEvidenceReviewRefV1,
-    ForwardEvidenceReviewRequestV1,
-    ForwardEvidenceReviewResponseV1,
-)
-from ..fiscal_execution import FiscalStatementsReaderPort
+from ..automatic_market_policy_evidence import load_release_automatic_market_policy
 from ..calculator import (
     CalculationRefusal,
     calculate,
     validate,
     with_calculation_result_hash,
 )
-from ..valuation_diagnostics import timed_valuation_stage, valuation_stage
+from ..capabilities.source.api import (
+    MacroSeriesProviderPort,
+    MarketReferenceProviderPort,
+    SourceAdmissionV1,
+    SourceUsePolicyV1,
+    load_release_source_admissions,
+)
+from ..capabilities.valuation.api import (
+    EnterpriseIdentityBindingV1,
+    EnterpriseResearchReportV1,
+    EnterpriseResearchRequestV1,
+    EnterpriseResearchServiceRequestV1,
+    EnterpriseResearchServiceResultV1,
+    research_enterprise_value,
+)
+from ..conditional_reinvestment_release import (
+    valuation_release_conditional_reinvestment,
+)
+from ..conditional_revision import (
+    FORWARD_REVIEW_PREFIX,
+    REVISION_PREFIX,
+    ConditionalRevisionError,
+    ConditionalRevisionForbidden,
+    ConditionalRevisionSelectorV1,
+    RevisionActor,
+    bind_revision,
+    issue_revision,
+    read_forward_review,
+    read_revision,
+    retain_forward_review,
+    revision_selector,
+    validate_revision_forward_review,
+)
+from ..conditional_share_scenario import (
+    ConditionalShareScenarioAbstentionV1,
+    ConditionalShareScenarioError,
+    ConditionalShareScenarioInputV1,
+    calculate_conditional_share_scenario,
+)
 from ..contracts import (
     ArtifactReferenceV1,
-    CanonicalFactV1,
     CalculationArtifactV1,
     CalculationEvidenceV1,
     CalculationTraceV1,
+    CanonicalFactV1,
     ConditionalRevisionRefV1,
     FactsReadRequestV1,
     FactsReadResponseV1,
@@ -77,15 +100,12 @@ from ..data_releases import (
     IssuerOperatingReleaseManifestV1,
     ReleaseResolutionCacheKeyV1,
 )
-from ..artifact_evidence import (
-    EvidenceArtifactReader,
-    read_retained_artifact,
-    retained_artifact_operation,
+from ..equity_award_evidence import (
+    load_release_conditional_quote,
+    load_release_dilution_evidence,
 )
-from ..mapping_input_storage import (
-    mapping_input_report_dependency,
-    require_mapping_report_record,
-)
+from ..equity_bridge import PROVISIONAL_CALCULATION_LIMITATIONS
+from ..equity_dilution import DilutionError
 from ..facts import (
     CanonicalFactRepository,
     CanonicalMappingV1,
@@ -93,84 +113,17 @@ from ..facts import (
     resolve_canonical_facts,
     verify_accounting_role_evidence,
 )
-from ..equity_award_evidence import (
-    load_release_dilution_evidence,
-    load_release_conditional_quote,
-)
-from ..equity_dilution import DilutionError
-from ..equity_bridge import PROVISIONAL_CALCULATION_LIMITATIONS
-from ..conditional_share_scenario import (
-    ConditionalShareScenarioAbstentionV1,
-    ConditionalShareScenarioError,
-    ConditionalShareScenarioInputV1,
-    calculate_conditional_share_scenario,
-)
-from ..quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
-from ..enterprise_research import (
-    EnterpriseIdentityBindingV1,
-    EnterpriseResearchReportV1,
-    EnterpriseResearchRequestV1,
-    research_enterprise_value,
-)
-from ..enterprise_research_api import (
-    EnterpriseResearchServiceRequestV1,
-    EnterpriseResearchServiceResultV1,
-)
-from ..quote_providers import QuoteSourceProviderPort
-from ..capabilities.source.api import (
-    MacroSeriesProviderPort,
-    MarketReferenceProviderPort,
-)
-from ..capabilities.source.api import (
-    SourceAdmissionV1,
-    SourceUsePolicyV1,
-    load_release_source_admissions,
-)
-from ..market_source_selection import MarketSourceError, verify_observed_market_inputs
-from ..market_reference_evidence import load_release_market_reference_selection
-from ..automatic_market_policy_evidence import load_release_automatic_market_policy
-from ..market_reference_selection import (
-    IssuerMarketReferenceSelectionV1,
-    MarketReferenceSelectionError,
-)
-from ..terminal_growth import TerminalGrowthSelectionV1
-from ..terminal_growth_evidence import load_release_terminal_growth_selection
-from ..industry_capital import verify_industry_capital_policy
-from ..sec_identity_resolution import matches_original_issuer
-from ..issuer_operating_release import IssuerOperatingReleaseService
-from ..original_issuer import IssuerOperatingSourceV1
+from ..fiscal_execution import FiscalStatementsReaderPort
 from ..fiscal_periods import resolve_fiscal_periods
+from ..fiscal_read_contracts import FiscalReadRequestV2, FiscalReadResultV2
+from ..fiscal_release_contracts import ActiveFiscalReleaseV2, FiscalReleaseManifestV2
+from ..forecast_timeline import ForecastTimelineError, verify_forecast_timeline_sources
+from ..forward_evidence import (
+    ForwardEvidenceReviewRefV1,
+    ForwardEvidenceReviewRequestV1,
+    ForwardEvidenceReviewResponseV1,
+)
 from ..governance import ModelInventory
-from ..history_composition import verify_history_components
-from ..operations import (
-    OperationalMetrics,
-    OperationsConfig,
-    ServiceError,
-    guard_calculation_budget,
-    guard_execution_deadline,
-)
-from ..policies import (
-    PolicyError,
-    PolicyRecordV1,
-    PolicyRegistry,
-    resolve_policy,
-    resolve_policy_overrides,
-)
-from ..replay import (
-    ArtifactRecordV1,
-    CacheLifecycle,
-    ReplayEnvelopeV1,
-    ReplayReportV1,
-    replay_manifest,
-)
-from ..serialization import canonical_bytes, is_digest, sha256_digest
-from ..original_preparation import OriginalPreparation
-from ..retained_annual_mapping import RetainedAnnualMappingPolicy
-from ..statement_contracts import (
-    AnnualStatementsReadRequestV1,
-    AnnualStatementsReadResponseV1,
-)
-from ..statement_published import read_published_statement_result
 from ..health_contracts import (
     HealthMetricsV1,
     HealthPrepareRequestV1,
@@ -184,6 +137,34 @@ from ..health_inputs import (
     mapping_profile,
 )
 from ..health_metrics import health_policy
+from ..health_publications import (
+    publish_health_metrics,
+    read_health_metrics,
+    read_health_originals,
+    replay_health_metrics,
+)
+from ..history_composition import verify_history_components
+from ..industry_capital import verify_industry_capital_policy
+from ..issuer_operating_release import IssuerOperatingReleaseService
+from ..mapping_input_storage import (
+    mapping_input_report_dependency,
+    require_mapping_report_record,
+)
+from ..market_reference_evidence import load_release_market_reference_selection
+from ..market_reference_selection import (
+    IssuerMarketReferenceSelectionV1,
+    MarketReferenceSelectionError,
+)
+from ..market_source_selection import MarketSourceError, verify_observed_market_inputs
+from ..operations import (
+    OperationalMetrics,
+    OperationsConfig,
+    ServiceError,
+    guard_calculation_budget,
+    guard_execution_deadline,
+)
+from ..original_issuer import IssuerOperatingSourceV1
+from ..original_preparation import OriginalPreparation
 from ..peer_contracts import (
     PeerComparisonV1,
     PeerInputBundleV1,
@@ -198,12 +179,26 @@ from ..peer_publications import (
     read_peer_comparison,
     replay_peer_comparison,
 )
-from ..health_publications import (
-    publish_health_metrics,
-    read_health_metrics,
-    read_health_originals,
-    replay_health_metrics,
+from ..policies import (
+    PolicyError,
+    PolicyRecordV1,
+    PolicyRegistry,
+    resolve_policy,
+    resolve_policy_overrides,
 )
+from ..quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
+from ..quote_providers import QuoteSourceProviderPort
+from ..release.fiscal_releases import FiscalReleaseReader
+from ..release.publication_codec import ActivePublication, active_publication
+from ..replay import (
+    ArtifactRecordV1,
+    CacheLifecycle,
+    ReplayEnvelopeV1,
+    ReplayReportV1,
+    replay_manifest,
+)
+from ..retained_annual_mapping import RetainedAnnualMappingPolicy
+from ..sec_identity_resolution import matches_original_issuer
 from ..segment_contracts import (
     SegmentAnalysisV1,
     SegmentBindingV1,
@@ -222,11 +217,19 @@ from ..segment_publications import (
     read_segment_analysis,
     replay_segment_analysis,
 )
+from ..serialization import canonical_bytes, is_digest, sha256_digest
 from ..snapshots import (
     ContentAddressedStore,
     SnapshotError,
     SnapshotRepository,
 )
+from ..statement_contracts import (
+    AnnualStatementsReadRequestV1,
+    AnnualStatementsReadResponseV1,
+)
+from ..statement_published import read_published_statement_result
+from ..terminal_growth import TerminalGrowthSelectionV1
+from ..terminal_growth_evidence import load_release_terminal_growth_selection
 from ..uncertainty import (
     MonteCarloRequestV1,
     ScenarioV1,
@@ -237,6 +240,7 @@ from ..uncertainty import (
     run_uncertainty,
     validate_uncertainty_controls,
 )
+from ..valuation_diagnostics import timed_valuation_stage, valuation_stage
 from ..valuation_preparation import (
     CONDITIONAL_FORECAST_COMPOSER_VERSION,
     CONDITIONAL_REINVESTMENT_COMPOSER_VERSION,
@@ -247,28 +251,17 @@ from ..valuation_preparation import (
     assess_prepared_valuation,
     prepare_automatic_valuation,
 )
-from ..valuation_requirements import (
-    composite_working_capital_requirements_profile,
-    operating_forecast_requirements_profile,
-    select_released_facts,
-)
 from ..valuation_release_inputs import (
     automatic_release_model,
     valuation_release_conditional_capital,
     valuation_release_requirements,
     valuation_release_working_capital_inputs,
 )
-from ..conditional_reinvestment_release import (
-    valuation_release_conditional_reinvestment,
+from ..valuation_requirements import (
+    composite_working_capital_requirements_profile,
+    operating_forecast_requirements_profile,
+    select_released_facts,
 )
-
-
-from ..fiscal_read_contracts import FiscalReadRequestV2, FiscalReadResultV2
-from ..fiscal_release_contracts import ActiveFiscalReleaseV2, FiscalReleaseManifestV2
-from ..fiscal_releases import FiscalReleaseReader
-from ..release.publication_codec import ActivePublication, active_publication
-
-from ..forecast_timeline import ForecastTimelineError, verify_forecast_timeline_sources
 
 
 class UncertaintyRequestV1(ValuationInputV1):

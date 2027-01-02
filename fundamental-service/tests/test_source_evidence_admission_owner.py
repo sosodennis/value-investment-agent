@@ -3,14 +3,13 @@
 from pathlib import Path
 
 
-def test_source_evidence_admission_implementations_and_legacy_identities():
-    from fundamental_service import source_admission as legacy_admission
-    from fundamental_service import source_admission_evidence as legacy_release_evidence
-    from fundamental_service import source_evidence as legacy_source_evidence
-    from fundamental_service.capabilities.source import api
-    from fundamental_service.capabilities.source import source_admission
-    from fundamental_service.capabilities.source import source_admission_evidence
-    from fundamental_service.capabilities.source import source_evidence
+def test_source_evidence_and_admission_implementations_use_the_public_api():
+    from fundamental_service.capabilities.source import (
+        api,
+        source_admission,
+        source_admission_evidence,
+        source_evidence,
+    )
 
     package_root = Path(api.__file__).parent
     assert package_root.name == "source"
@@ -18,24 +17,25 @@ def test_source_evidence_admission_implementations_and_legacy_identities():
     assert Path(source_admission.__file__).parent == package_root
     assert Path(source_admission_evidence.__file__).parent == package_root
 
-    assert legacy_source_evidence.RetainedSourceV1 is api.RetainedSourceV1
-    assert legacy_source_evidence.SourceArtifactV1 is api.SourceArtifactV1
-    assert legacy_admission.SourceUsePolicyV1 is api.SourceUsePolicyV1
-    assert legacy_admission.SourceAdmissionV1 is api.SourceAdmissionV1
-    assert legacy_admission.admit_reference_source is api.admit_reference_source
-    assert legacy_admission.admit_macro_source is api.admit_macro_source
-    assert (
-        legacy_release_evidence.load_release_source_admissions
-        is api.load_release_source_admissions
+    assert source_evidence.RetainedSourceV1 is api.RetainedSourceV1
+    assert source_evidence.SourceArtifactV1 is api.SourceArtifactV1
+    assert source_admission.SourceUsePolicyV1 is api.SourceUsePolicyV1
+    assert source_admission.SourceAdmissionV1 is api.SourceAdmissionV1
+    assert source_admission.admit_reference_source is api.admit_reference_source
+    assert source_admission.admit_macro_source is api.admit_macro_source
+    assert source_admission_evidence.load_release_source_admissions is (
+        api.load_release_source_admissions
     )
 
 
 def test_source_use_and_release_loader_enter_through_the_source_api():
-    from fundamental_service import automatic_market_policy
-    from fundamental_service import market_policy_deployment
-    from fundamental_service import public_admission
-    from fundamental_service import release_runner
-    from fundamental_service import terminal_growth
+    from fundamental_service import (
+        automatic_market_policy,
+        market_policy_deployment,
+        public_admission,
+        release_runner,
+        terminal_growth,
+    )
     from fundamental_service.capabilities.source import api
 
     assert automatic_market_policy.SourceAdmissionV1 is api.SourceAdmissionV1
@@ -49,15 +49,17 @@ def test_source_use_and_release_loader_enter_through_the_source_api():
     assert terminal_growth.SourceAdmissionV1 is api.SourceAdmissionV1
 
 
-def test_v76_pinned_legacy_callers_keep_the_same_source_contract_objects():
-    from fundamental_service import app
-    from fundamental_service import automatic_data_release
-    from fundamental_service import equity_award_evidence
-    from fundamental_service import issuer_classification
-    from fundamental_service import preparation_runner
-    from fundamental_service import sec_classification_source
-    from fundamental_service import sec_jurisdiction_source
-    from fundamental_service import statement_issuer_scope
+def test_pinned_composition_callers_use_canonical_source_contract_objects():
+    from fundamental_service import (
+        app,
+        automatic_data_release,
+        equity_award_evidence,
+        issuer_classification,
+        preparation_runner,
+        sec_classification_source,
+        sec_jurisdiction_source,
+        statement_issuer_scope,
+    )
     from fundamental_service.capabilities.source import api
 
     assert app.SourceUsePolicyV1 is api.SourceUsePolicyV1

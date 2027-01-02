@@ -1,34 +1,38 @@
-from dataclasses import replace
-from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, date, datetime, timedelta
-from decimal import Context, Decimal, Inexact, localcontext
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from datetime import UTC, date, datetime, timedelta
+from decimal import Context, Decimal, Inexact, localcontext
 
 import pytest
-
-from fundamental_service.application.service import ServiceError
-from fundamental_service.application.service import _approved_market_policy
+from fundamental_service.application.service import (
+    ServiceError,
+    _approved_market_policy,
+)
+from fundamental_service.capabilities.source.providers.macro_series import (
+    MacroObservationV1,
+    MacroSeriesVintageV1,
+)
+from fundamental_service.capabilities.source.source_admission import admit_macro_source
+from fundamental_service.capabilities.source.source_evidence import SourceArtifactV1
 from fundamental_service.contracts import (
     MarketPolicyInputsV1,
     ValuationEvidenceReadRequestV1,
 )
 from fundamental_service.market_source_selection import (
+    USD_RISK_FREE_POLICY,
     DailyMarketRatePolicyV1,
     MarketSourceError,
     select_market_rate,
     verify_observed_market_inputs,
-    USD_RISK_FREE_POLICY,
 )
-from fundamental_service.macro_series import MacroObservationV1, MacroSeriesVintageV1
 from fundamental_service.policies import (
     PolicyRecordV1,
     PolicyRegistry,
     initial_model_specs,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.source_admission import admit_macro_source
-from fundamental_service.source_evidence import SourceArtifactV1
 from market_policy_fixtures import synthetic_market_inputs
 from test_preparation_runner import _fixture, _reader, _run, _runner
 from test_source_admission import CAPTURE, JsonRateProvider, _macro_inputs
@@ -465,13 +469,13 @@ def test_unconfigured_observed_roles_cannot_reuse_a_risk_free_admission():
 def _source_bound_application(tmp_path):
     fixture = _fixture(tmp_path)
     inputs = _dated_inputs(at=fixture.snapshot.valuation_timestamp)
-    from quote_provider_fixtures import publish_synthetic_quote_admission
     from equity_award_fixtures import quote_source_bytes
+    from fundamental_service.data_releases import DataReleaseManifestV1
     from fundamental_service.quote_admission import (
         QUOTE_ADMISSION_ROLE,
         QUOTE_TERMS_ROLE,
     )
-    from fundamental_service.data_releases import DataReleaseManifestV1
+    from quote_provider_fixtures import publish_synthetic_quote_admission
 
     inputs["policy"], quote_refs = publish_synthetic_quote_admission(
         fixture.dilution.quote,

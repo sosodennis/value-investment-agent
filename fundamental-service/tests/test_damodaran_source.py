@@ -5,8 +5,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
-
-from fundamental_service.damodaran_source import (
+from fundamental_service.capabilities.source.providers.damodaran_source import (
     DAMODARAN_BETA_PROFILE,
     DAMODARAN_CAPITAL_PROFILE,
     DAMODARAN_COUNTRY_CURRENT_PROFILE,
@@ -15,14 +14,14 @@ from fundamental_service.damodaran_source import (
     DAMODARAN_TERMS,
     DamodaranReferenceProvider,
 )
-from fundamental_service.market_reference import (
+from fundamental_service.capabilities.source.providers.market_reference import (
     MarketReferenceProviderPort,
     ReferenceMetric,
     reproduce_reference_vintage,
     select_reference_vintage,
 )
+from fundamental_service.capabilities.source.source_evidence import RetainedSourceV1
 from fundamental_service.snapshots import SnapshotError
-from fundamental_service.source_evidence import RetainedSourceV1
 from reference_source_fixtures import beta_xls, capital_xls, country_xlsx
 
 CAPTURE = datetime(2026, 11, 12, tzinfo=UTC)
@@ -159,6 +158,7 @@ def test_reference_rejects_misbound_profiles_and_corrupt_originals(field, value)
 
 def test_reference_repeat_is_independent_of_decimal_context():
     from decimal import ROUND_DOWN, localcontext
+
     from fundamental_service.serialization import canonical_bytes
 
     original = source(beta=True)

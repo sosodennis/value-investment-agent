@@ -3,14 +3,12 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
-from fundamental_service.macro_series import (
+from fundamental_service.capabilities.source.providers.macro_series import (
     MacroSeriesProviderPort,
     reproduce_macro_vintage,
     select_macro_vintage,
 )
-from fundamental_service.snapshots import SnapshotError
-from fundamental_service.source_evidence import RetainedSourceV1
-from fundamental_service.treasury_source import (
+from fundamental_service.capabilities.source.providers.treasury_source import (
     ALFRED_SOURCE,
     ALFRED_TERMS,
     ALFRED_TREASURY_PROFILE,
@@ -21,6 +19,8 @@ from fundamental_service.treasury_source import (
     AlfredTreasuryVintageProvider,
     TreasuryParYieldVintageProvider,
 )
+from fundamental_service.capabilities.source.source_evidence import RetainedSourceV1
+from fundamental_service.snapshots import SnapshotError
 from treasury_source_fixtures import ALFRED_CSV, ALFRED_URI, TREASURY_URI, TREASURY_XML
 
 

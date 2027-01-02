@@ -1,11 +1,11 @@
+import hashlib
 from dataclasses import replace
 from decimal import Decimal
-import hashlib
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
 from fundamental_service.application.service import ServiceError
+from fundamental_service.capabilities.source.source_admission import admit_macro_source
 from fundamental_service.contracts import QualityStatus, ValuationEvidenceReadRequestV1
 from fundamental_service.data_releases import (
     ArtifactRefV1,
@@ -21,7 +21,6 @@ from fundamental_service.policies import (
 from fundamental_service.quote_sources import default_quote_providers
 from fundamental_service.release_runner import DataReleaseCanaryRunner
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.source_admission import admit_macro_source
 from fundamental_service.terminal_growth import (
     select_terminal_growth,
     terminal_growth_evidence,
@@ -104,6 +103,7 @@ def _bound(fixture):
 
 def replace_metadata(fixture, manifest):
     from types import SimpleNamespace
+
     from test_api import _release_verification_for
 
     return SimpleNamespace(

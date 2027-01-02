@@ -7,30 +7,29 @@ from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import pytest
-
-from fundamental_service.bea_source import (
+from fundamental_service.capabilities.source.providers.bea_source import (
     BEA_CURRENT_GDP_PROFILE,
     BEA_CURRENT_GDP_SOURCE,
     BEA_CURRENT_GDP_URI,
-    BEA_GDP_TERMS,
     BEA_GDP_PROFILE,
+    BEA_GDP_TERMS,
     BeaCurrentNominalGdpProvider,
     BeaNominalGdpVintageProvider,
 )
-from fundamental_service.macro_series import (
+from fundamental_service.capabilities.source.providers.macro_series import (
     MacroSeriesProviderPort,
-    NominalGdpGrowthCeilingV1,
     reproduce_macro_vintage,
 )
-from fundamental_service.free_source_policy import free_market_source_policy
-from fundamental_service.snapshots import SnapshotError
-from fundamental_service.source_admission import (
+from fundamental_service.capabilities.source.source_admission import (
     SourceUsePolicyV1,
     SourceUseRuleV1,
     TermsRequirementV1,
     admit_macro_source,
 )
-from fundamental_service.source_evidence import RetainedSourceV1
+from fundamental_service.capabilities.source.source_evidence import RetainedSourceV1
+from fundamental_service.free_source_policy import free_market_source_policy
+from fundamental_service.snapshots import SnapshotError
+from fundamental_service.terminal_growth import NominalGdpGrowthCeilingV1
 
 CAPTURED_AT = datetime(2026, 11, 12, 9, tzinfo=UTC)
 WORKBOOK_URI = (

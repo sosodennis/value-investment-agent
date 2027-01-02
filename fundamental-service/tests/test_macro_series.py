@@ -5,24 +5,26 @@ from datetime import UTC, date, datetime
 from decimal import ROUND_DOWN, Decimal, localcontext
 
 import pytest
-from pydantic import ValidationError
-
-from fundamental_service.macro_series import (
+from fundamental_service.capabilities.source.providers.macro_series import (
     MacroObservationV1,
     MacroSeriesProviderPort,
     MacroSeriesVintageV1,
-    NominalGdpGrowthCeilingV1,
     reproduce_macro_vintage,
     select_macro_vintage,
 )
-from fundamental_service.serialization import sha256_digest
-from fundamental_service.source_evidence import RetainedSourceV1, SourceArtifactV1
-from fundamental_service.sofr_source import (
+from fundamental_service.capabilities.source.providers.sofr_source import (
     NEW_YORK_FED_SOFR_PROFILE,
     NEW_YORK_FED_SOFR_SOURCE,
     NEW_YORK_FED_TERMS,
     NewYorkFedSofrVintageProvider,
 )
+from fundamental_service.capabilities.source.source_evidence import (
+    RetainedSourceV1,
+    SourceArtifactV1,
+)
+from fundamental_service.serialization import sha256_digest
+from fundamental_service.terminal_growth import NominalGdpGrowthCeilingV1
+from pydantic import ValidationError
 
 
 class AlternativeGdpProvider:

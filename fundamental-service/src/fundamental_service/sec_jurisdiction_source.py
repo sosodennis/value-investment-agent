@@ -5,21 +5,21 @@ from __future__ import annotations
 from hashlib import sha256
 from urllib.parse import urljoin
 
+from .capabilities.source.api import SourceArtifactV1
 from .contracts import SecCapturedSourceEvidenceV1, SourceRole
-from .ingestion_mapping import ValidatedOriginalV1
 from .data_releases import DataReleaseError
-from .issuer_release_evidence import verify_original_bytes, verify_original_integrity
+from .ingestion_mapping import ValidatedOriginalV1
 from .issuer_classification import (
+    ORIGINAL_CLASSIFICATION_PROFILE,
     IssuerJurisdictionOccurrenceV1,
     IssuerJurisdictionSourceV1,
-    ORIGINAL_CLASSIFICATION_PROFILE,
 )
+from .issuer_release_evidence import verify_original_bytes, verify_original_integrity
 from .mapping_input_storage import MappingInputReader
 from .parser_action_evidence import require_parser_action_evidence
 from .sec_source import SEC_TERMS
 from .serialization import sha256_digest
 from .snapshots import ContentAddressedStore, SnapshotError
-from .source_evidence import SourceArtifactV1
 
 
 def original_jurisdiction_source(

@@ -1,8 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from pydantic import ValidationError
-
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.fiscal_candidate_contracts import (
     FiscalCandidateSourceReplayRefV1,
@@ -11,17 +9,18 @@ from fundamental_service.fiscal_candidate_contracts import (
     FiscalPreparedCorrectnessV1,
 )
 from fundamental_service.fiscal_source_closure import (
+    _CLOSURE_BUDGET,
     FiscalArtifactRead,
     FiscalClosureReadBudget,
-    _CLOSURE_BUDGET,
-    fiscal_closure_value_digest,
     fiscal_closure_read_operation,
+    fiscal_closure_value_digest,
     read_fiscal_artifact_bytes,
 )
 from fundamental_service.fiscal_validation_contracts import FiscalRetainedInputBindingV1
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import SnapshotError
+from pydantic import ValidationError
 
 
 def reference(role="fiscal-discovery"):
@@ -546,7 +545,7 @@ def test_bounded_artifact_refuses_actual_length_before_after_metadata_lookup(
 
 
 def test_readonly_canary_refuses_missing_configuration_and_retained_network_gaps():
-    from fundamental_service.fiscal_release_runtime import (
+    from fundamental_service.release.fiscal_release_runtime import (
         FiscalCanaryConfigurationV1,
         _RetainedCanaryAdapter,
     )

@@ -3,13 +3,14 @@
 from decimal import Decimal
 
 import pytest
-from pydantic import ValidationError
-
-from fundamental_service.enterprise_research import (
+from fundamental_service.capabilities.valuation.api import (
     EnterpriseResearchReportV1,
     research_enterprise_value,
 )
-from fundamental_service.enterprise_sensitivity import terminal_dependence
+from fundamental_service.capabilities.valuation.enterprise_sensitivity import (
+    terminal_dependence,
+)
+from pydantic import ValidationError
 from test_enterprise_research import request, scenario
 
 

@@ -5,9 +5,10 @@ from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 
 import pytest
-
-from fundamental_service import enterprise_research_runner as runner
-from fundamental_service.enterprise_research import research_enterprise_value
+from fundamental_service.capabilities.valuation import (
+    enterprise_research_runner as runner,
+)
+from fundamental_service.capabilities.valuation.api import research_enterprise_value
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import SnapshotError

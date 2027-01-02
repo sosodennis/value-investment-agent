@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 from lxml import html
 
-
 FIXTURES = Path(__file__).parent / "fixtures/annual-statements"
 COHORT = json.loads((FIXTURES / "issue494-cohort.json").read_text())
 GOLDEN = json.loads((FIXTURES / "issue494-golden.json").read_text())
@@ -168,13 +167,13 @@ def retained_root():
 def test_original_submission_classification_preserves_real_publication_dates(
     filing, retained_root
 ):
+    from fundamental_service.capabilities.source.source_evidence import RetainedSourceV1
     from fundamental_service.sec_classification_source import (
         SEC_CLASSIFICATION_PROFILE,
         SEC_CLASSIFICATION_SOURCE,
         SEC_CLASSIFICATION_TERMS,
         SecSubmissionClassificationProvider,
     )
-    from fundamental_service.source_evidence import RetainedSourceV1
 
     source = next(
         row for row in filing["source_records"] if row["uri"].endswith(".txt")

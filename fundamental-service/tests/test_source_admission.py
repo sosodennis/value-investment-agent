@@ -7,20 +7,18 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
-from pydantic import ValidationError
-
-from fundamental_service.damodaran_source import (
+from fundamental_service.capabilities.source.providers.damodaran_source import (
     DAMODARAN_COUNTRY_CURRENT_PROFILE,
     DAMODARAN_COUNTRY_PROFILE,
     DAMODARAN_SOURCE,
     DAMODARAN_TERMS,
     DamodaranReferenceProvider,
 )
-from fundamental_service.free_source_policy import free_market_source_policy
-from fundamental_service.macro_series import MacroObservationV1, MacroSeriesVintageV1
-from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
-from fundamental_service.source_admission import (
+from fundamental_service.capabilities.source.providers.macro_series import (
+    MacroObservationV1,
+    MacroSeriesVintageV1,
+)
+from fundamental_service.capabilities.source.source_admission import (
     SourceAdmissionV1,
     SourceUsePolicyV1,
     SourceUseRuleV1,
@@ -28,8 +26,15 @@ from fundamental_service.source_admission import (
     admit_macro_source,
     admit_reference_source,
 )
-from fundamental_service.source_evidence import RetainedSourceV1, SourceArtifactV1
+from fundamental_service.capabilities.source.source_evidence import (
+    RetainedSourceV1,
+    SourceArtifactV1,
+)
+from fundamental_service.free_source_policy import free_market_source_policy
+from fundamental_service.serialization import canonical_bytes, sha256_digest
+from fundamental_service.snapshots import SnapshotError
 from fundamental_service.terms_content import HtmlTermsScopeV1
+from pydantic import ValidationError
 from reference_source_fixtures import country_xlsx
 
 CAPTURE = datetime(2026, 11, 12, tzinfo=UTC)

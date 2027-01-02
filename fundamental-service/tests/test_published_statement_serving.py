@@ -175,7 +175,7 @@ def test_serves_original_result_without_upstream_or_current_policy(
     published, monkeypatch, frequency
 ):
     import fundamental_service.fiscal_published as serving
-    import fundamental_service.fiscal_releases as audit
+    import fundamental_service.release.fiscal_releases as audit
 
     def forbidden(*args, **kwargs):
         pytest.fail("normal serving entered a current source/policy/replay owner")

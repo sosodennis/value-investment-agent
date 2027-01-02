@@ -8,11 +8,11 @@ from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
 
-from .conditional_share_scenario import (
+from ...conditional_share_scenario import (
     ConditionalShareScenarioAbstentionV1,
     ConditionalShareScenarioV1,
 )
-from .contracts import (
+from ...contracts import (
     CalculationNodeV1,
     CanonicalFactV1,
     IdentityV1,
@@ -21,21 +21,21 @@ from .contracts import (
     StrictModel,
     WaccAssumptionsV1,
 )
+from ...numerical_policy import VALUATION_NUMERICAL_POLICY, using_valuation_context
+from ...operating_forecast import OperatingForecastV2, prepare_operating_forecast
+from ...operating_projection import OperatingProjectionError, resolve_operating_model
+from ...original_issuer import IssuerOperatingSourceV1, OriginalIssuerIdentityV1
+from ...serialization import canonical_bytes, sha256_digest
+from ...valuation_preparation import ApprovedMarketPolicyInputsV1
+from ...working_capital import (
+    CompositeWorkingCapitalInputV1,
+    canonical_working_capital_inputs,
+)
 from .enterprise_projection import project_enterprise_nodes
 from .enterprise_sensitivity import (
     EnterpriseSensitivityGridV1,
     EnterpriseSensitivityValueV1,
     build_enterprise_sensitivity,
-)
-from .numerical_policy import VALUATION_NUMERICAL_POLICY, using_valuation_context
-from .operating_forecast import OperatingForecastV2, prepare_operating_forecast
-from .operating_projection import OperatingProjectionError, resolve_operating_model
-from .original_issuer import IssuerOperatingSourceV1, OriginalIssuerIdentityV1
-from .serialization import canonical_bytes, sha256_digest
-from .valuation_preparation import ApprovedMarketPolicyInputsV1
-from .working_capital import (
-    CompositeWorkingCapitalInputV1,
-    canonical_working_capital_inputs,
 )
 
 CONDITIONAL_ENTERPRISE_UNESTABLISHED_CLAIMS = (

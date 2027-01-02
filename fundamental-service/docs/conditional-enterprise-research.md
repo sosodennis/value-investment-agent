@@ -1,6 +1,6 @@
 # Conditional enterprise value without a complete equity bridge
 
-`enterprise_research.research_enterprise_value` asks a narrower question when
+`capabilities.valuation.enterprise_research.research_enterprise_value` asks a narrower question when
 complete capital-claim, award or quote evidence is unavailable: what enterprise
 value follows from the operating forecast under each declared discount scenario?
 It produces no common-equity value or per-share price. Missing capital claims

@@ -7,6 +7,10 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
+from fundamental_service.capabilities.source.public_source_catalog import (
+    default_public_source_registrations,
+)
+from fundamental_service.capabilities.source.source_admission import TermsRequirementV1
 from fundamental_service.contracts import SourceRole
 from fundamental_service.free_source_policy import free_market_source_policy
 from fundamental_service.public_acquisition import (
@@ -20,10 +24,6 @@ from fundamental_service.snapshots import (
     CapturedSource,
     FilesystemContentStore,
     SnapshotError,
-)
-from fundamental_service.source_admission import TermsRequirementV1
-from fundamental_service.public_source_catalog import (
-    default_public_source_registrations,
 )
 from treasury_source_fixtures import TREASURY_XML
 

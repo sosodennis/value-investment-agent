@@ -1,13 +1,20 @@
 """The opt-in local catalog uses the existing pinned deployment boundary."""
 
+import json
 from contextlib import AbstractContextManager
 from datetime import UTC, datetime
 from importlib.resources import files
-import json
 from pathlib import Path
 
 import pytest
-
+from fundamental_service.capabilities.source.source_admission import (
+    SourceUsePolicyV1,
+    check_source_use,
+)
+from fundamental_service.capabilities.source.source_evidence import (
+    RetainedSourceV1,
+    SourceArtifactV1,
+)
 from fundamental_service.free_source_policy import free_market_source_policy
 from fundamental_service.quote_capture import (
     QuoteHttpResponsePort,
@@ -15,8 +22,6 @@ from fundamental_service.quote_capture import (
 )
 from fundamental_service.snapshots import SnapshotError
 from fundamental_service.source_use_deployment import load_runtime_source_use_policy
-from fundamental_service.source_admission import SourceUsePolicyV1, check_source_use
-from fundamental_service.source_evidence import RetainedSourceV1, SourceArtifactV1
 from fundamental_service.yahoo_quote_source import (
     YAHOO_CLOSE_PROFILE,
     YAHOO_CLOSE_SOURCE,

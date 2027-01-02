@@ -5,9 +5,18 @@ from dataclasses import replace
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
 from fundamental_service.app import create_app
 from fundamental_service.application.service import ServiceError
+from fundamental_service.capabilities.source.providers.damodaran_source import (
+    DamodaranReferenceProvider,
+)
+from fundamental_service.capabilities.source.source_admission import admit_macro_source
+from fundamental_service.capabilities.source.source_admission_evidence import (
+    SOURCE_ADMISSION_ROLE,
+    SOURCE_ORIGINAL_ROLE,
+    SOURCE_TERMS_ROLE,
+    load_release_source_admissions,
+)
 from fundamental_service.contracts import ValuationEvidenceReadRequestV1
 from fundamental_service.data_releases import (
     ArtifactRefV1,
@@ -17,16 +26,8 @@ from fundamental_service.data_releases import (
 )
 from fundamental_service.release_runner import DataReleaseCanaryRunner
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.source_admission import admit_macro_source
-from fundamental_service.damodaran_source import DamodaranReferenceProvider
-from fundamental_service.source_admission_evidence import (
-    SOURCE_ADMISSION_ROLE,
-    SOURCE_ORIGINAL_ROLE,
-    SOURCE_TERMS_ROLE,
-    load_release_source_admissions,
-)
-from test_release_runner import _candidate
 from test_preparation_runner import _fixture
+from test_release_runner import _candidate
 from test_source_admission import (
     CAPTURE,
     METRIC,

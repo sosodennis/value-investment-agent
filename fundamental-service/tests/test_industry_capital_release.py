@@ -4,7 +4,12 @@ from decimal import Decimal
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
+from fundamental_service.capabilities.source.providers.damodaran_source import (
+    DamodaranReferenceProvider,
+)
+from fundamental_service.capabilities.source.source_admission import (
+    admit_reference_source,
+)
 from fundamental_service.contracts import QualityStatus, ValuationEvidenceReadRequestV1
 from fundamental_service.data_releases import (
     ArtifactRefV1,
@@ -12,7 +17,6 @@ from fundamental_service.data_releases import (
     DataReleaseManifestV1,
     sign_data_release_verification,
 )
-from fundamental_service.damodaran_source import DamodaranReferenceProvider
 from fundamental_service.industry_capital import (
     adopt_industry_capital,
     industry_capital_evidence,
@@ -33,7 +37,6 @@ from fundamental_service.policies import (
 from fundamental_service.quote_sources import default_quote_providers
 from fundamental_service.release_runner import DataReleaseCanaryRunner
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.source_admission import admit_reference_source
 from test_industry_capital_policy import capital_inputs, capital_plan
 from test_preparation_runner import _fixture, _reviewed_candidate
 from test_source_admission_evidence import _packet

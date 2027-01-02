@@ -1,11 +1,10 @@
 """Deployment configuration cannot silently add or retain source-use grants."""
 
 import pytest
-
 from fundamental_service.app import create_runtime_app
+from fundamental_service.capabilities.source.source_admission import SourceUsePolicyV1
 from fundamental_service.free_source_policy import free_market_source_policy
 from fundamental_service.issuer_preparation_runner import _run_module
-from fundamental_service.source_admission import SourceUsePolicyV1
 from fundamental_service.source_use_deployment import load_runtime_source_use_policy
 from test_yahoo_quote_preparation import policy as synthetic_quote_policy
 

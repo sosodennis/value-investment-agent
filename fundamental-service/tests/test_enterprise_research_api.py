@@ -4,20 +4,19 @@ import json
 from datetime import date, timedelta
 from decimal import Decimal, localcontext
 
-from fastapi.testclient import TestClient
 import pytest
-
+from fastapi.testclient import TestClient
 from fundamental_service.app import create_app
+from fundamental_service.capabilities.valuation.api import EnterpriseResearchReportV1
 from fundamental_service.contracts import IdentityV1, PeriodType, SourceSnapshotV1
-from fundamental_service.enterprise_research import EnterpriseResearchReportV1
 from fundamental_service.facts import CanonicalMappingV1
 from fundamental_service.quarterly_capital_fact_set import QuarterlyCapitalFactSetV1
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import sha256_digest
 from fundamental_service.testsupport import auth_headers, make_internal_envelope
-from test_issuer_operating_release import fixture as issuer_release_fixture
 from test_enterprise_research import scenario
 from test_facts import candidate
+from test_issuer_operating_release import fixture as issuer_release_fixture
 from test_operating_forecast import operating_facts, snapshot
 
 

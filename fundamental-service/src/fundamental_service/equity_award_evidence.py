@@ -9,9 +9,9 @@ from typing import Literal, Protocol
 from pydantic import Field, model_validator
 
 from .artifact_evidence import read_retained_artifact
-from .replay import ArtifactRecordV1
-from .contracts import CanonicalFactV1, QualityStatus, SourceRole, SourceSnapshotV1
+from .capabilities.source.api import RetainedSourceV1, SourceUsePolicyV1
 from .conditional_capital_contracts import ConditionalCapitalPolicyV1
+from .contracts import CanonicalFactV1, QualityStatus, SourceRole, SourceSnapshotV1
 from .data_releases import ArtifactRefV1, DataReleaseManifestV1, DataReleaseTrustRootsV1
 from .equity_coverage import (
     IssuerWideShareClaimsCoverageV1,
@@ -27,21 +27,20 @@ from .equity_dilution import (
     EquityAwardInventoryV1,
     PerformanceStockAwardV1,
     TreasuryStockPolicyV1,
-    require_eligible_common_share_quote,
     _award_facts,
+    require_eligible_common_share_quote,
 )
 from .facts import canonical_fact_digest
-from .quote_providers import QuoteSourceProviderPort, reproduce_quote_source
 from .quote_admission import (
+    EQUITY_QUOTE_SOURCE_ROLE,
     QUOTE_ADMISSION_ROLE,
     QUOTE_TERMS_ROLE,
-    EQUITY_QUOTE_SOURCE_ROLE,
     QuoteAdmissionV1,
     admit_quote_source,
 )
+from .quote_providers import QuoteSourceProviderPort, reproduce_quote_source
+from .replay import ArtifactRecordV1
 from .serialization import canonical_bytes, sha256_digest
-from .source_admission import SourceUsePolicyV1
-from .source_evidence import RetainedSourceV1
 
 EQUITY_DILUTION_ARTIFACT_ROLE: Literal["equity-dilution-evidence-v1"] = (
     "equity-dilution-evidence-v1"

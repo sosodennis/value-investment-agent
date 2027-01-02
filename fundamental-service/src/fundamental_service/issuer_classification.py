@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import hashlib
 import re
-from datetime import UTC, date, datetime
 from dataclasses import dataclass
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from .capabilities.source.api import RetainedSourceV1, SourceArtifactV1
 from .serialization import sha256_digest
 from .snapshots import SnapshotError
-from .source_evidence import RetainedSourceV1, SourceArtifactV1
 
 
 class ClassificationModel(BaseModel):

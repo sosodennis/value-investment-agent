@@ -3,7 +3,9 @@ from hashlib import sha256
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
+from fundamental_service.capabilities.source.public_source_catalog import (
+    PUBLIC_SOURCE_SPECS,
+)
 from fundamental_service.governance import (
     ModelEvidenceArtifactV1,
     ModelInventory,
@@ -15,7 +17,6 @@ from fundamental_service.governance import (
     sign_release_verification,
 )
 from fundamental_service.policies import ModelSpecV1
-from fundamental_service.public_source_catalog import PUBLIC_SOURCE_SPECS
 from fundamental_service.sec_source import SEC_TERMS
 from fundamental_service.serialization import sha256_digest
 

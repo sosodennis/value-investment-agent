@@ -1,20 +1,20 @@
+import ast
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-import ast
 
 import pytest
-
+from fundamental_service.calculator import calculate
+from fundamental_service.capabilities.valuation.api import research_enterprise_value
 from fundamental_service.fixed_target_solver import (
     FixedTargetSolverInputV1,
     solve_fixed_target,
 )
-from fundamental_service.enterprise_research import research_enterprise_value
-from test_enterprise_research import request as enterprise_request, scenario
-from test_capital_bridge_interval import _deterministic_pair
-from test_valuation_preparation import _facts, _market_policy, _prepare
-from fundamental_service.calculator import calculate
 from fundamental_service.verification import compare_artifact, independent_calculate
+from test_capital_bridge_interval import _deterministic_pair
+from test_enterprise_research import request as enterprise_request
+from test_enterprise_research import scenario
+from test_valuation_preparation import _facts, _market_policy, _prepare
 
 
 def request(**changes):

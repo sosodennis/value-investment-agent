@@ -7,7 +7,6 @@ from pathlib import Path
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
 from fundamental_service.contracts import (
     CanonicalFactV1,
     IdentityV1,
@@ -537,7 +536,9 @@ def test_cli_reads_canonical_json_and_repeats_or_refuses_tampering(
     tmp_path, capsys, corruption, monkeypatch
 ):
     from fundamental_service import release_runner
-    from fundamental_service.source_admission import SourceUsePolicyV1
+    from fundamental_service.capabilities.source.source_admission import (
+        SourceUsePolicyV1,
+    )
 
     selected = SourceUsePolicyV1(policy_version="synthetic-revoked-catalog-v1")
     source_use_file = tmp_path / "source-use-policy.json"

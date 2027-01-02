@@ -81,13 +81,40 @@
         "fundamental_service.terminal_growth_evidence"
       ],
       "qualification": "None of the three moved implementations is a V76 executing source. All eight V76-pinned callers retain their exact manifest SHA through root compatibility facades."
+    },
+    {
+      "merge_sha": "b6bcb3b9283e5618131638594462a783fba79596",
+      "moved_implementation_modules": [
+        "fundamental_service.capabilities.source.providers.bea_source",
+        "fundamental_service.capabilities.source.providers.damodaran_source",
+        "fundamental_service.capabilities.source.providers.macro_series",
+        "fundamental_service.capabilities.source.providers.market_reference",
+        "fundamental_service.capabilities.source.providers.sofr_source",
+        "fundamental_service.capabilities.source.providers.treasury_source"
+      ],
+      "owner": "source",
+      "pr": 770,
+      "production_callers_moved": [
+        "fundamental_service.application.service",
+        "fundamental_service.free_source_policy",
+        "fundamental_service.industry_capital",
+        "fundamental_service.issuer_market_policy_plan",
+        "fundamental_service.market_policy_deployment",
+        "fundamental_service.market_reference_selection",
+        "fundamental_service.market_source_selection",
+        "fundamental_service.original_source_plan",
+        "fundamental_service.public_admission",
+        "fundamental_service.release_runner",
+        "fundamental_service.terminal_growth"
+      ],
+      "qualification": "All six moved implementations are outside V75's 91-source and V76's 92-source executing manifests. V76-pinned app.py and automatic_data_release.py retained their exact source hashes through compatibility facades."
     }
   ],
   "metrics": {
     "all_scc_edges": 0,
-    "edges": 2226,
-    "modules": 325,
-    "runtime_edges": 2221,
+    "edges": 2206,
+    "modules": 313,
+    "runtime_edges": 2201,
     "runtime_scc_edges": 0,
     "type_only_edges": 5
   },
@@ -494,12 +521,6 @@
       "path": "fundamental-service/src/fundamental_service/bank_source.py"
     },
     {
-      "callers": [],
-      "module": "fundamental_service.bea_source",
-      "owner": "source-compatibility-facade",
-      "path": "fundamental-service/src/fundamental_service/bea_source.py"
-    },
-    {
       "callers": [
         "fundamental_service.application.service",
         "fundamental_service.capital_bridge_interval",
@@ -533,13 +554,17 @@
     },
     {
       "callers": [
+        "fundamental_service.app",
         "fundamental_service.application.service",
+        "fundamental_service.automatic_data_release",
         "fundamental_service.automatic_market_authority",
         "fundamental_service.automatic_market_policy",
         "fundamental_service.automatic_market_policy_evidence",
+        "fundamental_service.equity_award_evidence",
         "fundamental_service.free_source_policy",
         "fundamental_service.governance",
         "fundamental_service.industry_capital",
+        "fundamental_service.issuer_classification",
         "fundamental_service.issuer_market_policy_plan",
         "fundamental_service.issuer_market_preparation",
         "fundamental_service.market_policy_deployment",
@@ -547,6 +572,7 @@
         "fundamental_service.market_reference_selection",
         "fundamental_service.market_source_selection",
         "fundamental_service.original_source_plan",
+        "fundamental_service.preparation_runner",
         "fundamental_service.public_acquisition",
         "fundamental_service.public_admission",
         "fundamental_service.public_source",
@@ -554,8 +580,11 @@
         "fundamental_service.quote_capture",
         "fundamental_service.release_runner",
         "fundamental_service.sec_classification_snapshot",
+        "fundamental_service.sec_classification_source",
+        "fundamental_service.sec_jurisdiction_source",
         "fundamental_service.segment_inputs",
         "fundamental_service.source_use_deployment",
+        "fundamental_service.statement_issuer_scope",
         "fundamental_service.terminal_growth",
         "fundamental_service.terminal_growth_evidence"
       ],
@@ -571,7 +600,6 @@
     },
     {
       "callers": [
-        "fundamental_service.bea_source",
         "fundamental_service.capabilities.source.api",
         "fundamental_service.capabilities.source.public_source_catalog"
       ],
@@ -582,8 +610,7 @@
     {
       "callers": [
         "fundamental_service.capabilities.source.api",
-        "fundamental_service.capabilities.source.public_source_catalog",
-        "fundamental_service.damodaran_source"
+        "fundamental_service.capabilities.source.public_source_catalog"
       ],
       "module": "fundamental_service.capabilities.source.providers.damodaran_source",
       "owner": "source",
@@ -597,8 +624,7 @@
         "fundamental_service.capabilities.source.providers.treasury_source",
         "fundamental_service.capabilities.source.source_admission",
         "fundamental_service.capabilities.source.source_admission_evidence",
-        "fundamental_service.capabilities.source.source_capture",
-        "fundamental_service.macro_series"
+        "fundamental_service.capabilities.source.source_capture"
       ],
       "module": "fundamental_service.capabilities.source.providers.macro_series",
       "owner": "source",
@@ -609,8 +635,7 @@
         "fundamental_service.capabilities.source.api",
         "fundamental_service.capabilities.source.providers.damodaran_source",
         "fundamental_service.capabilities.source.source_admission",
-        "fundamental_service.capabilities.source.source_admission_evidence",
-        "fundamental_service.market_reference"
+        "fundamental_service.capabilities.source.source_admission_evidence"
       ],
       "module": "fundamental_service.capabilities.source.providers.market_reference",
       "owner": "source",
@@ -619,8 +644,7 @@
     {
       "callers": [
         "fundamental_service.capabilities.source.api",
-        "fundamental_service.capabilities.source.public_source_catalog",
-        "fundamental_service.sofr_source"
+        "fundamental_service.capabilities.source.public_source_catalog"
       ],
       "module": "fundamental_service.capabilities.source.providers.sofr_source",
       "owner": "source",
@@ -629,8 +653,7 @@
     {
       "callers": [
         "fundamental_service.capabilities.source.api",
-        "fundamental_service.capabilities.source.public_source_catalog",
-        "fundamental_service.treasury_source"
+        "fundamental_service.capabilities.source.public_source_catalog"
       ],
       "module": "fundamental_service.capabilities.source.providers.treasury_source",
       "owner": "source",
@@ -638,8 +661,7 @@
     },
     {
       "callers": [
-        "fundamental_service.capabilities.source.api",
-        "fundamental_service.public_source_catalog"
+        "fundamental_service.capabilities.source.api"
       ],
       "module": "fundamental_service.capabilities.source.public_source_catalog",
       "owner": "source",
@@ -648,8 +670,7 @@
     {
       "callers": [
         "fundamental_service.capabilities.source.api",
-        "fundamental_service.capabilities.source.source_admission_evidence",
-        "fundamental_service.source_admission"
+        "fundamental_service.capabilities.source.source_admission_evidence"
       ],
       "module": "fundamental_service.capabilities.source.source_admission",
       "owner": "source",
@@ -657,8 +678,7 @@
     },
     {
       "callers": [
-        "fundamental_service.capabilities.source.api",
-        "fundamental_service.source_admission_evidence"
+        "fundamental_service.capabilities.source.api"
       ],
       "module": "fundamental_service.capabilities.source.source_admission_evidence",
       "owner": "source",
@@ -667,8 +687,7 @@
     {
       "callers": [
         "fundamental_service.capabilities.source.api",
-        "fundamental_service.capabilities.source.public_source_catalog",
-        "fundamental_service.source_capture"
+        "fundamental_service.capabilities.source.public_source_catalog"
       ],
       "module": "fundamental_service.capabilities.source.source_capture",
       "owner": "source",
@@ -685,12 +704,76 @@
         "fundamental_service.capabilities.source.providers.treasury_source",
         "fundamental_service.capabilities.source.source_admission",
         "fundamental_service.capabilities.source.source_admission_evidence",
-        "fundamental_service.capabilities.source.source_capture",
-        "fundamental_service.source_evidence"
+        "fundamental_service.capabilities.source.source_capture"
       ],
       "module": "fundamental_service.capabilities.source.source_evidence",
       "owner": "source",
       "path": "fundamental-service/src/fundamental_service/capabilities/source/source_evidence.py"
+    },
+    {
+      "callers": [],
+      "module": "fundamental_service.capabilities.valuation",
+      "owner": "valuation",
+      "path": "fundamental-service/src/fundamental_service/capabilities/valuation/__init__.py"
+    },
+    {
+      "callers": [
+        "fundamental_service.app",
+        "fundamental_service.application.service"
+      ],
+      "module": "fundamental_service.capabilities.valuation.api",
+      "owner": "valuation",
+      "path": "fundamental-service/src/fundamental_service/capabilities/valuation/api.py"
+    },
+    {
+      "callers": [
+        "fundamental_service.capabilities.valuation.enterprise_research",
+        "fundamental_service.capabilities.valuation.enterprise_sensitivity",
+        "fundamental_service.capabilities.valuation.projection_api"
+      ],
+      "module": "fundamental_service.capabilities.valuation.enterprise_projection",
+      "owner": "valuation",
+      "path": "fundamental-service/src/fundamental_service/capabilities/valuation/enterprise_projection.py"
+    },
+    {
+      "callers": [
+        "fundamental_service.capabilities.valuation.api",
+        "fundamental_service.capabilities.valuation.enterprise_research_api",
+        "fundamental_service.capabilities.valuation.enterprise_research_runner"
+      ],
+      "module": "fundamental_service.capabilities.valuation.enterprise_research",
+      "owner": "valuation",
+      "path": "fundamental-service/src/fundamental_service/capabilities/valuation/enterprise_research.py"
+    },
+    {
+      "callers": [
+        "fundamental_service.capabilities.valuation.api"
+      ],
+      "module": "fundamental_service.capabilities.valuation.enterprise_research_api",
+      "owner": "valuation",
+      "path": "fundamental-service/src/fundamental_service/capabilities/valuation/enterprise_research_api.py"
+    },
+    {
+      "callers": [],
+      "module": "fundamental_service.capabilities.valuation.enterprise_research_runner",
+      "owner": "valuation",
+      "path": "fundamental-service/src/fundamental_service/capabilities/valuation/enterprise_research_runner.py"
+    },
+    {
+      "callers": [
+        "fundamental_service.capabilities.valuation.enterprise_research"
+      ],
+      "module": "fundamental_service.capabilities.valuation.enterprise_sensitivity",
+      "owner": "valuation",
+      "path": "fundamental-service/src/fundamental_service/capabilities/valuation/enterprise_sensitivity.py"
+    },
+    {
+      "callers": [
+        "fundamental_service.calculator"
+      ],
+      "module": "fundamental_service.capabilities.valuation.projection_api",
+      "owner": "valuation",
+      "path": "fundamental-service/src/fundamental_service/capabilities/valuation/projection_api.py"
     },
     {
       "callers": [],
@@ -724,9 +807,9 @@
         "fundamental_service.automatic_mapping_runner",
         "fundamental_service.automatic_market_authority",
         "fundamental_service.automatic_source_mapping",
+        "fundamental_service.capabilities.valuation.enterprise_research_runner",
         "fundamental_service.conditional_reinvestment_preparation",
         "fundamental_service.conditional_revision",
-        "fundamental_service.enterprise_research_runner",
         "fundamental_service.equity_coverage",
         "fundamental_service.fiscal_admission_authority",
         "fundamental_service.fiscal_candidate_preparation",
@@ -891,8 +974,8 @@
     {
       "callers": [
         "fundamental_service.application.service",
-        "fundamental_service.enterprise_research",
-        "fundamental_service.enterprise_research_api"
+        "fundamental_service.capabilities.valuation.enterprise_research",
+        "fundamental_service.capabilities.valuation.enterprise_research_api"
       ],
       "module": "fundamental_service.conditional_share_scenario",
       "owner": "shared-or-unclassified",
@@ -935,6 +1018,11 @@
         "fundamental_service.calculator",
         "fundamental_service.capabilities.source.public_source_catalog",
         "fundamental_service.capabilities.source.source_capture",
+        "fundamental_service.capabilities.valuation.enterprise_projection",
+        "fundamental_service.capabilities.valuation.enterprise_research",
+        "fundamental_service.capabilities.valuation.enterprise_research_api",
+        "fundamental_service.capabilities.valuation.enterprise_research_runner",
+        "fundamental_service.capabilities.valuation.enterprise_sensitivity",
         "fundamental_service.capital_bridge_interval",
         "fundamental_service.capital_bridge_policy",
         "fundamental_service.companyfacts_observations",
@@ -949,11 +1037,6 @@
         "fundamental_service.conditional_share_scenario",
         "fundamental_service.current_preparation",
         "fundamental_service.data_releases",
-        "fundamental_service.enterprise_projection",
-        "fundamental_service.enterprise_research",
-        "fundamental_service.enterprise_research_api",
-        "fundamental_service.enterprise_research_runner",
-        "fundamental_service.enterprise_sensitivity",
         "fundamental_service.equity_award_evidence",
         "fundamental_service.equity_bridge",
         "fundamental_service.equity_coverage",
@@ -1088,12 +1171,6 @@
       "path": "fundamental-service/src/fundamental_service/current_preparation.py"
     },
     {
-      "callers": [],
-      "module": "fundamental_service.damodaran_source",
-      "owner": "source-compatibility-facade",
-      "path": "fundamental-service/src/fundamental_service/damodaran_source.py"
-    },
-    {
       "callers": [
         "fundamental_service.annual_statements",
         "fundamental_service.app",
@@ -1109,12 +1186,12 @@
         "fundamental_service.automatic_release_evidence",
         "fundamental_service.automatic_source_mapping",
         "fundamental_service.capabilities.source.source_admission_evidence",
+        "fundamental_service.capabilities.valuation.enterprise_research_runner",
         "fundamental_service.command_artifacts",
         "fundamental_service.conditional_reinvestment_preparation",
         "fundamental_service.conditional_reinvestment_release",
         "fundamental_service.conditional_revision",
         "fundamental_service.empty_award_coverage_runner",
-        "fundamental_service.enterprise_research_runner",
         "fundamental_service.equity_award_evidence",
         "fundamental_service.equity_coverage",
         "fundamental_service.fiscal_admission_authority",
@@ -1206,7 +1283,7 @@
         "fundamental_service.valuation_release_inputs"
       ],
       "module": "fundamental_service.data_releases",
-      "owner": "release-compatibility-contracts",
+      "owner": "release-contracts",
       "path": "fundamental-service/src/fundamental_service/data_releases.py"
     },
     {
@@ -1273,49 +1350,6 @@
       "module": "fundamental_service.empty_award_coverage_runner",
       "owner": "shared-or-unclassified",
       "path": "fundamental-service/src/fundamental_service/empty_award_coverage_runner.py"
-    },
-    {
-      "callers": [
-        "fundamental_service.calculator",
-        "fundamental_service.enterprise_research",
-        "fundamental_service.enterprise_sensitivity"
-      ],
-      "module": "fundamental_service.enterprise_projection",
-      "owner": "valuation",
-      "path": "fundamental-service/src/fundamental_service/enterprise_projection.py"
-    },
-    {
-      "callers": [
-        "fundamental_service.application.service",
-        "fundamental_service.enterprise_research_api",
-        "fundamental_service.enterprise_research_runner"
-      ],
-      "module": "fundamental_service.enterprise_research",
-      "owner": "valuation",
-      "path": "fundamental-service/src/fundamental_service/enterprise_research.py"
-    },
-    {
-      "callers": [
-        "fundamental_service.app",
-        "fundamental_service.application.service"
-      ],
-      "module": "fundamental_service.enterprise_research_api",
-      "owner": "valuation",
-      "path": "fundamental-service/src/fundamental_service/enterprise_research_api.py"
-    },
-    {
-      "callers": [],
-      "module": "fundamental_service.enterprise_research_runner",
-      "owner": "valuation",
-      "path": "fundamental-service/src/fundamental_service/enterprise_research_runner.py"
-    },
-    {
-      "callers": [
-        "fundamental_service.enterprise_research"
-      ],
-      "module": "fundamental_service.enterprise_sensitivity",
-      "owner": "valuation",
-      "path": "fundamental-service/src/fundamental_service/enterprise_sensitivity.py"
     },
     {
       "callers": [
@@ -1778,32 +1812,9 @@
     },
     {
       "callers": [],
-      "module": "fundamental_service.fiscal_release_recovery",
-      "owner": "statements",
-      "path": "fundamental-service/src/fundamental_service/fiscal_release_recovery.py"
-    },
-    {
-      "callers": [],
       "module": "fundamental_service.fiscal_release_runner",
       "owner": "statements",
       "path": "fundamental-service/src/fundamental_service/fiscal_release_runner.py"
-    },
-    {
-      "callers": [
-        "fundamental_service.app"
-      ],
-      "module": "fundamental_service.fiscal_release_runtime",
-      "owner": "statements",
-      "path": "fundamental-service/src/fundamental_service/fiscal_release_runtime.py"
-    },
-    {
-      "callers": [
-        "fundamental_service.app",
-        "fundamental_service.application.service"
-      ],
-      "module": "fundamental_service.fiscal_releases",
-      "owner": "statements",
-      "path": "fundamental-service/src/fundamental_service/fiscal_releases.py"
     },
     {
       "callers": [
@@ -2044,8 +2055,8 @@
     },
     {
       "callers": [
+        "fundamental_service.capabilities.valuation.enterprise_sensitivity",
         "fundamental_service.contracts",
-        "fundamental_service.enterprise_sensitivity",
         "fundamental_service.forecast_timeline"
       ],
       "module": "fundamental_service.forecast_timeline_contracts",
@@ -2378,15 +2389,6 @@
     },
     {
       "callers": [
-        "fundamental_service.app",
-        "fundamental_service.automatic_data_release"
-      ],
-      "module": "fundamental_service.macro_series",
-      "owner": "source-compatibility-facade",
-      "path": "fundamental-service/src/fundamental_service/macro_series.py"
-    },
-    {
-      "callers": [
         "fundamental_service.automatic_mapping",
         "fundamental_service.data_releases"
       ],
@@ -2446,15 +2448,6 @@
       "module": "fundamental_service.market_policy_deployment",
       "owner": "shared-or-unclassified",
       "path": "fundamental-service/src/fundamental_service/market_policy_deployment.py"
-    },
-    {
-      "callers": [
-        "fundamental_service.app",
-        "fundamental_service.automatic_data_release"
-      ],
-      "module": "fundamental_service.market_reference",
-      "owner": "source-compatibility-facade",
-      "path": "fundamental-service/src/fundamental_service/market_reference.py"
     },
     {
       "callers": [
@@ -2545,13 +2538,13 @@
       "callers": [
         "fundamental_service.annual_statements",
         "fundamental_service.calculator",
+        "fundamental_service.capabilities.valuation.enterprise_projection",
+        "fundamental_service.capabilities.valuation.enterprise_research",
+        "fundamental_service.capabilities.valuation.enterprise_sensitivity",
         "fundamental_service.capital_bridge_interval",
         "fundamental_service.conditional_capital",
         "fundamental_service.conditional_share_scenario",
         "fundamental_service.contracts",
-        "fundamental_service.enterprise_projection",
-        "fundamental_service.enterprise_research",
-        "fundamental_service.enterprise_sensitivity",
         "fundamental_service.equity_dilution",
         "fundamental_service.fixed_target_solver",
         "fundamental_service.industry_capital",
@@ -2595,8 +2588,8 @@
     },
     {
       "callers": [
-        "fundamental_service.enterprise_research",
-        "fundamental_service.enterprise_sensitivity",
+        "fundamental_service.capabilities.valuation.enterprise_research",
+        "fundamental_service.capabilities.valuation.enterprise_sensitivity",
         "fundamental_service.issuer_operating_release"
       ],
       "module": "fundamental_service.operating_forecast",
@@ -2623,9 +2616,9 @@
     {
       "callers": [
         "fundamental_service.calculator",
-        "fundamental_service.enterprise_projection",
-        "fundamental_service.enterprise_research",
-        "fundamental_service.enterprise_sensitivity",
+        "fundamental_service.capabilities.valuation.enterprise_projection",
+        "fundamental_service.capabilities.valuation.enterprise_research",
+        "fundamental_service.capabilities.valuation.enterprise_sensitivity",
         "fundamental_service.operating_forecast",
         "fundamental_service.operating_scenario_contracts",
         "fundamental_service.operating_scenarios"
@@ -2708,10 +2701,10 @@
         "fundamental_service.automatic_mapping_evidence",
         "fundamental_service.automatic_release_evidence",
         "fundamental_service.award_disclosure_mapping",
+        "fundamental_service.capabilities.valuation.enterprise_research",
         "fundamental_service.common_stock_mapping",
         "fundamental_service.composite_debt_mapping",
         "fundamental_service.current_debt_mapping",
-        "fundamental_service.enterprise_research",
         "fundamental_service.facts",
         "fundamental_service.fiscal_source_contracts",
         "fundamental_service.ingestion",
@@ -3054,22 +3047,6 @@
       "path": "fundamental-service/src/fundamental_service/public_source.py"
     },
     {
-      "callers": [],
-      "module": "fundamental_service.public_source_catalog",
-      "owner": "source-compatibility-facade",
-      "path": "fundamental-service/src/fundamental_service/public_source_catalog.py"
-    },
-    {
-      "callers": [
-        "fundamental_service.app",
-        "fundamental_service.automatic_data_release",
-        "fundamental_service.metadata"
-      ],
-      "module": "fundamental_service.publication_codec",
-      "owner": "release-compatibility-contracts",
-      "path": "fundamental-service/src/fundamental_service/publication_codec.py"
-    },
-    {
       "callers": [
         "fundamental_service.quarterly_capital_fact_set",
         "fundamental_service.quarterly_mapping"
@@ -3330,7 +3307,6 @@
     },
     {
       "callers": [
-        "fundamental_service.fiscal_release_recovery",
         "fundamental_service.persistence_recovery"
       ],
       "module": "fundamental_service.release.fiscal_release_recovery",
@@ -3339,8 +3315,8 @@
     },
     {
       "callers": [
-        "fundamental_service.fiscal_release_runner",
-        "fundamental_service.fiscal_release_runtime"
+        "fundamental_service.app",
+        "fundamental_service.fiscal_release_runner"
       ],
       "module": "fundamental_service.release.fiscal_release_runtime",
       "owner": "release",
@@ -3348,7 +3324,8 @@
     },
     {
       "callers": [
-        "fundamental_service.fiscal_releases",
+        "fundamental_service.app",
+        "fundamental_service.application.service",
         "fundamental_service.release.fiscal_release_runtime",
         "fundamental_service.release_runner"
       ],
@@ -3358,10 +3335,12 @@
     },
     {
       "callers": [
+        "fundamental_service.app",
         "fundamental_service.application.service",
+        "fundamental_service.automatic_data_release",
         "fundamental_service.fiscal_published",
+        "fundamental_service.metadata",
         "fundamental_service.persistence_recovery",
-        "fundamental_service.publication_codec",
         "fundamental_service.release.fiscal_release_recovery",
         "fundamental_service.release.fiscal_releases",
         "fundamental_service.release_runner"
@@ -3392,10 +3371,10 @@
         "fundamental_service.automatic_mapping_evidence",
         "fundamental_service.automatic_mapping_runner",
         "fundamental_service.capabilities.source.source_admission_evidence",
+        "fundamental_service.capabilities.valuation.enterprise_research_runner",
         "fundamental_service.command_artifacts",
         "fundamental_service.conditional_reinvestment_release",
         "fundamental_service.current_preparation",
-        "fundamental_service.enterprise_research_runner",
         "fundamental_service.equity_award_evidence",
         "fundamental_service.fiscal_admission_authority",
         "fundamental_service.fiscal_admission_history",
@@ -3705,6 +3684,9 @@
         "fundamental_service.capabilities.source.providers.market_reference",
         "fundamental_service.capabilities.source.source_admission",
         "fundamental_service.capabilities.source.source_admission_evidence",
+        "fundamental_service.capabilities.valuation.enterprise_research",
+        "fundamental_service.capabilities.valuation.enterprise_research_api",
+        "fundamental_service.capabilities.valuation.enterprise_research_runner",
         "fundamental_service.capital_bridge_interval",
         "fundamental_service.capital_bridge_policy",
         "fundamental_service.classification_crosswalk",
@@ -3726,9 +3708,6 @@
         "fundamental_service.data_releases",
         "fundamental_service.dqc_applicability",
         "fundamental_service.empty_award_coverage_runner",
-        "fundamental_service.enterprise_research",
-        "fundamental_service.enterprise_research_api",
-        "fundamental_service.enterprise_research_runner",
         "fundamental_service.equity_award_evidence",
         "fundamental_service.equity_bridge",
         "fundamental_service.equity_coverage",
@@ -3929,6 +3908,7 @@
         "fundamental_service.capabilities.source.source_admission",
         "fundamental_service.capabilities.source.source_admission_evidence",
         "fundamental_service.capabilities.source.source_capture",
+        "fundamental_service.capabilities.valuation.enterprise_research_runner",
         "fundamental_service.classification_crosswalk",
         "fundamental_service.common_stock_mapping",
         "fundamental_service.conditional_reinvestment_preparation",
@@ -3936,7 +3916,6 @@
         "fundamental_service.current_debt_mapping",
         "fundamental_service.current_preparation",
         "fundamental_service.empty_award_coverage_runner",
-        "fundamental_service.enterprise_research_runner",
         "fundamental_service.equity_coverage",
         "fundamental_service.facts",
         "fundamental_service.fiscal_admission_authority",
@@ -4029,12 +4008,6 @@
       "path": "fundamental-service/src/fundamental_service/snapshots.py"
     },
     {
-      "callers": [],
-      "module": "fundamental_service.sofr_source",
-      "owner": "source-compatibility-facade",
-      "path": "fundamental-service/src/fundamental_service/sofr_source.py"
-    },
-    {
       "callers": [
         "fundamental_service.app",
         "fundamental_service.equity_coverage",
@@ -4051,31 +4024,6 @@
     },
     {
       "callers": [
-        "fundamental_service.app",
-        "fundamental_service.automatic_data_release",
-        "fundamental_service.equity_award_evidence",
-        "fundamental_service.preparation_runner"
-      ],
-      "module": "fundamental_service.source_admission",
-      "owner": "source-compatibility-facade",
-      "path": "fundamental-service/src/fundamental_service/source_admission.py"
-    },
-    {
-      "callers": [
-        "fundamental_service.automatic_data_release"
-      ],
-      "module": "fundamental_service.source_admission_evidence",
-      "owner": "source-compatibility-facade",
-      "path": "fundamental-service/src/fundamental_service/source_admission_evidence.py"
-    },
-    {
-      "callers": [],
-      "module": "fundamental_service.source_capture",
-      "owner": "source-compatibility-facade",
-      "path": "fundamental-service/src/fundamental_service/source_capture.py"
-    },
-    {
-      "callers": [
         "fundamental_service.content_publication",
         "fundamental_service.fiscal_read_projection",
         "fundamental_service.metadata_budget",
@@ -4084,18 +4032,6 @@
       "module": "fundamental_service.source_errors",
       "owner": "source",
       "path": "fundamental-service/src/fundamental_service/source_errors.py"
-    },
-    {
-      "callers": [
-        "fundamental_service.equity_award_evidence",
-        "fundamental_service.issuer_classification",
-        "fundamental_service.sec_classification_source",
-        "fundamental_service.sec_jurisdiction_source",
-        "fundamental_service.statement_issuer_scope"
-      ],
-      "module": "fundamental_service.source_evidence",
-      "owner": "source-compatibility-facade",
-      "path": "fundamental-service/src/fundamental_service/source_evidence.py"
     },
     {
       "callers": [
@@ -4312,7 +4248,6 @@
       "callers": [
         "fundamental_service.application.service",
         "fundamental_service.automatic_market_policy",
-        "fundamental_service.macro_series",
         "fundamental_service.original_source_plan",
         "fundamental_service.terminal_growth_evidence"
       ],
@@ -4346,12 +4281,6 @@
       "module": "fundamental_service.testsupport",
       "owner": "shared-or-unclassified",
       "path": "fundamental-service/src/fundamental_service/testsupport.py"
-    },
-    {
-      "callers": [],
-      "module": "fundamental_service.treasury_source",
-      "owner": "source-compatibility-facade",
-      "path": "fundamental-service/src/fundamental_service/treasury_source.py"
     },
     {
       "callers": [
@@ -4403,8 +4332,8 @@
       "callers": [
         "fundamental_service.app",
         "fundamental_service.application.service",
+        "fundamental_service.capabilities.valuation.enterprise_research",
         "fundamental_service.conditional_revision",
-        "fundamental_service.enterprise_research",
         "fundamental_service.operating_forecast",
         "fundamental_service.operating_label_contracts",
         "fundamental_service.operating_labels",
@@ -4477,9 +4406,9 @@
     {
       "callers": [
         "fundamental_service.annual_history",
+        "fundamental_service.capabilities.valuation.enterprise_research",
+        "fundamental_service.capabilities.valuation.enterprise_research_api",
         "fundamental_service.data_releases",
-        "fundamental_service.enterprise_research",
-        "fundamental_service.enterprise_research_api",
         "fundamental_service.issuer_operating_release",
         "fundamental_service.issuer_release_evidence",
         "fundamental_service.operating_forecast",
@@ -4555,138 +4484,113 @@
   "package_root": "fundamental-service/src/fundamental_service",
   "protocol": "issue696-fundamental-module-capability-map-v1",
   "selected_boundary": {
-    "allowed_dependency_direction": [
-      "source provider implementations -> same-owner source evidence and provider contracts",
-      "non-source callers -> fundamental_service.capabilities.source.api",
-      "fundamental_service.capabilities.source.api -> stable typed provider contracts and policy inputs"
-    ],
-    "compatibility": "Provider classes, source-use contracts, macro/reference models and selector functions retain object identity through root facades and the source API. The valuation-owned NominalGdpGrowthCeilingV1 remains importable from the legacy macro_series facade. V76-pinned app.py and automatic_data_release.py are unchanged.",
-    "compatibility_facades": [
-      "fundamental_service.bea_source",
-      "fundamental_service.damodaran_source",
-      "fundamental_service.macro_series",
-      "fundamental_service.market_reference",
-      "fundamental_service.sofr_source",
-      "fundamental_service.treasury_source"
-    ],
-    "forbidden_dependency_direction": [
-      "source-owned implementations -> root market-provider compatibility facades",
-      "non-V76 production callers -> root market-provider compatibility facades",
-      "non-source callers -> private source provider implementations instead of the source API"
-    ],
     "from": [
+      "fundamental_service.publication_codec",
+      "fundamental_service.fiscal_releases",
+      "fundamental_service.fiscal_release_recovery",
+      "fundamental_service.fiscal_release_runtime",
+      "fundamental_service.public_source_catalog",
+      "fundamental_service.source_capture",
+      "fundamental_service.source_evidence",
+      "fundamental_service.source_admission",
+      "fundamental_service.source_admission_evidence",
       "fundamental_service.bea_source",
       "fundamental_service.damodaran_source",
       "fundamental_service.macro_series",
       "fundamental_service.market_reference",
       "fundamental_service.sofr_source",
-      "fundamental_service.treasury_source"
+      "fundamental_service.treasury_source",
+      "fundamental_service.enterprise_projection",
+      "fundamental_service.enterprise_research",
+      "fundamental_service.enterprise_research_api",
+      "fundamental_service.enterprise_research_runner",
+      "fundamental_service.enterprise_sensitivity"
     ],
-    "graph_after": {
-      "all_cycle_edges": 0,
-      "edges": 2226,
-      "modules": 325,
-      "runtime_edges": 2221
-    },
-    "graph_before": {
-      "all_cycle_edges": 0,
-      "edges": 2231,
-      "modules": 318,
-      "runtime_edges": 2226
-    },
-    "implementation_import_edges_moved": [
-      "fundamental_service.capabilities.source.api -> six typed provider contracts and implementations",
-      "fundamental_service.capabilities.source.public_source_catalog -> same-owner providers package",
-      "fundamental_service.capabilities.source.source_capture -> providers.macro_series",
-      "fundamental_service.capabilities.source.source_admission -> providers.macro_series and providers.market_reference",
-      "fundamental_service.capabilities.source.source_admission_evidence -> providers.macro_series and providers.market_reference",
-      "all non-V76 production consumers -> fundamental_service.capabilities.source.api"
+    "implementation_import_edges": [
+      "cross-owner source callers -> fundamental_service.capabilities.source.api",
+      "cross-owner valuation callers -> fundamental_service.capabilities.valuation.api",
+      "release callers -> canonical modules under fundamental_service.release",
+      "owner-internal callers -> same-owner implementation modules"
     ],
-    "module_map_row_delta_from_baseline": {
-      "baseline_commit": "63f2646cb3497cbda5042c411c56f0918ed99d8a",
-      "changed_caller_rows": 13,
-      "existing_rows_changed": 13,
-      "rows_added": 7,
-      "rows_removed": 0
-    },
-    "moved_implementation_modules": [
-      "providers/bea_source.py",
-      "providers/damodaran_source.py",
-      "providers/macro_series.py",
-      "providers/market_reference.py",
-      "providers/sofr_source.py",
-      "providers/treasury_source.py"
+    "owners": [
+      "release",
+      "source",
+      "valuation"
     ],
-    "openapi_digest_after": "7567f54a266c367816539d11487814b7ddb292519deff998bd6b0426c0183f4a",
-    "openapi_digest_before": "7567f54a266c367816539d11487814b7ddb292519deff998bd6b0426c0183f4a",
-    "owner": "source",
-    "ownership_adjustment": {
-      "compatibility_reexport": "fundamental_service.macro_series.NominalGdpGrowthCeilingV1",
-      "reason": "This Decimal policy derives a nominal-GDP terminal-growth ceiling and is consumed by terminal-growth selection. Keep the policy with valuation while source vintages, observations and provider selection move with the source capability.",
-      "source_module": "fundamental_service.capabilities.source.providers.macro_series",
-      "symbol": "NominalGdpGrowthCeilingV1",
-      "valuation_owner": "fundamental_service.terminal_growth"
-    },
-    "production_callers_moved": [
-      "fundamental_service.application.service",
-      "fundamental_service.free_source_policy",
-      "fundamental_service.industry_capital",
-      "fundamental_service.issuer_market_policy_plan",
-      "fundamental_service.market_policy_deployment",
-      "fundamental_service.market_reference_selection",
-      "fundamental_service.market_source_selection",
-      "fundamental_service.original_source_plan",
-      "fundamental_service.public_admission",
-      "fundamental_service.release_runner",
-      "fundamental_service.terminal_growth"
+    "preserved_behavior": [
+      "HTTP routes, OpenAPI schema, request and response serialization",
+      "release/source/valuation decisions and artifact digests",
+      "source cutoff, terms, security, date and refusal validation",
+      "Decimal calculation outputs and sensitivity results"
     ],
-    "public_characterization": [
-      "tests/test_source_market_providers_owner.py",
-      "tests/test_bea_source.py",
-      "tests/test_damodaran_source.py",
-      "tests/test_sofr_source.py",
-      "tests/test_treasury_source.py",
-      "tests/test_macro_series.py",
-      "tests/test_market_reference.py",
-      "tests/test_market_reference_selection.py",
-      "tests/test_market_source_binding.py",
-      "tests/test_market_policy_deployment.py",
-      "tests/test_public_admission.py",
-      "tests/test_source_admission.py",
-      "tests/test_source_admission_evidence.py",
-      "tests/test_terminal_growth_evidence.py"
-    ],
-    "public_facade": "fundamental_service.capabilities.source.api",
-    "public_path": "HTTP valuation preparation and public market-policy admission -> application/release consumers -> capabilities.source.api -> provider reproduction of retained source bytes -> existing terms, security, date, cutoff and refusal validation",
-    "release_identity": "Provider relocation changes the automatic-release suite digest. Preserve 8a491649f417ee3c9fae22d33f3d2814339177385f629c5687b99ae7980f7edd as the stale-suite refusal control and require fresh release trust identity for new publications.",
-    "release_suite_digest_after": "e1620035ec191e7a682de92a9a91caefb3a3480a60eb66796fc1ee92c33b9424",
-    "release_suite_digest_before": "8a491649f417ee3c9fae22d33f3d2814339177385f629c5687b99ae7980f7edd",
-    "rollback": "move the six provider implementations back to their root modules, restore the non-V76 import callers and compatibility facades, remove provider API contract additions, then restore module-map and path-ledger blob pins",
-    "status": "implemented-awaiting-merge",
-    "to": [
-      "fundamental_service.capabilities.source.providers.bea_source",
-      "fundamental_service.capabilities.source.providers.damodaran_source",
-      "fundamental_service.capabilities.source.providers.macro_series",
-      "fundamental_service.capabilities.source.providers.market_reference",
-      "fundamental_service.capabilities.source.providers.sofr_source",
-      "fundamental_service.capabilities.source.providers.treasury_source"
-    ],
-    "v75_membership": {
-      "changed_source_intersection": [],
-      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v75/official/qualification-executing-sources.json",
-      "manifest_entries": 91,
-      "successor_required": false
-    },
-    "v76_membership": {
-      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v76/official/qualification-executing-sources.json",
-      "manifest_entries": 92,
-      "moved_implementation_files": "none of bea_source.py, damodaran_source.py, macro_series.py, market_reference.py, sofr_source.py, or treasury_source.py are members",
-      "pinned_unchanged_callers": "app.py and automatic_data_release.py retain their original imports and exact V76 manifest SHA-256 values",
-      "successor_required": false
-    },
-    "v76_pinned_compatibility_callers": [
+    "production_callers_migrated": [
       "fundamental_service.app",
-      "fundamental_service.automatic_data_release"
+      "fundamental_service.application.service",
+      "fundamental_service.automatic_data_release",
+      "fundamental_service.equity_award_evidence",
+      "fundamental_service.issuer_classification",
+      "fundamental_service.metadata",
+      "fundamental_service.preparation_runner",
+      "fundamental_service.sec_classification_source",
+      "fundamental_service.sec_jurisdiction_source",
+      "fundamental_service.statement_issuer_scope"
+    ],
+    "public_apis": [
+      "fundamental_service.release.fiscal_release_recovery",
+      "fundamental_service.release.fiscal_release_runtime",
+      "fundamental_service.release.fiscal_releases",
+      "fundamental_service.release.publication_codec",
+      "fundamental_service.capabilities.source.api",
+      "fundamental_service.capabilities.valuation.api"
+    ],
+    "qualification": {
+      "changed_pinned_callers": [
+        "app.py",
+        "automatic_data_release.py",
+        "equity_award_evidence.py",
+        "issuer_classification.py",
+        "metadata.py",
+        "preparation_runner.py",
+        "sec_classification_source.py",
+        "sec_jurisdiction_source.py",
+        "statement_issuer_scope.py"
+      ],
+      "first_unproved_judgment": "Candidate and installed V77 replay reproduce V76 decisions, publications, classifications, and refusal controls.",
+      "predecessor": "V76",
+      "predecessor_manifest": "docs/acceptance/issue-500-evidence/retained-execution-v76/official/qualification-executing-sources.json",
+      "predecessor_manifest_entries": 92,
+      "successor": "V77",
+      "successor_required": true
+    },
+    "release_identity": "The source and valuation cutovers change the automatic-release suite identity. Preserve V76 as an immutable stale-identity control and require a freshly signed V77 identity for new releases.",
+    "removed_root_modules": [
+      "fundamental_service.publication_codec",
+      "fundamental_service.fiscal_releases",
+      "fundamental_service.fiscal_release_recovery",
+      "fundamental_service.fiscal_release_runtime",
+      "fundamental_service.public_source_catalog",
+      "fundamental_service.source_capture",
+      "fundamental_service.source_evidence",
+      "fundamental_service.source_admission",
+      "fundamental_service.source_admission_evidence",
+      "fundamental_service.bea_source",
+      "fundamental_service.damodaran_source",
+      "fundamental_service.macro_series",
+      "fundamental_service.market_reference",
+      "fundamental_service.sofr_source",
+      "fundamental_service.treasury_source",
+      "fundamental_service.enterprise_projection",
+      "fundamental_service.enterprise_research",
+      "fundamental_service.enterprise_research_api",
+      "fundamental_service.enterprise_research_runner",
+      "fundamental_service.enterprise_sensitivity"
+    ],
+    "status": "clean-cutover-in-progress",
+    "to": [
+      "fundamental_service.release.*",
+      "fundamental_service.capabilities.source.*",
+      "fundamental_service.capabilities.valuation.api",
+      "fundamental_service.capabilities.valuation.projection_api"
     ]
   }
 }

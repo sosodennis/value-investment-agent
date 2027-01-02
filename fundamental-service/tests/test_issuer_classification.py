@@ -6,7 +6,10 @@ from dataclasses import replace
 from datetime import UTC, date, datetime
 
 import pytest
-
+from fundamental_service.capabilities.source.source_evidence import (
+    RetainedSourceV1,
+    SourceArtifactV1,
+)
 from fundamental_service.issuer_classification import (
     IssuerClassificationAttributeV1,
     IssuerClassificationObservationV1,
@@ -21,7 +24,6 @@ from fundamental_service.sec_classification_source import (
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 from fundamental_service.snapshots import SnapshotError
-from fundamental_service.source_evidence import RetainedSourceV1, SourceArtifactV1
 
 CIK = "0000320193"
 ACCESSION = "0000320193-24-000123"

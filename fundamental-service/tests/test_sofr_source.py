@@ -4,14 +4,13 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 
 import pytest
-
-from fundamental_service.snapshots import SnapshotError
-from fundamental_service.sofr_source import (
+from fundamental_service.capabilities.source.providers.sofr_source import (
     NEW_YORK_FED_SOFR_PROFILE,
     NEW_YORK_FED_SOFR_SOURCE,
     NEW_YORK_FED_TERMS,
     parse_new_york_fed_sofr,
 )
+from fundamental_service.snapshots import SnapshotError
 
 
 def _uri(day: str = "2025-03-28") -> str:

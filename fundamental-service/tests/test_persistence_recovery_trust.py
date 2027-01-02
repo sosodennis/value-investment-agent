@@ -4,7 +4,6 @@ from datetime import UTC, datetime
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
 from fundamental_service import persistence_recovery as recovery
 from fundamental_service.data_releases import (
     DataReleaseError,
@@ -12,7 +11,7 @@ from fundamental_service.data_releases import (
     DataReleaseVerifierV1,
 )
 from fundamental_service.fiscal_release_contracts import FiscalReleaseVerificationV2
-from fundamental_service.publication_codec import verify_fiscal_signature
+from fundamental_service.release.publication_codec import verify_fiscal_signature
 from fundamental_service.serialization import canonical_bytes, sha256_digest
 
 

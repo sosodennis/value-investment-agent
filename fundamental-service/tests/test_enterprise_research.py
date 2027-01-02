@@ -1,27 +1,28 @@
 """Enterprise conclusions share formal DCF math without inventing equity claims."""
 
 from datetime import timedelta
-from decimal import Context, Decimal, Inexact, ROUND_DOWN, Rounded, localcontext
+from decimal import ROUND_DOWN, Context, Decimal, Inexact, Rounded, localcontext
 
 import pytest
-from pydantic import ValidationError
-
 from fundamental_service.calculator import calculate
-from fundamental_service.contracts import (
-    ForecastAssumptionsV1,
-    UncertaintyV1,
-    WaccAssumptionsV1,
+from fundamental_service.capabilities.valuation.enterprise_projection import (
+    project_enterprise_nodes,
 )
-from fundamental_service.enterprise_projection import project_enterprise_nodes
-from fundamental_service.enterprise_research import (
+from fundamental_service.capabilities.valuation.enterprise_research import (
     EnterpriseDiscountScenarioV1,
     EnterpriseResearchReportV1,
     EnterpriseResearchRequestV1,
     research_enterprise_value,
 )
+from fundamental_service.contracts import (
+    ForecastAssumptionsV1,
+    UncertaintyV1,
+    WaccAssumptionsV1,
+)
 from fundamental_service.operating_projection import OperatingProjectionError
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
+from pydantic import ValidationError
 from test_operating_forecast import operating_facts, snapshot
 from test_valuation_preparation import (
     RELEASE_DIGEST,
