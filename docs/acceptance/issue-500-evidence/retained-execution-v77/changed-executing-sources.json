@@ -1,0 +1,47 @@
+{
+  "app.py": {
+    "after": "9d1e34af9cc857ae134ae87bb7a988eda16c3593198cb311c4ca1d6e5ce74e11",
+    "before": "ee2cf36b0c532d249ae1cb9ed05df3c2829dffbc2db257f609cabcb7a90d976a",
+    "before_exists": true
+  },
+  "automatic_data_release.py": {
+    "after": "dbfba3c9d51b338ab1eeabd26672cdc58187e1fa224ae27f50bee0f556998f7a",
+    "before": "11f60bc8a893343337e13af8912f1fe4a6ff0b10df1c1e548657dc62295b8426",
+    "before_exists": true
+  },
+  "equity_award_evidence.py": {
+    "after": "a94ac82946c1cbd6967000707d18ba634a884470f0cfc3cbacf69061a00e0846",
+    "before": "f44968be54a77b0481955093f6a6b13450b122f816f42662ac63c23c9c434cb6",
+    "before_exists": true
+  },
+  "issuer_classification.py": {
+    "after": "d6a57c99a03e1c93cc527fad02eb210aaca876b589a803f7177ac053250972d8",
+    "before": "4e15519140fa818b118b5278615d496e82a4a2888ed5c9dbc877971debed78dd",
+    "before_exists": true
+  },
+  "metadata.py": {
+    "after": "7b9048f353a59a8fc3818fc910d24c625ed0ab768ac5a7b85f0d7d90f797a85a",
+    "before": "5856b05739a4a811a3ed10068fb5e646e3fd60170d88c9d5d53713e3cef3c1b5",
+    "before_exists": true
+  },
+  "preparation_runner.py": {
+    "after": "1ee0e3f8a7340dd0104d923df5d79bbba47e76c1c5cde06c038ffa8713287719",
+    "before": "29fd9b7f5d0e66f8989ded5c9e883af7b18a26d5f197e49131873d130a8442b4",
+    "before_exists": true
+  },
+  "sec_classification_source.py": {
+    "after": "8d60117b7ec6dcd870cf01540c30feaf216a0f4f70a740a4cc9d315803c243e1",
+    "before": "ef95921d070bbd4acb3d625624d9cb83ff7e9f449d3ab6e960ae4582f3ad56f6",
+    "before_exists": true
+  },
+  "sec_jurisdiction_source.py": {
+    "after": "078e885d99237b30471edaf3ca1ba0aea7ae579ec88fab2bb16a2c0266a2a272",
+    "before": "b49a82f7a500b359be63ae27407a54efb2dc24905b7b7851a4d219b0c217c1e6",
+    "before_exists": true
+  },
+  "statement_issuer_scope.py": {
+    "after": "907f6c1d12582c6827a7c593c61f85a6013b08e1721b6cf260790a4ca91f7575",
+    "before": "dd634e6665a93189963e26bb130546760a0535173b0a3d3cf06891138761f4f8",
+    "before_exists": true
+  }
+}

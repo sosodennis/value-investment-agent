@@ -257,6 +257,9 @@ _MAPPING_EVIDENCE_V75_QUALIFICATION_SHA256 = (
 _PARSER_OUTPUT_V76_QUALIFICATION_SHA256 = (
     "185e911243c7b3e3757e0a2bf7a0bf766abebc0cf129f6f06c27a4865bbf9a24"
 )
+_CLEAN_CAPABILITY_CUTOVER_V77_QUALIFICATION_SHA256 = (
+    "25e89c3b0fc6785f67b83a1d8b317f4ef93ca3167e1c14cc8e219592a175e99f"
+)
 _APPROVED = object()
 
 
@@ -363,6 +366,7 @@ class RetainedAnnualExecutionQualificationV1(BaseModel):
         "issue500-original31b-execution-v74",
         "issue500-original31b-execution-v75",
         "issue500-original31b-execution-v76",
+        "issue500-original31b-execution-v77",
     ]
     original_certificate_sha256: str
     executing_sources: dict[str, str]
@@ -1783,10 +1787,41 @@ def retained_annual_mapping_policy() -> RetainedAnnualMappingPolicy:
         or sha256_digest(v76.executing_sources) != v76.executing_closure_digest
     ):
         raise _unavailable()
+    v77_path = path.with_name("retained-annual-mapping-31b-execution-500-v77.json")
+    v77_raw = v77_path.read_bytes()
+    if (
+        hashlib.sha256(v77_raw).hexdigest()
+        != _CLEAN_CAPABILITY_CUTOVER_V77_QUALIFICATION_SHA256
+    ):
+        raise _unavailable()
+    v77 = RetainedAnnualExecutionQualificationV1.model_validate_json(v77_raw)
+    if (
+        v77.original_certificate_sha256 != _CERTIFICATE_SHA256
+        or v77.qualification_id != "issue500-original31b-execution-v77"
+        or v77.executing_sources.keys() != v76.executing_sources.keys()
+        or {
+            name
+            for name, digest in v76.executing_sources.items()
+            if v77.executing_sources[name] != digest
+        }
+        != {
+            "app.py",
+            "automatic_data_release.py",
+            "equity_award_evidence.py",
+            "issuer_classification.py",
+            "metadata.py",
+            "preparation_runner.py",
+            "sec_classification_source.py",
+            "sec_jurisdiction_source.py",
+            "statement_issuer_scope.py",
+        }
+        or sha256_digest(v77.executing_sources) != v77.executing_closure_digest
+    ):
+        raise _unavailable()
     policy = RetainedAnnualMappingPolicy(
         certificate,
         approval=_APPROVED,
-        executing_sources=v76.executing_sources,
+        executing_sources=v77.executing_sources,
     )
     policy._require_current()
     return policy
