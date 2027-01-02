@@ -168,6 +168,49 @@ def test_issue602_delta_and_independent_oracle_have_distinct_evidence_dispositio
         asset_registry.automatic_admission_references(root, incorrect_base)
 
 
+def test_development_trust_root_pair_binds_runtime_mounts_and_schema():
+    root = Path(__file__).resolve().parents[2]
+    blobs = asset_registry.git_blobs(root, "HEAD")
+    references = asset_registry.development_trust_root_references(root, blobs)
+
+    for path, owner, schema_keys in (
+        (
+            asset_registry.DATA_TRUST_ROOTS,
+            asset_registry.DATA_TRUST_ROOTS_OWNER,
+            {"verifiers", "mapping_reviewers"},
+        ),
+        (
+            asset_registry.MODEL_TRUST_ROOTS,
+            asset_registry.MODEL_TRUST_ROOTS_OWNER,
+            {"verifiers"},
+        ),
+    ):
+        row = references[path]
+        assert row["status"] == "test"
+        assert row["schema_owner"] == owner
+        assert set(row["required_keys"]["root"]) == schema_keys
+        assert row["consumer_paths"]
+        assert (
+            row["recovery_locator"]
+            == {
+                "revision": "HEAD",
+                "path": path,
+            }
+            or row["recovery_locator"]["path"] == path
+        )
+        assert len(row["negative_controls"]) == 3
+
+    incomplete = dict(blobs)
+    incomplete.pop(asset_registry.MODEL_TRUST_ROOTS)
+    with pytest.raises(ValueError, match="paired development trust-root fixtures"):
+        asset_registry.development_trust_root_references(root, incomplete)
+
+    changed = dict(blobs)
+    changed[asset_registry.DATA_TRUST_ROOTS] = "0" * 40
+    with pytest.raises(ValueError, match="development trust-root blob differs"):
+        asset_registry.development_trust_root_references(root, changed)
+
+
 def test_replay_test_loads_bundle_and_direct_resource(tmp_path):
     test_path = "fundamental-service/tests/test_example.py"
     source = tmp_path / test_path

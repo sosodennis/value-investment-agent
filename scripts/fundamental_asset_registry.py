@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import base64
 import hashlib
 import json
 import re
@@ -102,6 +103,26 @@ ISSUE507_BUILDER = "fundamental-service/scripts/rebuild_taxonomy_cache.py"
 ISSUE507_COMMAND = "docs/acceptance/issue-507-evidence/cache-builder-command.json"
 ISSUE507_QUALIFICATION = "docs/acceptance/issue-507-evidence/qualification-impact.json"
 ISSUE602_FREEZE_REVISION = "2d6bf3e0f2c2f5d5fa05228270b99752d6765fad"
+DEVELOPMENT_FIXTURES = "fundamental-service/tests/fixtures/development"
+DATA_TRUST_ROOTS = f"{DEVELOPMENT_FIXTURES}/data-release-trust-roots.json"
+MODEL_TRUST_ROOTS = f"{DEVELOPMENT_FIXTURES}/model-trust-roots.json"
+DATA_TRUST_ROOTS_OWNER = "fundamental-service/src/fundamental_service/data_releases.py"
+MODEL_TRUST_ROOTS_OWNER = "fundamental-service/src/fundamental_service/governance.py"
+DATA_TRUST_ROOTS_CONSUMERS = (
+    "fundamental-service/src/fundamental_service/fiscal_preparation_runtime.py",
+    "fundamental-service/src/fundamental_service/statement_preparation_runner.py",
+    "fundamental-service/src/fundamental_service/preparation_runner.py",
+    "fundamental-service/src/fundamental_service/app.py",
+    "compose/verification/docker-compose.issue280-operations.yml",
+    "compose/verification/docker-compose.issue373-storage.yml",
+    "compose/verification/issue-500-tesla-fy2023.yml",
+)
+MODEL_TRUST_ROOTS_CONSUMERS = (
+    "fundamental-service/src/fundamental_service/governance.py",
+    "fundamental-service/src/fundamental_service/app.py",
+    "compose/verification/docker-compose.issue280-operations.yml",
+    "compose/verification/docker-compose.issue373-storage.yml",
+)
 CASH_EXPORTER = "fundamental-service/scripts/export_independent_cash_continuation.py"
 CASH_TEST = "fundamental-service/tests/test_cash_continuation_caller.py"
 CASH_TEST_NODE = "test_verified_source_refusal_does_not_claim_independent_cash_coverage"
@@ -1978,6 +1999,112 @@ def automatic_admission_references(
     return {CYD_DELTA: delta_reference, ISSUE602_ORACLE: oracle_reference}
 
 
+def development_trust_root_references(
+    root: Path, blobs: dict[str, str]
+) -> dict[str, dict]:
+    """Bind the two development trust-root fixtures to their deployment readers."""
+    paths = (DATA_TRUST_ROOTS, MODEL_TRUST_ROOTS)
+    if not any(path in blobs for path in paths):
+        return {}
+    if any(path not in blobs for path in paths):
+        raise ValueError("paired development trust-root fixtures are incomplete")
+    for path in paths:
+        if blobs[path] != git(root, "hash-object", path).strip():
+            raise ValueError(f"development trust-root blob differs: {path}")
+    data_raw = (root / DATA_TRUST_ROOTS).read_bytes()
+    model_raw = (root / MODEL_TRUST_ROOTS).read_bytes()
+    data = json.loads(data_raw)
+    model = json.loads(model_raw)
+    if set(data) != {"verifiers", "mapping_reviewers"}:
+        raise ValueError("development data trust roots have unexpected keys")
+    if set(model) != {"verifiers"}:
+        raise ValueError("development model trust roots have unexpected keys")
+    data_verifier = data["verifiers"].get("local-development-release-ci")
+    model_verifier = model["verifiers"].get("fundamental-release-gate-v1")
+    if not data_verifier or not model_verifier:
+        raise ValueError("development trust root verifier IDs differ")
+    required_data = {
+        "workflow_identity",
+        "public_key_ed25519_base64",
+        "verification_suite_digest",
+    }
+    required_model = {
+        "workflow_identity",
+        "public_key_ed25519_base64",
+        "expected_source_revision",
+        "expected_verification_suite_sha256",
+    }
+    if set(data_verifier) != required_data or set(model_verifier) != required_model:
+        raise ValueError("development trust root schema keys differ")
+    for path, payload in ((DATA_TRUST_ROOTS, data), (MODEL_TRUST_ROOTS, model)):
+        for name, verifier in payload["verifiers"].items():
+            key = base64.b64decode(verifier["public_key_ed25519_base64"], validate=True)
+            if len(key) != 32:
+                raise ValueError(
+                    f"development trust root key is not Ed25519: {path}:{name}"
+                )
+    data_source = (root / DATA_TRUST_ROOTS_OWNER).read_text()
+    model_source = (root / MODEL_TRUST_ROOTS_OWNER).read_text()
+    if (
+        "class DataReleaseTrustRootsV1" not in data_source
+        or "from_file" not in data_source
+    ):
+        raise ValueError("data trust-root schema owner changed")
+    if (
+        "class ModelTrustRootsV1" not in model_source
+        or "from_deployment_file" not in model_source
+    ):
+        raise ValueError("model trust-root schema owner changed")
+    data_consumers = [path for path in DATA_TRUST_ROOTS_CONSUMERS if path in blobs]
+    model_consumers = [path for path in MODEL_TRUST_ROOTS_CONSUMERS if path in blobs]
+    if len(data_consumers) < 4 or len(model_consumers) < 2:
+        raise ValueError("development trust-root deployment consumers are missing")
+    return {
+        DATA_TRUST_ROOTS: {
+            "status": "test",
+            "owner": "Fundamental Service data-release trust-root deployment",
+            "consumer_paths": data_consumers,
+            "schema_owner": DATA_TRUST_ROOTS_OWNER,
+            "required_keys": {
+                "root": ["verifiers", "mapping_reviewers"],
+                "verifier": sorted(required_data),
+            },
+            "recovery_locator": {
+                "revision": git(root, "rev-parse", "HEAD").strip(),
+                "path": DATA_TRUST_ROOTS,
+            },
+            "required_replay": "Load with DataReleaseTrustRootsV1.from_file and run the deployment/refusal controls with missing, changed, and wrong-role roots.",
+            "rationale": "Compose and runtime deployment paths mount this fixture as a local development trust-root input. The owner model validates its schema and Ed25519 keys.",
+            "negative_controls": [
+                "missing file",
+                "same-length JSON mutation",
+                "wrong verifier ID",
+            ],
+        },
+        MODEL_TRUST_ROOTS: {
+            "status": "test",
+            "owner": "Fundamental Service model trust-root deployment",
+            "consumer_paths": model_consumers,
+            "schema_owner": MODEL_TRUST_ROOTS_OWNER,
+            "required_keys": {
+                "root": ["verifiers"],
+                "verifier": sorted(required_model),
+            },
+            "recovery_locator": {
+                "revision": git(root, "rev-parse", "HEAD").strip(),
+                "path": MODEL_TRUST_ROOTS,
+            },
+            "required_replay": "Load with ModelInventory.from_deployment_file and run the deployment/refusal controls with missing, changed, and wrong-role roots.",
+            "rationale": "Compose and runtime deployment paths mount this fixture as a local development model trust-root input. The owner model validates the schema and exact source and suite pins.",
+            "negative_controls": [
+                "missing file",
+                "same-length JSON mutation",
+                "wrong verifier ID",
+            ],
+        },
+    }
+
+
 def annual_statement_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
     """Record annual fixture reads with the existing taxonomy and oracle pins."""
     if not any(path.startswith(f"{ANNUAL_FIXTURES}/") for path in blobs):
@@ -2350,6 +2477,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     source_coverage = source_coverage_references(root, blobs)
     annual_statements = annual_statement_references(root, blobs)
     automatic_admission = automatic_admission_references(root, blobs)
+    development_trust_roots = development_trust_root_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
     historical_resources = historical_qualification_resources(root, blobs)
     if by_resource.keys() & historical_resources.keys():
@@ -2410,6 +2538,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         coverage = source_coverage.get(path)
         annual = annual_statements.get(path)
         admission = automatic_admission.get(path)
+        trust_root = development_trust_roots.get(path)
         provider_test = provider_oracle.get("test_ref") if provider_oracle else None
         quarterly_test = quarterly["test_ref"] if quarterly else None
         if quarterly_test:
@@ -2495,6 +2624,9 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             status = admission["status"]
             rationale = admission["rationale"]
             manifests.update(admission.get("manifest_paths", ()))
+        if trust_root:
+            status = trust_root["status"]
+            rationale = trust_root["rationale"]
         if quarterly and path != QUARTERLY_MANIFEST:
             manifests.add(QUARTERLY_MANIFEST)
         if quarterly_test and status == "test":
@@ -2545,6 +2677,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 else set()
             )
             | (set(admission.get("consumer_paths", ())) if admission else set())
+            | (set(trust_root.get("consumer_paths", ())) if trust_root else set())
         )
         assets.append(
             {
@@ -2567,6 +2700,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                     if annual
                     else admission["owner"]
                     if admission
+                    else trust_root["owner"]
+                    if trust_root
                     else "Fundamental Service"
                 ),
                 "blob": blobs[path],
@@ -2672,6 +2807,10 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             assets[-1]["automatic_admission_evidence"] = admission
             assets[-1]["recovery_locator"] = admission["recovery_locator"]
             assets[-1]["required_replay"] = admission["required_replay"]
+        if trust_root:
+            assets[-1]["development_trust_root_evidence"] = trust_root
+            assets[-1]["recovery_locator"] = trust_root["recovery_locator"]
+            assets[-1]["required_replay"] = trust_root["required_replay"]
         if quarterly or quarterly_guide:
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
         if quarterly:
