@@ -10,6 +10,9 @@ def test_fiscal_release_implementations_live_in_release_package():
     from fundamental_service.release import fiscal_release_recovery
     from fundamental_service.release import fiscal_release_runtime
     from fundamental_service.release import fiscal_releases
+    from fundamental_service.release.fiscal_release_runtime import (
+        _RetainedCanaryAdapter,
+    )
 
     package_root = Path(fiscal_releases.__file__).parent
     assert package_root.name == "release"
@@ -24,6 +27,7 @@ def test_fiscal_release_implementations_live_in_release_package():
     assert legacy_runtime.configured_fiscal_release_reader is (
         fiscal_release_runtime.configured_fiscal_release_reader
     )
+    assert legacy_runtime._RetainedCanaryAdapter is _RetainedCanaryAdapter
     assert legacy_recovery.verify_retained_fiscal_publication is (
         fiscal_release_recovery.verify_retained_fiscal_publication
     )
