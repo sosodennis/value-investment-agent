@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
 from decimal import Decimal
+from pathlib import Path
+import ast
 
 import pytest
 
@@ -7,6 +9,12 @@ from fundamental_service.fixed_target_solver import (
     FixedTargetSolverInputV1,
     solve_fixed_target,
 )
+from fundamental_service.enterprise_research import research_enterprise_value
+from test_enterprise_research import request as enterprise_request, scenario
+from test_capital_bridge_interval import _deterministic_pair
+from test_valuation_preparation import _facts, _market_policy, _prepare
+from fundamental_service.calculator import calculate
+from fundamental_service.verification import compare_artifact, independent_calculate
 
 
 def request(**changes):
@@ -71,6 +79,59 @@ def test_target_outside_bounds_is_explicit_no_solution():
     assert artifact.status == "no_solution"
     assert artifact.parameter_value is None
     assert artifact.issue_codes == ("FIXED_TARGET_OUTSIDE_BOUNDS",)
+
+
+def test_fixed_target_solver_uses_existing_enterprise_forward_model():
+    base = enterprise_request(scenarios=(scenario(terminal_growth=Decimal("0.03")),))
+    target_report = research_enterprise_value(base)
+    target = target_report.results[0].enterprise_value
+    assert target is not None
+    req = request(
+        target_value=target,
+        parameter_id="terminal_growth",
+        lower=Decimal("0.01"),
+        upper=Decimal("0.05"),
+    )
+
+    def evaluate(parameter):
+        updated = base.model_copy(
+            update={"scenarios": (scenario(terminal_growth=parameter),)}
+        )
+        report = research_enterprise_value(updated)
+        result = report.results[0]
+        assert result.enterprise_value is not None
+        return result.enterprise_value
+
+    artifact = solve_fixed_target(req, evaluate)
+    assert artifact.status == "solved"
+    assert artifact.parameter_value == Decimal("0.03")
+    assert artifact.target_value == target
+
+
+def test_solver_module_has_no_quote_provider_dependency():
+    path = Path(__file__).parents[1] / "src/fundamental_service/fixed_target_solver.py"
+    tree = ast.parse(path.read_text())
+    imported = {
+        alias.name.lower()
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+    }
+    assert not any("quote" in name or "provider" in name for name in imported)
+    referenced = {
+        node.id.lower() for node in ast.walk(tree) if isinstance(node, ast.Name)
+    }
+    assert not any("quote" in name or "provider" in name for name in referenced)
+
+
+def test_test_only_decimal_whole_bridge_oracle_matches_calculator():
+    preparation = _prepare(_facts(), market_policy=_market_policy())
+    request, _evidence = _deterministic_pair(preparation)
+    actual = calculate(request, allow_provisional=True)
+    expected = independent_calculate(request, scope="conditional-arithmetic-v1")
+    assert compare_artifact(expected, actual) == ()
+    assert actual.intrinsic_value is not None
+    assert actual.per_share_value is not None
 
 
 def test_input_rejects_reversed_dates_and_bounds():
