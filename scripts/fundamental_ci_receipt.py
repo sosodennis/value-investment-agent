@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 
 JOB_NAME = "fundamental-service-serial"
 WORKFLOW = ".github/workflows/monorepo-contract-gates.yml"
+SERIAL_EVENTS = ("push", "workflow_dispatch", "schedule")
 STEPS = {
     "service": "Run Fundamental Service contracts and PostgreSQL tests",
     "typed_caller": "Verify Fundamental Service and typed caller preparation boundary",
@@ -36,6 +37,7 @@ def collect_counts(
     run_id: int,
     attempt: int,
     job_id: int,
+    expected_event: str = "push",
 ) -> dict:
     identities = (
         run.get("id") == job.get("run_id") == run_id,
@@ -49,7 +51,8 @@ def collect_counts(
         check.get("check_suite", {}).get("id") == run.get("check_suite_id"),
         job.get("name") == check.get("name") == JOB_NAME,
         check.get("app", {}).get("slug") == "github-actions",
-        run.get("event") == "push" and run.get("head_branch") == "main",
+        expected_event in SERIAL_EVENTS and run.get("event") == expected_event,
+        run.get("head_branch") == "main",
         run.get("path") == WORKFLOW,
         all(successful(record) for record in (run, job, check)),
     )
@@ -114,6 +117,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True)
     parser.add_argument("--head", required=True)
+    parser.add_argument("--event", choices=SERIAL_EVENTS, default="push")
     for name in ("run", "attempt", "job"):
         parser.add_argument(f"--{name}", required=True, type=int)
     args = parser.parse_args()
@@ -138,6 +142,7 @@ def main() -> int:
             run_id=args.run,
             attempt=args.attempt,
             job_id=args.job,
+            expected_event=args.event,
         )
     except (KeyError, TypeError, ValueError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"Fundamental CI receipt refused: {exc}\n")

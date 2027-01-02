@@ -144,13 +144,13 @@ gh workflow run monorepo-contract-gates.yml --ref main -f service_serial_only=tr
 
 For a completed run with a serial job, the Fundamental CI workflow owner can recover
 Service and typed caller counts with [the CI receipt collector](../scripts/fundamental_ci_receipt.py).
-Read the run attempt and serial job ID from GitHub Actions and supply the exact
-main SHA. The collector checks the job, workflow attempt, and independent check
+Read the event, run attempt, and serial job ID from GitHub Actions and supply
+the exact main SHA. The collector checks the job, workflow attempt, and independent check
 conclusion, then uses the Jobs API timestamps to locate each pytest summary.
 
 ```sh
 python3 -m scripts.fundamental_ci_receipt --repo "$repo" --head "$head" \
-  --run "$run_id" --attempt "$run_attempt" --job "$serial_job_id"
+  --event "$event" --run "$run_id" --attempt "$run_attempt" --job "$serial_job_id"
 ```
 
 When a product run refuses before calculation, report the first unproved decision and its restart condition. Label later stages as not run. A passing refusal test proves that refusal path only; it does not prove positive capability.

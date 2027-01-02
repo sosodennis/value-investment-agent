@@ -123,3 +123,22 @@ def test_step_metadata_must_identify_two_distinct_windows(evidence, change):
 def test_missing_duplicate_boundary_foreign_or_failed_summary_is_refused(evidence, log):
     with pytest.raises(ValueError, match="pytest summary"):
         parse(evidence, log)
+
+
+@pytest.mark.parametrize("event", ["workflow_dispatch", "schedule"])
+def test_serial_receipt_requires_exact_requested_event(evidence, event):
+    evidence[0]["event"] = event
+    log = SERVICE_LOG + "\n" + CALLER_LOG
+    with pytest.raises(ValueError, match="GitHub Actions identity or conclusion"):
+        parse(evidence, log)
+    receipt = collect_counts(
+        *evidence,
+        log,
+        expected_head=HEAD,
+        run_id=7,
+        attempt=2,
+        job_id=27,
+        expected_event=event,
+    )
+    assert receipt["service"]["passed"] == 7871
+    assert receipt["typed_caller"]["passed"] == 21
