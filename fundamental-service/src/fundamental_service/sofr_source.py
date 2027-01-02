@@ -17,7 +17,7 @@ from .macro_series import (
     MacroSeriesVintageV1,
 )
 from .snapshots import SnapshotError
-from .source_evidence import RetainedSourceV1, SourceArtifactV1
+from .capabilities.source.source_evidence import RetainedSourceV1, SourceArtifactV1
 
 NEW_YORK_FED_SOFR_SOURCE = "new-york-fed-sofr"
 NEW_YORK_FED_SOFR_PROFILE = "new-york-fed-markets-api-sofr-v1"

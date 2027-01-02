@@ -28,7 +28,7 @@ from .policies import ModelSpecV1, PolicyRecordV1
 from .public_acquisition import PublicSourceAcquisition
 from .public_admission import PublicSourceAdmission
 from .serialization import canonical_bytes, sha256_digest
-from .source_admission import SourceAdmissionV1
+from .capabilities.source.api import SourceAdmissionV1
 from .source_plan_contracts import AutomaticSourcePreparationPlanV1
 
 

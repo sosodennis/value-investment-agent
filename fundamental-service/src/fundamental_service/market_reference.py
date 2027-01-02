@@ -10,7 +10,7 @@ from typing import Literal, Protocol
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .serialization import sha256_digest
-from .source_evidence import RetainedSourceV1, SourceArtifactV1
+from .capabilities.source.source_evidence import RetainedSourceV1, SourceArtifactV1
 
 ReferenceMetric = Literal[
     "industry.unlevered_beta",

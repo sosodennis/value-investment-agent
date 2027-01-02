@@ -17,8 +17,8 @@ from .industry_capital import (
 )
 from .market_reference_selection import MarketReferenceSelectionError
 from .serialization import canonical_bytes
-from .source_admission import SourceAdmissionV1
-from .source_admission_evidence import AdmissionArtifactReader
+from .capabilities.source.api import SourceAdmissionV1
+from .capabilities.source.api import AdmissionArtifactReader
 
 MARKET_REFERENCE_PLAN_ROLE = "issuer_market_reference_plan"
 

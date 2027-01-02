@@ -22,19 +22,19 @@ from .quote_admission import (
 from .quote_providers import QuoteSourceProviderPort, QuoteSourceRequestV1
 from .replay import ArtifactPublicationV1
 from .serialization import sha256_digest
-from .source_admission import (
+from .capabilities.source.api import (
     SourceAdmissionV1,
     SourceUse,
     SourceUsePolicyV1,
     admit_macro_source,
     admit_reference_source,
 )
-from .source_admission_evidence import (
+from .capabilities.source.api import (
     SOURCE_ADMISSION_ROLE,
     SOURCE_ORIGINAL_ROLE,
     SOURCE_TERMS_ROLE,
 )
-from .source_evidence import RetainedSourceV1
+from .capabilities.source.api import RetainedSourceV1
 from .equity_dilution import DilutionError
 
 

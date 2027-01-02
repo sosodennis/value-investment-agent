@@ -240,5 +240,54 @@
     "New acyclic edges remain visible in graph metrics. Add layer and private-facade rules only after owner APIs and the full module-to-owner map are verified.",
     "Dynamic imports are inventoried separately. The static AST graph does not prove their complete runtime target set."
   ],
-  "schema_version": 1
+  "schema_version": 1,
+  "capability_api_boundaries": [
+    {
+      "name": "source",
+      "public_api": "fundamental_service.capabilities.source.api",
+      "implementation_modules": [
+        "fundamental_service.capabilities.source.source_admission",
+        "fundamental_service.capabilities.source.source_admission_evidence",
+        "fundamental_service.capabilities.source.source_evidence"
+      ],
+      "compatibility_facades": [
+        "fundamental_service.source_admission",
+        "fundamental_service.source_admission_evidence",
+        "fundamental_service.source_evidence"
+      ],
+      "external_callers": [
+        "fundamental_service.application.service",
+        "fundamental_service.automatic_market_authority",
+        "fundamental_service.automatic_market_policy",
+        "fundamental_service.automatic_market_policy_evidence",
+        "fundamental_service.free_source_policy",
+        "fundamental_service.issuer_market_preparation",
+        "fundamental_service.market_policy_deployment",
+        "fundamental_service.market_reference_evidence",
+        "fundamental_service.market_reference_selection",
+        "fundamental_service.market_source_selection",
+        "fundamental_service.public_acquisition",
+        "fundamental_service.public_admission",
+        "fundamental_service.quote_admission",
+        "fundamental_service.quote_capture",
+        "fundamental_service.release_runner",
+        "fundamental_service.sec_classification_snapshot",
+        "fundamental_service.segment_inputs",
+        "fundamental_service.source_use_deployment",
+        "fundamental_service.terminal_growth",
+        "fundamental_service.terminal_growth_evidence"
+      ],
+      "pinned_compatibility_callers": [
+        "fundamental_service.app",
+        "fundamental_service.automatic_data_release",
+        "fundamental_service.equity_award_evidence",
+        "fundamental_service.issuer_classification",
+        "fundamental_service.preparation_runner",
+        "fundamental_service.sec_classification_source",
+        "fundamental_service.sec_jurisdiction_source",
+        "fundamental_service.statement_issuer_scope"
+      ],
+      "pinned_manifest": "docs/acceptance/issue-500-evidence/retained-execution-v76/official/qualification-executing-sources.json"
+    }
+  ]
 }

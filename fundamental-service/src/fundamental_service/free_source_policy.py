@@ -21,7 +21,11 @@ from .damodaran_source import (
 )
 from .macro_series import MacroSeriesProviderPort
 from .market_reference import MarketReferenceProviderPort
-from .source_admission import SourceUsePolicyV1, SourceUseRuleV1, TermsRequirementV1
+from .capabilities.source.api import (
+    SourceUsePolicyV1,
+    SourceUseRuleV1,
+    TermsRequirementV1,
+)
 from .terms_content import HtmlTermsScopeV1
 from .sofr_source import (
     NEW_YORK_FED_SOFR_PROFILE,

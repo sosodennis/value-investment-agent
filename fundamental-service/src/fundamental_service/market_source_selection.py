@@ -15,7 +15,7 @@ from .market_reference_selection import (
 )
 from .numerical_policy import using_valuation_context
 from .serialization import sha256_digest
-from .source_admission import SourceAdmissionV1
+from .capabilities.source.api import SourceAdmissionV1
 
 
 class MarketSourceError(ValueError):

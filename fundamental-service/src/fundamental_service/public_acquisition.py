@@ -16,7 +16,7 @@ from .replay import ArtifactPublicationV1, ArtifactRecordV1
 from .serialization import canonical_bytes, sha256_digest
 from .snapshots import CapturedSource, ContentAddressedStore, SnapshotError
 from .capabilities.source.api import SourceCaptureRequest
-from .source_evidence import RetainedSourceV1, SourceArtifactV1
+from .capabilities.source.api import RetainedSourceV1, SourceArtifactV1
 
 CURRENT_REQUEST_WINDOW = timedelta(minutes=15)
 

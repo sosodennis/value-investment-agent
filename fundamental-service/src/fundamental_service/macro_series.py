@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .numerical_policy import using_valuation_context
 from .serialization import sha256_digest
-from .source_evidence import RetainedSourceV1, SourceArtifactV1
+from .capabilities.source.source_evidence import RetainedSourceV1, SourceArtifactV1
 
 
 class MacroSeriesProviderPort(Protocol):

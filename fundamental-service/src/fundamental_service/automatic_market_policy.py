@@ -27,7 +27,7 @@ from .market_source_selection import (
 )
 from .serialization import sha256_digest
 from .snapshots import SnapshotError
-from .source_admission import SourceAdmissionV1
+from .capabilities.source.api import SourceAdmissionV1
 from .terminal_growth import (
     TerminalGrowthPlanV1,
     TerminalGrowthSelectionV1,

@@ -21,7 +21,7 @@ from .capabilities.source.api import (
 )
 from .quote_admission import QUOTE_METRIC, QUOTE_POPULATION
 from .snapshots import SnapshotError
-from .source_admission import SourceUsePolicyV1
+from .capabilities.source.api import SourceUsePolicyV1
 from .twelve_quote_source import (
     TWELVE_CLOSE_PROFILE,
     TWELVE_CLOSE_SOURCE,

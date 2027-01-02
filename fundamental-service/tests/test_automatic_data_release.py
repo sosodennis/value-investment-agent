@@ -303,7 +303,7 @@ def test_unrelated_verifier_authority_cannot_sign_this_suite(tmp_path, fault):
         verifiers[policy.verifier_id] = verifiers[policy.verifier_id].model_copy(
             update={
                 "verification_suite_digest": (
-                    "eafc1f0d59ced39da20573390dcaab1b65d85962fec8fdc15ff6d0d2f4eed370"
+                    "8f54c21a5497593fe24415db4d317e4ddf71b903574e1162f9365f4a9f3169e7"
                 )
             }
         )

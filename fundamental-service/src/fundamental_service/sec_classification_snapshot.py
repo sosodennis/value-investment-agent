@@ -20,7 +20,7 @@ from .sec_classification_source import (
 )
 from .sec_source import SEC_TERMS
 from .snapshots import ContentAddressedStore, SnapshotError
-from .source_evidence import RetainedSourceV1
+from .capabilities.source.api import RetainedSourceV1
 
 
 class SecSnapshotClassificationSources:

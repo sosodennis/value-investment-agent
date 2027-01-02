@@ -43,7 +43,7 @@ from .segment_contracts import (
 )
 from .serialization import sha256_digest
 from .snapshots import ContentAddressedStore, SnapshotError
-from .source_evidence import RetainedSourceV1
+from .capabilities.source.api import RetainedSourceV1
 from .xbrl_precision import numeric_duplicate_issue
 
 
