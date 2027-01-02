@@ -232,7 +232,7 @@ def build(repo: Path) -> dict[str, object]:
                 "fundamental_service.capabilities.source.providers.treasury_source",
             ],
             "owner": "source",
-            "status": "implementation-in-progress",
+            "status": "implemented-awaiting-merge",
             "public_facade": "fundamental_service.capabilities.source.api",
             "allowed_dependency_direction": [
                 "source provider implementations -> same-owner source evidence and provider contracts",

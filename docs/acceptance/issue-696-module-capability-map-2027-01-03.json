@@ -4662,7 +4662,7 @@
     "release_suite_digest_after": "e1620035ec191e7a682de92a9a91caefb3a3480a60eb66796fc1ee92c33b9424",
     "release_suite_digest_before": "8a491649f417ee3c9fae22d33f3d2814339177385f629c5687b99ae7980f7edd",
     "rollback": "move the six provider implementations back to their root modules, restore the non-V76 import callers and compatibility facades, remove provider API contract additions, then restore module-map and path-ledger blob pins",
-    "status": "implementation-in-progress",
+    "status": "implemented-awaiting-merge",
     "to": [
       "fundamental_service.capabilities.source.providers.bea_source",
       "fundamental_service.capabilities.source.providers.damodaran_source",
