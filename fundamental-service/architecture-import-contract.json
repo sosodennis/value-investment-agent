@@ -48,6 +48,14 @@
     },
     {
       "source": "fundamental_service.application.service",
+      "target": "fundamental_service.capabilities.source.public_source_catalog"
+    },
+    {
+      "source": "fundamental_service.application.service",
+      "target": "fundamental_service.capabilities.source.source_capture"
+    },
+    {
+      "source": "fundamental_service.application.service",
       "target": "fundamental_service.publication_codec"
     },
     {
@@ -57,6 +65,14 @@
     {
       "source": "fundamental_service.award_disclosures",
       "target": "fundamental_service.arelle_parser"
+    },
+    {
+      "source": "fundamental_service.capabilities.source.public_source_catalog",
+      "target": "fundamental_service.public_source_catalog"
+    },
+    {
+      "source": "fundamental_service.capabilities.source.source_capture",
+      "target": "fundamental_service.source_capture"
     },
     {
       "source": "fundamental_service.content_publication",
@@ -127,6 +143,10 @@
       "target": "fundamental_service.source_acquisition"
     },
     {
+      "source": "fundamental_service.governance",
+      "target": "fundamental_service.public_source_catalog"
+    },
+    {
       "source": "fundamental_service.mapping_computation",
       "target": "fundamental_service.automatic_mapping"
     },
@@ -143,8 +163,36 @@
       "target": "fundamental_service.publication_codec"
     },
     {
+      "source": "fundamental_service.preparation_runner",
+      "target": "fundamental_service.capabilities.source.public_source_catalog"
+    },
+    {
+      "source": "fundamental_service.preparation_runner",
+      "target": "fundamental_service.capabilities.source.source_capture"
+    },
+    {
+      "source": "fundamental_service.public_acquisition",
+      "target": "fundamental_service.source_capture"
+    },
+    {
+      "source": "fundamental_service.public_source",
+      "target": "fundamental_service.public_source_catalog"
+    },
+    {
+      "source": "fundamental_service.public_source",
+      "target": "fundamental_service.source_capture"
+    },
+    {
       "source": "fundamental_service.quarterly_capital_fact_set",
       "target": "fundamental_service.quarterly_mapping"
+    },
+    {
+      "source": "fundamental_service.quote_capture",
+      "target": "fundamental_service.public_source_catalog"
+    },
+    {
+      "source": "fundamental_service.quote_capture",
+      "target": "fundamental_service.source_capture"
     },
     {
       "source": "fundamental_service.release.fiscal_release_recovery",
@@ -169,6 +217,14 @@
     {
       "source": "fundamental_service.release_runner",
       "target": "fundamental_service.publication_codec"
+    },
+    {
+      "source": "fundamental_service.source_acquisition",
+      "target": "fundamental_service.capabilities.source.public_source_catalog"
+    },
+    {
+      "source": "fundamental_service.source_acquisition",
+      "target": "fundamental_service.capabilities.source.source_capture"
     }
   ],
   "main_baseline_commit": "cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87",

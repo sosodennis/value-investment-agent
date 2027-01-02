@@ -14,12 +14,12 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from .snapshots import CapturedSource, LegalSource, SnapshotError, SourceRegister
-from .source_capture import (
+from .capabilities.source.api import (
     PublicSourceRegistration,
     SourceCaptureRequest,
     SourceCaptureResponse,
+    default_public_source_registrations,
 )
-from .public_source_catalog import default_public_source_registrations
 
 
 class PublicResponsePort(Protocol):

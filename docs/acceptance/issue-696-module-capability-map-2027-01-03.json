@@ -1,9 +1,44 @@
 {
+  "completed_boundaries": [
+    {
+      "merge_sha": "dfaea1c4feaee3bb3f456c31f453a95b5a720780",
+      "moved_implementation_modules": [
+        "fundamental_service.publication_codec"
+      ],
+      "owner": "release",
+      "pr": 765,
+      "production_callers_moved": [
+        "fundamental_service.application.service",
+        "fundamental_service.fiscal_published",
+        "fundamental_service.fiscal_release_recovery",
+        "fundamental_service.fiscal_releases",
+        "fundamental_service.persistence_recovery",
+        "fundamental_service.release_runner"
+      ],
+      "qualification": "V76's pinned app.py remains a compatibility caller. The moved implementation module is outside its 92-source closure."
+    },
+    {
+      "merge_sha": "b862939bd0111cd0194362d5ae62270e0c995f16",
+      "moved_implementation_modules": [
+        "fundamental_service.fiscal_releases",
+        "fundamental_service.fiscal_release_runtime",
+        "fundamental_service.fiscal_release_recovery"
+      ],
+      "owner": "release",
+      "pr": 766,
+      "production_callers_moved": [
+        "fundamental_service.fiscal_release_runner",
+        "fundamental_service.persistence_recovery",
+        "fundamental_service.release_runner"
+      ],
+      "qualification": "V76's pinned app.py remains a compatibility caller. The moved implementation modules are outside its 92-source closure."
+    }
+  ],
   "metrics": {
     "all_scc_edges": 0,
-    "edges": 2234,
-    "modules": 310,
-    "runtime_edges": 2229,
+    "edges": 2236,
+    "modules": 315,
+    "runtime_edges": 2231,
     "runtime_scc_edges": 0,
     "type_only_edges": 5
   },
@@ -411,8 +446,8 @@
     },
     {
       "callers": [
-        "fundamental_service.free_source_policy",
-        "fundamental_service.public_source_catalog"
+        "fundamental_service.capabilities.source.public_source_catalog",
+        "fundamental_service.free_source_policy"
       ],
       "module": "fundamental_service.bea_source",
       "owner": "shared-or-unclassified",
@@ -437,6 +472,48 @@
       "module": "fundamental_service.calibration",
       "owner": "shared-or-unclassified",
       "path": "fundamental-service/src/fundamental_service/calibration.py"
+    },
+    {
+      "callers": [],
+      "module": "fundamental_service.capabilities",
+      "owner": "capability-namespace",
+      "path": "fundamental-service/src/fundamental_service/capabilities/__init__.py"
+    },
+    {
+      "callers": [],
+      "module": "fundamental_service.capabilities.source",
+      "owner": "source",
+      "path": "fundamental-service/src/fundamental_service/capabilities/source/__init__.py"
+    },
+    {
+      "callers": [
+        "fundamental_service.governance",
+        "fundamental_service.public_acquisition",
+        "fundamental_service.public_source",
+        "fundamental_service.quote_capture"
+      ],
+      "module": "fundamental_service.capabilities.source.api",
+      "owner": "source",
+      "path": "fundamental-service/src/fundamental_service/capabilities/source/api.py"
+    },
+    {
+      "callers": [
+        "fundamental_service.capabilities.source.api",
+        "fundamental_service.public_source_catalog"
+      ],
+      "module": "fundamental_service.capabilities.source.public_source_catalog",
+      "owner": "source",
+      "path": "fundamental-service/src/fundamental_service/capabilities/source/public_source_catalog.py"
+    },
+    {
+      "callers": [
+        "fundamental_service.capabilities.source.api",
+        "fundamental_service.capabilities.source.public_source_catalog",
+        "fundamental_service.source_capture"
+      ],
+      "module": "fundamental_service.capabilities.source.source_capture",
+      "owner": "source",
+      "path": "fundamental-service/src/fundamental_service/capabilities/source/source_capture.py"
     },
     {
       "callers": [],
@@ -679,6 +756,8 @@
         "fundamental_service.automatic_source_mapping",
         "fundamental_service.bank_source",
         "fundamental_service.calculator",
+        "fundamental_service.capabilities.source.public_source_catalog",
+        "fundamental_service.capabilities.source.source_capture",
         "fundamental_service.capital_bridge_interval",
         "fundamental_service.capital_bridge_policy",
         "fundamental_service.companyfacts_observations",
@@ -769,7 +848,6 @@
         "fundamental_service.preparation_runner",
         "fundamental_service.public_acquisition",
         "fundamental_service.public_admission",
-        "fundamental_service.public_source_catalog",
         "fundamental_service.quarterly_capital_fact_set",
         "fundamental_service.quarterly_mapping",
         "fundamental_service.quote_capture",
@@ -787,7 +865,6 @@
         "fundamental_service.sec_source",
         "fundamental_service.snapshots",
         "fundamental_service.source_acquisition",
-        "fundamental_service.source_capture",
         "fundamental_service.source_plan_contracts",
         "fundamental_service.statement_cash",
         "fundamental_service.statement_contracts",
@@ -835,8 +912,8 @@
     },
     {
       "callers": [
-        "fundamental_service.free_source_policy",
-        "fundamental_service.public_source_catalog"
+        "fundamental_service.capabilities.source.public_source_catalog",
+        "fundamental_service.free_source_policy"
       ],
       "module": "fundamental_service.damodaran_source",
       "owner": "shared-or-unclassified",
@@ -2131,6 +2208,7 @@
         "fundamental_service.application.service",
         "fundamental_service.automatic_data_release",
         "fundamental_service.bea_source",
+        "fundamental_service.capabilities.source.source_capture",
         "fundamental_service.free_source_policy",
         "fundamental_service.market_policy_deployment",
         "fundamental_service.market_source_selection",
@@ -2139,7 +2217,6 @@
         "fundamental_service.sofr_source",
         "fundamental_service.source_admission",
         "fundamental_service.source_admission_evidence",
-        "fundamental_service.source_capture",
         "fundamental_service.terminal_growth",
         "fundamental_service.treasury_source"
       ],
@@ -2829,13 +2906,9 @@
       "path": "fundamental-service/src/fundamental_service/public_source.py"
     },
     {
-      "callers": [
-        "fundamental_service.governance",
-        "fundamental_service.public_source",
-        "fundamental_service.quote_capture"
-      ],
+      "callers": [],
       "module": "fundamental_service.public_source_catalog",
-      "owner": "shared-or-unclassified",
+      "owner": "source-compatibility-facade",
       "path": "fundamental-service/src/fundamental_service/public_source_catalog.py"
     },
     {
@@ -3701,6 +3774,8 @@
         "fundamental_service.automatic_source_mapping",
         "fundamental_service.award_disclosure_mapping",
         "fundamental_service.bea_source",
+        "fundamental_service.capabilities.source.public_source_catalog",
+        "fundamental_service.capabilities.source.source_capture",
         "fundamental_service.classification_crosswalk",
         "fundamental_service.common_stock_mapping",
         "fundamental_service.conditional_reinvestment_preparation",
@@ -3773,7 +3848,6 @@
         "fundamental_service.preparation_runner",
         "fundamental_service.public_acquisition",
         "fundamental_service.public_source",
-        "fundamental_service.public_source_catalog",
         "fundamental_service.quarterly_capital_fact_set",
         "fundamental_service.quarterly_mapping",
         "fundamental_service.quote_capture",
@@ -3797,7 +3871,6 @@
         "fundamental_service.source_acquisition",
         "fundamental_service.source_admission",
         "fundamental_service.source_admission_evidence",
-        "fundamental_service.source_capture",
         "fundamental_service.statement_issuer_scope",
         "fundamental_service.statement_preparation_runner",
         "fundamental_service.statement_releases",
@@ -3809,8 +3882,8 @@
     },
     {
       "callers": [
-        "fundamental_service.free_source_policy",
-        "fundamental_service.public_source_catalog"
+        "fundamental_service.capabilities.source.public_source_catalog",
+        "fundamental_service.free_source_policy"
       ],
       "module": "fundamental_service.sofr_source",
       "owner": "shared-or-unclassified",
@@ -3876,14 +3949,9 @@
       "path": "fundamental-service/src/fundamental_service/source_admission_evidence.py"
     },
     {
-      "callers": [
-        "fundamental_service.public_acquisition",
-        "fundamental_service.public_source",
-        "fundamental_service.public_source_catalog",
-        "fundamental_service.quote_capture"
-      ],
+      "callers": [],
       "module": "fundamental_service.source_capture",
-      "owner": "source",
+      "owner": "source-compatibility-facade",
       "path": "fundamental-service/src/fundamental_service/source_capture.py"
     },
     {
@@ -3900,6 +3968,7 @@
     {
       "callers": [
         "fundamental_service.bea_source",
+        "fundamental_service.capabilities.source.source_capture",
         "fundamental_service.damodaran_source",
         "fundamental_service.equity_award_evidence",
         "fundamental_service.issuer_classification",
@@ -3915,7 +3984,6 @@
         "fundamental_service.sofr_source",
         "fundamental_service.source_admission",
         "fundamental_service.source_admission_evidence",
-        "fundamental_service.source_capture",
         "fundamental_service.statement_issuer_scope",
         "fundamental_service.treasury_source"
       ],
@@ -4174,8 +4242,8 @@
     },
     {
       "callers": [
-        "fundamental_service.free_source_policy",
-        "fundamental_service.public_source_catalog"
+        "fundamental_service.capabilities.source.public_source_catalog",
+        "fundamental_service.free_source_policy"
       ],
       "module": "fundamental_service.treasury_source",
       "owner": "shared-or-unclassified",
@@ -4379,97 +4447,97 @@
       "path": "fundamental-service/src/fundamental_service/yahoo_quote_source.py"
     }
   ],
-  "owner_classification_method": "Coarse package/path grouping for inventory only. Caller edges are resolved from the current AST graph. The selected release boundary is separately verified from implementation and production callers.",
+  "owner_classification_method": "Coarse package/path grouping for inventory only. Caller edges are resolved from the current AST graph. Each selected boundary is separately verified from implementation and production callers.",
   "package_root": "fundamental-service/src/fundamental_service",
   "protocol": "issue696-fundamental-module-capability-map-v1",
   "selected_boundary": {
     "allowed_dependency_direction": [
-      "release runtime/service -> fiscal candidate and projection owners",
-      "release runtime/service -> shared fiscal/data release contracts",
-      "release runtime/service -> existing persistence/runtime adapters for this incremental slice"
+      "source capability internals -> other source-owned modules and stable shared contracts",
+      "source and application callers -> fundamental_service.capabilities.source.api",
+      "source capability API -> its source-owned registration and capture implementations"
     ],
-    "caller_paths": [
-      "fundamental-service/scripts/transfer_retained_annual_release.py",
-      "fundamental-service/src/fundamental_service/app.py",
-      "fundamental-service/src/fundamental_service/application/service.py",
-      "fundamental-service/src/fundamental_service/automatic_data_release.py",
-      "fundamental-service/src/fundamental_service/fiscal_published.py",
-      "fundamental-service/src/fundamental_service/fiscal_release_recovery.py",
-      "fundamental-service/src/fundamental_service/fiscal_release_runner.py",
-      "fundamental-service/src/fundamental_service/fiscal_release_runtime.py",
-      "fundamental-service/src/fundamental_service/fiscal_releases.py",
-      "fundamental-service/src/fundamental_service/metadata.py",
-      "fundamental-service/src/fundamental_service/persistence_recovery.py",
-      "fundamental-service/src/fundamental_service/release/fiscal_release_recovery.py",
-      "fundamental-service/src/fundamental_service/release/fiscal_release_runtime.py",
-      "fundamental-service/src/fundamental_service/release/fiscal_releases.py",
-      "fundamental-service/src/fundamental_service/release_runner.py"
-    ],
+    "compatibility": "Source dataclasses, profile implementations, registration objects and public catalog function retain their existing class/object identity through root facades. No HTTP or OpenAPI contract is changed.",
     "compatibility_facades": [
-      "fundamental_service.fiscal_releases",
-      "fundamental_service.fiscal_release_runtime",
-      "fundamental_service.fiscal_release_recovery"
+      "fundamental_service.source_capture",
+      "fundamental_service.public_source_catalog"
     ],
-    "contracts_owner": "fundamental_service.fiscal_release_contracts remains the shared typed release-contract surface because statement readers and release runtime both consume it.",
     "forbidden_dependency_direction": [
-      "release implementation -> root compatibility facade for its own moved module",
-      "migrated production callers -> root compatibility facade where exact owner imports have moved"
+      "source capability implementations -> root compatibility facades",
+      "production callers -> root compatibility facades after migration",
+      "cross-capability callers -> private source implementation modules instead of the source API"
     ],
     "from": [
-      "fundamental_service.fiscal_releases",
-      "fundamental_service.fiscal_release_runtime",
-      "fundamental_service.fiscal_release_recovery"
+      "fundamental_service.source_capture",
+      "fundamental_service.public_source_catalog"
     ],
     "graph_after": {
+      "all_cycle_edges": 0,
+      "edges": 2236,
+      "modules": 315,
+      "runtime_edges": 2231
+    },
+    "graph_before": {
       "all_cycle_edges": 0,
       "edges": 2234,
       "modules": 310,
       "runtime_edges": 2229
     },
-    "graph_before": {
-      "all_cycle_edges": 0,
-      "edges": 2231,
-      "modules": 307,
-      "runtime_edges": 2226
+    "implementation_import_edges_moved": [
+      "fundamental_service.capabilities.source.api -> fundamental_service.capabilities.source.source_capture",
+      "fundamental_service.capabilities.source.api -> fundamental_service.capabilities.source.public_source_catalog",
+      "fundamental_service.capabilities.source.public_source_catalog -> fundamental_service.capabilities.source.source_capture"
+    ],
+    "module_map_row_delta_from_baseline": {
+      "changed_production_caller_rows": 4,
+      "existing_rows_changed": 10,
+      "rows_added": 5,
+      "rows_removed": 0
     },
     "moved_implementation_modules": [
-      "fiscal_releases.py",
-      "fiscal_release_runtime.py",
-      "fiscal_release_recovery.py"
+      "source_capture.py",
+      "public_source_catalog.py"
     ],
-    "owner": "release",
-    "prior_slice": {
-      "merge_sha": "dfaea1c4feaee3bb3f456c31f453a95b5a720780",
-      "moved_module": "fundamental_service.publication_codec",
-      "pr": 765,
-      "target_owner": "fundamental_service.release"
-    },
+    "openapi_digest_after": "7567f54a266c367816539d11487814b7ddb292519deff998bd6b0426c0183f4a",
+    "openapi_digest_before": "7567f54a266c367816539d11487814b7ddb292519deff998bd6b0426c0183f4a",
+    "owner": "source",
     "production_callers_moved": [
-      "fundamental_service.fiscal_release_runner",
-      "fundamental_service.release_runner",
-      "fundamental_service.persistence_recovery"
+      "fundamental_service.public_acquisition",
+      "fundamental_service.public_source",
+      "fundamental_service.quote_capture",
+      "fundamental_service.governance"
+    ],
+    "production_import_edges_moved": [
+      "fundamental_service.public_acquisition -> fundamental_service.capabilities.source.api",
+      "fundamental_service.public_source -> fundamental_service.capabilities.source.api",
+      "fundamental_service.quote_capture -> fundamental_service.capabilities.source.api",
+      "fundamental_service.governance -> fundamental_service.capabilities.source.api"
     ],
     "public_characterization": [
-      "tests/test_fiscal_release_owner.py",
-      "tests/test_fiscal_release_deadline_errors.py",
-      "tests/test_fiscal_service_integration.py",
-      "tests/test_fiscal_releases.py",
-      "tests/test_published_statement_serving.py",
-      "tests/test_persistence_recovery_trust.py",
-      "tests/test_fiscal_runtime.py"
+      "tests/test_source_capability_owner.py",
+      "tests/test_public_source.py",
+      "tests/test_public_acquisition.py",
+      "tests/test_public_admission.py",
+      "tests/test_source_coverage.py",
+      "tests/test_quote_preparation.py",
+      "tests/test_preparation_runner.py::test_required_public_source_runs_before_formal_preparation_and_reuses_report",
+      "tests/test_preparation_runner.py::test_required_public_source_after_cutoff_blocks_even_existing_release",
+      "tests/test_preparation_runner.py::test_public_source_failure_retains_all_required_sources_and_stable_report"
     ],
-    "qualification": "The three moved fiscal release implementation files are outside V76's 92-source annual closure. Preserve app.py's pinned bytes. The global automatic release suite digest changes and requires fresh release trust identity.",
-    "release_suite_digest_after": "582ba5cfec3f1736a9a31ccf4d33efb98f31c0c43d890fba4782b37bedabf777",
-    "release_suite_digest_before": "eafc1f0d59ced39da20573390dcaab1b65d85962fec8fdc15ff6d0d2f4eed370",
-    "rollback": "restore the three implementation files and direct callers to their prior paths, remove release-package facades and boundary prohibitions, then restore the prior map/ledger blobs",
+    "public_facade": "fundamental_service.capabilities.source.api",
+    "public_path": "typed PreparationRunner service path -> PublicSourceAcquisition and PublicSourceAdapter -> capabilities.source.api -> capture profiles and source registration catalog",
+    "release_identity": "Public module relocation changes the automatic release suite digest. Preserve stale-suite refusal and require a fresh release trust identity for new publications.",
+    "release_suite_digest_after": "8f54c21a5497593fe24415db4d317e4ddf71b903574e1162f9365f4a9f3169e7",
+    "release_suite_digest_before": "582ba5cfec3f1736a9a31ccf4d33efb98f31c0c43d890fba4782b37bedabf777",
+    "rollback": "restore source_capture.py and public_source_catalog.py to the root package, restore the four production callers to the root modules, remove capabilities/source and the associated forbidden edges, then restore the prior map and path ledger blobs",
     "to": [
-      "fundamental_service.release.fiscal_releases",
-      "fundamental_service.release.fiscal_release_runtime",
-      "fundamental_service.release.fiscal_release_recovery"
+      "fundamental_service.capabilities.source.source_capture",
+      "fundamental_service.capabilities.source.public_source_catalog"
     ],
-    "v76_pinned_caller_reason": "app.py is a V76 executing-source member and keeps its old import path through the compatibility facade. The moved release implementation modules are outside the V76 closure.",
-    "v76_pinned_compatibility_callers": [
-      "fundamental_service.app"
-    ]
+    "v76_membership": {
+      "manifest": "docs/acceptance/issue-500-evidence/retained-execution-v76/official/qualification-executing-sources.json",
+      "moved_implementation_files": "none of source_capture.py or public_source_catalog.py are members",
+      "pinned_unchanged_caller": "fundamental-service/src/fundamental_service/source_acquisition.py",
+      "successor_required": false
+    }
   }
 }
