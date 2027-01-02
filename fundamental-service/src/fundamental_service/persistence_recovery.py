@@ -33,7 +33,7 @@ from .content_publication import (
     ensure_publication_directory,
     prepare_publication_fd,
 )
-from .publication_codec import (
+from .release.publication_codec import (
     PublicationManifest,
     PublicationVerification,
     decode_release_manifest,

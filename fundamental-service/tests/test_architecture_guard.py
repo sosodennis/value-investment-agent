@@ -49,6 +49,26 @@ def test_guard_retains_legacy_marker_and_docker_composition_checks(tmp_path):
     assert any("internal-contract package" in failure for failure in failures)
 
 
+def test_release_codec_cannot_depend_on_compatibility_facade(tmp_path):
+    import runpy
+
+    package = tmp_path / "src/fundamental_service"
+    (package / "release").mkdir(parents=True)
+    (package / "publication_codec.py").write_text("value = 1\n")
+    (package / "release" / "publication_codec.py").write_text(
+        "from .. import publication_codec\n"
+    )
+    root = Path(__file__).resolve().parents[1]
+    graph_guard = runpy.run_path(str(root / "scripts/architecture_guard.py"))
+    failures, _ = graph_guard["check"](
+        package, root / "architecture-import-contract.json"
+    )
+    assert (
+        "forbidden import edge: fundamental_service.release.publication_codec -> "
+        "fundamental_service.publication_codec" in failures
+    )
+
+
 @pytest.mark.parametrize(
     "module",
     ["source_plan_contracts", "current_preparation", "original_source_plan"],

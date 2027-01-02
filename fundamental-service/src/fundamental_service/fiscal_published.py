@@ -25,7 +25,7 @@ from .fiscal_release_contracts import (
 )
 from .fiscal_projection_storage import read_projection_result
 from .fiscal_statement_policy import fiscal_statement_policy
-from .publication_codec import PublicationManifest
+from .release.publication_codec import PublicationManifest
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
 from .serialization import canonical_bytes
 from .snapshots import SnapshotError

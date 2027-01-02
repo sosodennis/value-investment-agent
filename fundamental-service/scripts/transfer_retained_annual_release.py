@@ -54,7 +54,7 @@ from fundamental_service.original_preparation import (
 )
 from fundamental_service.parser_action_identity import ParserBuildChecks
 from fundamental_service.sec_source import SecRequestPolicy
-from fundamental_service.publication_codec import verify_publication_pair
+from fundamental_service.release.publication_codec import verify_publication_pair
 from fundamental_service.parser_action_contracts import read_action_result
 from fundamental_service.release_runner import DataReleaseContentReportV1
 from fundamental_service.replay import ArtifactRecordV1

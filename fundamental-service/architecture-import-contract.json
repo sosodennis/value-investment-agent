@@ -43,20 +43,32 @@
   ],
   "forbidden_edges": [
     {
-      "source": "fundamental_service.contracts",
+      "source": "fundamental_service.accounting_roles",
       "target": "fundamental_service.arelle_parser"
     },
     {
-      "source": "fundamental_service.accounting_roles",
-      "target": "fundamental_service.arelle_parser"
+      "source": "fundamental_service.application.service",
+      "target": "fundamental_service.publication_codec"
+    },
+    {
+      "source": "fundamental_service.automatic_mapping_evidence",
+      "target": "fundamental_service.automatic_mapping"
     },
     {
       "source": "fundamental_service.award_disclosures",
       "target": "fundamental_service.arelle_parser"
     },
     {
-      "source": "fundamental_service.parser_output_contracts",
+      "source": "fundamental_service.content_publication",
+      "target": "fundamental_service.snapshots"
+    },
+    {
+      "source": "fundamental_service.contracts",
       "target": "fundamental_service.arelle_parser"
+    },
+    {
+      "source": "fundamental_service.data_releases",
+      "target": "fundamental_service.publication_codec"
     },
     {
       "source": "fundamental_service.equity_coverage",
@@ -67,16 +79,16 @@
       "target": "fundamental_service.empty_award_coverage_runner"
     },
     {
-      "source": "fundamental_service.content_publication",
-      "target": "fundamental_service.snapshots"
-    },
-    {
-      "source": "fundamental_service.quarterly_capital_fact_set",
-      "target": "fundamental_service.quarterly_mapping"
+      "source": "fundamental_service.fiscal_admission_history",
+      "target": "fundamental_service.metadata"
     },
     {
       "source": "fundamental_service.fiscal_candidate_preparation",
       "target": "fundamental_service.fiscal_projection_builder"
+    },
+    {
+      "source": "fundamental_service.fiscal_parser_evidence",
+      "target": "fundamental_service.ingestion"
     },
     {
       "source": "fundamental_service.fiscal_projection_builder",
@@ -87,36 +99,52 @@
       "target": "fundamental_service.fiscal_releases"
     },
     {
-      "source": "fundamental_service.fiscal_source_validation",
-      "target": "fundamental_service.source_acquisition"
+      "source": "fundamental_service.fiscal_published",
+      "target": "fundamental_service.publication_codec"
     },
     {
-      "source": "fundamental_service.fiscal_source_closure",
-      "target": "fundamental_service.fiscal_parser_evidence"
+      "source": "fundamental_service.fiscal_release_recovery",
+      "target": "fundamental_service.publication_codec"
     },
     {
-      "source": "fundamental_service.fiscal_parser_evidence",
-      "target": "fundamental_service.ingestion"
+      "source": "fundamental_service.fiscal_releases",
+      "target": "fundamental_service.publication_codec"
     },
     {
       "source": "fundamental_service.fiscal_source_closure",
       "target": "fundamental_service.fiscal_discovery"
     },
     {
-      "source": "fundamental_service.fiscal_admission_history",
-      "target": "fundamental_service.metadata"
+      "source": "fundamental_service.fiscal_source_closure",
+      "target": "fundamental_service.fiscal_parser_evidence"
     },
     {
-      "source": "fundamental_service.data_releases",
-      "target": "fundamental_service.publication_codec"
+      "source": "fundamental_service.fiscal_source_validation",
+      "target": "fundamental_service.source_acquisition"
     },
     {
       "source": "fundamental_service.mapping_computation",
       "target": "fundamental_service.automatic_mapping"
     },
     {
-      "source": "fundamental_service.automatic_mapping_evidence",
-      "target": "fundamental_service.automatic_mapping"
+      "source": "fundamental_service.parser_output_contracts",
+      "target": "fundamental_service.arelle_parser"
+    },
+    {
+      "source": "fundamental_service.persistence_recovery",
+      "target": "fundamental_service.publication_codec"
+    },
+    {
+      "source": "fundamental_service.quarterly_capital_fact_set",
+      "target": "fundamental_service.quarterly_mapping"
+    },
+    {
+      "source": "fundamental_service.release.publication_codec",
+      "target": "fundamental_service.publication_codec"
+    },
+    {
+      "source": "fundamental_service.release_runner",
+      "target": "fundamental_service.publication_codec"
     }
   ],
   "main_baseline_commit": "cfc1fcea411d104ab2cc6e1efdbeb0ac749f4f87",
