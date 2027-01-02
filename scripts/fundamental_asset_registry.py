@@ -93,6 +93,10 @@ ANNUAL_TAXONOMY_BASE = tuple(
     for part in (1, 2)
 )
 ANNUAL_TAXONOMY_DELTA = f"{ANNUAL_FIXTURES}/issue522-ecd-taxonomy-resource-delta.json"
+EQUITY_RECONCILIATION = "fundamental-service/tests/fixtures/equity-reconciliation"
+ISSUE613_ORACLE = f"{EQUITY_RECONCILIATION}/issue613-seen-oracle.json"
+ISSUE613_ACCEPTANCE = "docs/acceptance/issue-613-acceptance.md"
+ISSUE613_RUNTIME = "docs/acceptance/issue-613-runtime.json"
 AUTOMATIC_ADMISSION = "fundamental-service/tests/fixtures/automatic-admission"
 CYD_DELTA = f"{AUTOMATIC_ADMISSION}/issue602-cyd-taxonomy-resource-delta.json"
 ISSUE602_ORACLE = f"{AUTOMATIC_ADMISSION}/issue602-oracle.json"
@@ -2240,6 +2244,65 @@ def annual_statement_references(root: Path, blobs: dict[str, str]) -> dict[str, 
     return refs
 
 
+def equity_reconciliation_references(
+    root: Path, blobs: dict[str, str]
+) -> dict[str, dict]:
+    """Bind the frozen #613 independent oracle to its accepted evidence only.
+
+    The oracle deliberately excludes production selectors and arithmetic helpers.  Its
+    consumer is the accepted #613 review/runtime evidence, so this function must not
+    manufacture a runtime or test consumer from a basename match.
+    """
+    if ISSUE613_ORACLE not in blobs:
+        if any(path.startswith(f"{EQUITY_RECONCILIATION}/") for path in blobs):
+            raise ValueError("absent issue613 oracle")
+        return {}
+    raw = (root / ISSUE613_ORACLE).read_bytes()
+    expected_sha = "873e10fbbe8d4e7c20fc9600f87b76b104b3f2b245057b16c5a090a0105c897f"
+    if sha256(raw) != expected_sha:
+        raise ValueError("issue613 oracle bytes or SHA differs")
+    if blobs[ISSUE613_ORACLE] != "d21871aa3cf412958769fdd6a4b4884d4793d795":
+        raise ValueError("issue613 oracle Git blob differs")
+    oracle = json.loads(raw)
+    expected_cases = {
+        "tesla_fy2023",
+        "tesla_fy2024",
+    }
+    if (
+        oracle.get("protocol") != "statement-equity-independent-oracle-v1"
+        or oracle.get("frozen_before_production_rules") is not True
+        or oracle.get("source_oracle_sha256")
+        != "f10872ee5da18622b319431a4a84126ea94e1fbd26737c725a70b2d89e45fad6"
+        or {case.get("case_id") for case in oracle.get("cases", [])} != expected_cases
+    ):
+        raise ValueError("issue613 oracle protocol or case inventory differs")
+    for path in (ISSUE613_ACCEPTANCE, ISSUE613_RUNTIME):
+        if not (root / path).is_file():
+            raise ValueError(f"missing issue613 accepted evidence: {path}")
+    return {
+        ISSUE613_ORACLE: {
+            "status": "evidence",
+            "owner": "Fundamental Service statement equity reconciliation (#613 independent review)",
+            "consumer_paths": [ISSUE613_ACCEPTANCE, ISSUE613_RUNTIME],
+            "protocol": oracle["protocol"],
+            "case_ids": sorted(expected_cases),
+            "source_oracle_sha256": oracle["source_oracle_sha256"],
+            "frozen_before_production_rules": True,
+            "rationale": "The accepted #613 review binds this frozen independent Decimal oracle. Production selectors, arithmetic helpers and release inputs explicitly exclude it.",
+            "required_replay": "Preserve the frozen oracle and #613 acceptance/runtime receipts, then verify protocol, case inventory and bytes before any relocation; no production comparator is claimed.",
+            "recovery_locator": {
+                "revision": git(root, "rev-parse", "HEAD").strip(),
+                "path": ISSUE613_ORACLE,
+            },
+            "negative_controls": [
+                "missing file",
+                "same-length content mutation",
+                "wrong protocol or case identity",
+            ],
+        }
+    }
+
+
 def manifest_inputs(
     root: Path,
     prefix: str,
@@ -2476,6 +2539,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     public_sources = public_source_references(root, blobs)
     source_coverage = source_coverage_references(root, blobs)
     annual_statements = annual_statement_references(root, blobs)
+    equity_reconciliation = equity_reconciliation_references(root, blobs)
     automatic_admission = automatic_admission_references(root, blobs)
     development_trust_roots = development_trust_root_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
@@ -2537,6 +2601,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         public_source = public_sources.get(path)
         coverage = source_coverage.get(path)
         annual = annual_statements.get(path)
+        equity = equity_reconciliation.get(path)
         admission = automatic_admission.get(path)
         trust_root = development_trust_roots.get(path)
         provider_test = provider_oracle.get("test_ref") if provider_oracle else None
@@ -2620,6 +2685,9 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             status = annual["status"]
             rationale = annual["rationale"]
             manifests.update(annual.get("manifest_paths", ()))
+        if equity:
+            status = equity["status"]
+            rationale = equity["rationale"]
         if admission:
             status = admission["status"]
             rationale = admission["rationale"]
@@ -2678,6 +2746,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             )
             | (set(admission.get("consumer_paths", ())) if admission else set())
             | (set(trust_root.get("consumer_paths", ())) if trust_root else set())
+            | (set(equity.get("consumer_paths", ())) if equity else set())
         )
         assets.append(
             {
@@ -2698,6 +2767,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                     if coverage
                     else annual["owner"]
                     if annual
+                    else equity["owner"]
+                    if equity
                     else admission["owner"]
                     if admission
                     else trust_root["owner"]
@@ -2731,6 +2802,10 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 "rationale": rationale,
             }
         )
+        if equity:
+            assets[-1]["equity_reconciliation_evidence"] = equity
+            assets[-1]["recovery_locator"] = equity["recovery_locator"]
+            assets[-1]["required_replay"] = equity["required_replay"]
         if historical:
             assets[-1]["historical_loader_evidence"] = historical
             assets[-1]["recovery_locator"] = {

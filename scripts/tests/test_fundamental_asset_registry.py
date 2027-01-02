@@ -23,6 +23,7 @@ from scripts.fundamental_asset_registry import (
     packaged_resource_references,
     qualification_resources,
     quarterly_fixture_references,
+    equity_reconciliation_references,
     sha256,
     verifier_tool_reads,
 )
@@ -1046,3 +1047,50 @@ def test_annual_statements_rejects_a_changed_base_fragment(tmp_path):
     base.write_bytes(raw.replace(b"fbcd82", b"0bcd82", 1))
     with pytest.raises(ValueError, match="annual taxonomy base manifest hash differs"):
         registry.annual_statement_references(tmp_path, blobs)
+
+
+def test_issue613_oracle_is_evidence_only_and_binds_frozen_review():
+    root = Path(__file__).resolve().parents[2]
+    refs = equity_reconciliation_references(
+        root, asset_registry.git_blobs(root, "HEAD")
+    )
+    oracle = refs[asset_registry.ISSUE613_ORACLE]
+    assert oracle["status"] == "evidence"
+    assert oracle["consumer_paths"] == [
+        asset_registry.ISSUE613_ACCEPTANCE,
+        asset_registry.ISSUE613_RUNTIME,
+    ]
+    assert oracle["protocol"] == "statement-equity-independent-oracle-v1"
+    assert oracle["frozen_before_production_rules"] is True
+    assert oracle["case_ids"] == [
+        "tesla_fy2023",
+        "tesla_fy2024",
+    ]
+    assert "no production comparator" in oracle["required_replay"]
+
+
+@pytest.mark.parametrize("mutation", ["missing", "tamper", "wrong_protocol"])
+def test_issue613_oracle_rejects_mutated_evidence(tmp_path, mutation):
+    root = Path(__file__).resolve().parents[2]
+    path = asset_registry.ISSUE613_ORACLE
+    for relative in (
+        path,
+        asset_registry.ISSUE613_ACCEPTANCE,
+        asset_registry.ISSUE613_RUNTIME,
+    ):
+        destination = tmp_path / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(root / relative, destination)
+    blobs = {path: "d21871aa3cf412958769fdd6a4b4884d4793d795"}
+    if mutation == "missing":
+        (tmp_path / path).unlink()
+        blobs = {f"{asset_registry.EQUITY_RECONCILIATION}/other.json": "other"}
+    elif mutation == "tamper":
+        raw = (tmp_path / path).read_bytes()
+        (tmp_path / path).write_bytes(raw[:-1] + (b" " if raw[-1:] != b" " else b"!"))
+    else:
+        raw = json.loads((tmp_path / path).read_bytes())
+        raw["protocol"] = "wrong-v1"
+        (tmp_path / path).write_bytes(canonical_json(raw))
+    with pytest.raises(ValueError, match="issue613 oracle|absent"):
+        equity_reconciliation_references(tmp_path, blobs)
