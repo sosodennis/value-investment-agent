@@ -92,6 +92,16 @@ ANNUAL_TAXONOMY_BASE = tuple(
     for part in (1, 2)
 )
 ANNUAL_TAXONOMY_DELTA = f"{ANNUAL_FIXTURES}/issue522-ecd-taxonomy-resource-delta.json"
+AUTOMATIC_ADMISSION = "fundamental-service/tests/fixtures/automatic-admission"
+CYD_DELTA = f"{AUTOMATIC_ADMISSION}/issue602-cyd-taxonomy-resource-delta.json"
+ISSUE602_ORACLE = f"{AUTOMATIC_ADMISSION}/issue602-oracle.json"
+ISSUE602_ACCEPTANCE = "docs/acceptance/issue-602-acceptance.md"
+ISSUE602_SOURCE_USE = "fundamental-service/docs/source-use-coverage.md"
+ISSUE507_CORE = "fundamental-service/scripts/issue_507_dts_evidence_core.py"
+ISSUE507_BUILDER = "fundamental-service/scripts/rebuild_taxonomy_cache.py"
+ISSUE507_COMMAND = "docs/acceptance/issue-507-evidence/cache-builder-command.json"
+ISSUE507_QUALIFICATION = "docs/acceptance/issue-507-evidence/qualification-impact.json"
+ISSUE602_FREEZE_REVISION = "2d6bf3e0f2c2f5d5fa05228270b99752d6765fad"
 CASH_EXPORTER = "fundamental-service/scripts/export_independent_cash_continuation.py"
 CASH_TEST = "fundamental-service/tests/test_cash_continuation_caller.py"
 CASH_TEST_NODE = "test_verified_source_refusal_does_not_claim_independent_cash_coverage"
@@ -1714,6 +1724,260 @@ def source_coverage_references(root: Path, blobs: dict[str, str]) -> dict[str, d
     return refs
 
 
+def automatic_admission_references(
+    root: Path, blobs: dict[str, str]
+) -> dict[str, dict]:
+    """Bind the #507 CYD delta reader and #602's accepted oracle evidence."""
+    paths = (CYD_DELTA, ISSUE602_ORACLE)
+    present = [path for path in paths if path in blobs]
+    if not present:
+        return {}
+    if len(present) != len(paths):
+        raise ValueError("the #602 automatic-admission fixture pair is incomplete")
+    required = (
+        ISSUE507_CORE,
+        ISSUE507_BUILDER,
+        ISSUE507_COMMAND,
+        ISSUE507_QUALIFICATION,
+        ISSUE602_ACCEPTANCE,
+        ISSUE602_SOURCE_USE,
+    )
+    if missing := set(required) - blobs.keys():
+        raise ValueError(
+            f"missing #602 automatic-admission evidence: {sorted(missing)}"
+        )
+
+    delta_raw = (root / CYD_DELTA).read_bytes()
+    delta = json.loads(delta_raw)
+    base_paths = tuple(item["path"] for item in delta["base_manifests"])
+    expected_base_paths = tuple(
+        f"{ANNUAL_FIXTURES}/issue494-sec-taxonomy-resources-part-{part}.json"
+        for part in (1, 2)
+    )
+    if (
+        delta["protocol"] != "arelle-taxonomy-cache-delta-v1"
+        or base_paths != expected_base_paths
+        or len(delta["resources"]) != 2
+        or len({item["uri"] for item in delta["resources"]}) != 2
+    ):
+        raise ValueError("#602 CYD delta identities or base lineage differ")
+    for pin in delta["base_manifests"]:
+        base_path = root / pin["path"]
+        if (
+            not base_path.is_file()
+            or sha256(base_path.read_bytes()) != pin["sha256"]
+            or blobs.get(pin["path"])
+            != git(root, "rev-parse", f"HEAD:{pin['path']}").strip()
+        ):
+            raise ValueError(f"#602 CYD base manifest pin differs: {pin['path']}")
+    base_resources = sum(
+        len(json.loads((root / path).read_bytes())["resources"]) for path in base_paths
+    )
+    if base_resources != 3229:
+        raise ValueError("#602 CYD base resource count differs")
+
+    core = ast.parse((root / ISSUE507_CORE).read_text())
+    reader_function = next(
+        (
+            node
+            for node in core.body
+            if isinstance(node, ast.FunctionDef) and node.name == "_load_resource_pins"
+        ),
+        None,
+    )
+    delta_path_node = next(
+        (
+            node
+            for node in core.body
+            if isinstance(node, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id == "DELTA_MANIFEST_PATH"
+                for target in node.targets
+            )
+        ),
+        None,
+    )
+    if reader_function is None or delta_path_node is None:
+        raise ValueError("#507 CYD resource reader contract is missing")
+    delta_path_literals = strings(delta_path_node.value)
+    if not any(value.endswith(CYD_DELTA) for value in delta_path_literals):
+        raise ValueError("#507 CYD resource reader points at a different fixture")
+    byte_read = next(
+        (
+            node
+            for node in ast.walk(reader_function)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "read_bytes"
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "DELTA_MANIFEST_PATH"
+        ),
+        None,
+    )
+    delta_load = next(
+        (
+            node
+            for node in ast.walk(reader_function)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "load_delta_manifest"
+        ),
+        None,
+    )
+    if byte_read is None or delta_load is None:
+        raise ValueError("#507 reader does not hash and load the exact CYD delta")
+    constants = {
+        target.id: ast.literal_eval(node.value)
+        for node in core.body
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant)
+        for target in node.targets
+        if isinstance(target, ast.Name)
+    }
+    if (
+        constants.get("EXPECTED_BASE_CACHE_SHA256") != delta["base_cache_sha256"]
+        or constants.get("EXPECTED_CACHE_SHA256") != delta["cache_sha256"]
+    ):
+        raise ValueError("#507 CYD cache output pins differ from the fixture")
+    command = json.loads((root / ISSUE507_COMMAND).read_bytes())
+    argv = command["command"]
+    if (
+        command["exit_code"] != 0
+        or command["stdout"].strip() != delta["cache_sha256"]
+        or command["container_network"] != "none"
+        or argv.count("--delta-manifest") != 1
+        or argv[argv.index("--delta-manifest") + 1] != CYD_DELTA
+        or tuple(
+            argv[index + 1]
+            for index, item in enumerate(argv[:-1])
+            if item == "--base-manifest"
+        )
+        != expected_base_paths
+        or "--allow-network" in argv
+    ):
+        raise ValueError(
+            "retained #507 cache-builder receipt does not bind the CYD delta"
+        )
+    qualification = json.loads((root / ISSUE507_QUALIFICATION).read_bytes())
+    if (
+        qualification["new_qualification_required"] is not True
+        or qualification["qualification_id"] != "issue662-original31b-execution-v1"
+        or Path(CYD_DELTA).name not in qualification["unchanged_source_resources"]
+        or qualification["parser_resource_cache_sha256"] != delta["cache_sha256"]
+    ):
+        raise ValueError(
+            "retained #507 qualification impact does not bind the CYD delta"
+        )
+    delta_reference = {
+        "status": "replay/qualification",
+        "owner": "Fundamental Service SEC taxonomy evidence (#507)",
+        "consumer_paths": [
+            ISSUE507_CORE,
+            ISSUE507_BUILDER,
+            ISSUE507_COMMAND,
+            ISSUE507_QUALIFICATION,
+        ],
+        "loader_evidence": {
+            "path": ISSUE507_CORE,
+            "function": reader_function.name,
+            "line": byte_read.lineno,
+            "delta_loader": "rebuild_taxonomy_cache.load_delta_manifest",
+            "delta_loader_line": delta_load.lineno,
+            "base_paths": list(base_paths),
+            "base_resource_count": base_resources,
+            "delta_resource_count": len(delta["resources"]),
+            "resource_count": base_resources + len(delta["resources"]),
+            "base_cache_sha256": delta["base_cache_sha256"],
+            "cache_sha256": delta["cache_sha256"],
+            "resources": delta["resources"],
+        },
+        "manifest_evidence": [
+            {"path": path, "sha256": sha256((root / path).read_bytes())}
+            for path in (*base_paths, CYD_DELTA)
+        ],
+        "manifest_paths": [
+            *base_paths,
+            CYD_DELTA,
+            ISSUE507_COMMAND,
+            ISSUE507_QUALIFICATION,
+        ],
+        "verifier_evidence": [
+            {
+                "path": ISSUE507_COMMAND,
+                "exit_code": 0,
+                "stdout": command["stdout"].strip(),
+            },
+            {
+                "path": ISSUE507_QUALIFICATION,
+                "qualification_id": qualification["qualification_id"],
+                "qualification_resource_sha256": qualification[
+                    "qualification_resource_sha256"
+                ],
+                "execution_source_count": qualification["execution_source_count"],
+            },
+        ],
+        "recovery_locator": {
+            "revision": git(root, "rev-parse", "HEAD").strip(),
+            "path": CYD_DELTA,
+        },
+        "required_replay": (
+            "Run the #507 resource reader and offline cache builder with the retained #507 cache. "
+            "Require the pinned two-resource delta and final cache SHA-256."
+        ),
+        "rationale": (
+            "The #507 evidence reader loads this exact delta, and its offline builder and "
+            "qualification-impact receipt bind the resulting cache and resource hashes."
+        ),
+    }
+
+    acceptance = (root / ISSUE602_ACCEPTANCE).read_text()
+    source_use = (root / ISSUE602_SOURCE_USE).read_text()
+    acceptance_link = f"../../{ISSUE602_ORACLE}"
+    source_use_link = (
+        f"../tests/fixtures/automatic-admission/{Path(ISSUE602_ORACLE).name}"
+    )
+    if (
+        acceptance_link not in acceptance
+        or "Production never loads this oracle." not in acceptance
+        or source_use_link not in source_use
+    ):
+        raise ValueError("#602 independent oracle acceptance links or scope differ")
+    frozen_blobs = git_blobs(root, ISSUE602_FREEZE_REVISION)
+    oracle_blob = blobs[ISSUE602_ORACLE]
+    if frozen_blobs.get(ISSUE602_ORACLE) != oracle_blob:
+        raise ValueError("#602 oracle differs from its frozen source revision")
+    oracle_reference = {
+        "status": "evidence",
+        "owner": "Fundamental Service independent numerical oracle (#602)",
+        "consumer_paths": [ISSUE602_ACCEPTANCE, ISSUE602_SOURCE_USE],
+        "manifest_paths": [],
+        "production_or_test_consumer": False,
+        "accepted_evidence": [
+            {
+                "kind": "pre-implementation freeze",
+                "url": "https://github.com/sosodennis/value-investment-agent/issues/602#issuecomment-7404419376",
+            },
+            {
+                "kind": "final acceptance and independent Decimal review",
+                "url": "https://github.com/sosodennis/value-investment-agent/issues/602#issuecomment-7409180516",
+            },
+        ],
+        "recovery_locator": {
+            "revision": ISSUE602_FREEZE_REVISION,
+            "path": ISSUE602_ORACLE,
+            "blob": oracle_blob,
+        },
+        "required_replay": (
+            "Preserve the exact frozen oracle bytes and the #602 accepted report. "
+            "No current comparator is tracked, so do not claim a current test or replay consumer."
+        ),
+        "rationale": (
+            "The #602 acceptance and independent review use this fixed source and Decimal "
+            "oracle. Production does not load it, and no current comparator is claimed."
+        ),
+    }
+    return {CYD_DELTA: delta_reference, ISSUE602_ORACLE: oracle_reference}
+
+
 def annual_statement_references(root: Path, blobs: dict[str, str]) -> dict[str, dict]:
     """Record annual fixture reads with the existing taxonomy and oracle pins."""
     if not any(path.startswith(f"{ANNUAL_FIXTURES}/") for path in blobs):
@@ -2085,6 +2349,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
     public_sources = public_source_references(root, blobs)
     source_coverage = source_coverage_references(root, blobs)
     annual_statements = annual_statement_references(root, blobs)
+    automatic_admission = automatic_admission_references(root, blobs)
     installed_resources = packaged_resource_references(root, blobs)
     historical_resources = historical_qualification_resources(root, blobs)
     if by_resource.keys() & historical_resources.keys():
@@ -2144,6 +2409,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
         public_source = public_sources.get(path)
         coverage = source_coverage.get(path)
         annual = annual_statements.get(path)
+        admission = automatic_admission.get(path)
         provider_test = provider_oracle.get("test_ref") if provider_oracle else None
         quarterly_test = quarterly["test_ref"] if quarterly else None
         if quarterly_test:
@@ -2225,6 +2491,10 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
             status = annual["status"]
             rationale = annual["rationale"]
             manifests.update(annual.get("manifest_paths", ()))
+        if admission:
+            status = admission["status"]
+            rationale = admission["rationale"]
+            manifests.update(admission.get("manifest_paths", ()))
         if quarterly and path != QUARTERLY_MANIFEST:
             manifests.add(QUARTERLY_MANIFEST)
         if quarterly_test and status == "test":
@@ -2274,6 +2544,7 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 if quarterly_guide
                 else set()
             )
+            | (set(admission.get("consumer_paths", ())) if admission else set())
         )
         assets.append(
             {
@@ -2294,6 +2565,8 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                     if coverage
                     else annual["owner"]
                     if annual
+                    else admission["owner"]
+                    if admission
                     else "Fundamental Service"
                 ),
                 "blob": blobs[path],
@@ -2305,7 +2578,11 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 "loader_evidence": loader_path,
                 "test_evidence": sorted(test_paths),
                 "package_data_evidence": PROJECT if packaged else None,
-                "manifest_evidence": sorted(manifests),
+                "manifest_evidence": sorted(
+                    manifests | set(admission.get("manifest_paths", ()))
+                    if admission
+                    else manifests
+                ),
                 "verifier_evidence": verifier_reads,
                 "ci_evidence": WORKFLOW if loader_path or test_paths else None,
                 "ledger_disposition": ledger.get(path, {}).get("disposition"),
@@ -2391,6 +2668,10 @@ def build_registry(root: Path, baseline: str, guidance_baseline: str) -> dict:
                 assets[-1]["test_refs"] = annual["test_refs"]
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
             assets[-1]["required_replay"] = annual["required_replay"]
+        if admission:
+            assets[-1]["automatic_admission_evidence"] = admission
+            assets[-1]["recovery_locator"] = admission["recovery_locator"]
+            assets[-1]["required_replay"] = admission["required_replay"]
         if quarterly or quarterly_guide:
             assets[-1]["recovery_locator"] = {"revision": target, "path": path}
         if quarterly:
