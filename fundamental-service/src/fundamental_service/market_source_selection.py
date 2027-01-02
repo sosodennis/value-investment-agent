@@ -7,7 +7,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
 
 from .contracts import MarketPolicyInputsV1, TraceV1
-from .macro_series import MacroSeriesVintageV1, select_macro_vintage
+from .capabilities.source.api import MacroSeriesVintageV1, select_macro_vintage
 from .market_reference_selection import (
     IssuerMarketReferenceSelectionV1,
     MarketReferenceSelectionError,

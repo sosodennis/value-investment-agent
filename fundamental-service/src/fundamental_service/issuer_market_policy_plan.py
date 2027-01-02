@@ -22,7 +22,7 @@ from pydantic import (
 from .classification_crosswalk import IndustryCrosswalkEvidenceV1
 from .issuer_classification import IssuerClassificationEvidence
 from .issuer_country_crosswalk import IssuerCountryCrosswalkEvidenceV1
-from .market_reference import ReferenceMetric
+from .capabilities.source.api import ReferenceMetric
 from .market_reference_selection import (
     IssuerMarketReferencePlanV1,
     MarketReferenceSelectionPolicyV1,

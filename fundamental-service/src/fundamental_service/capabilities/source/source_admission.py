@@ -9,12 +9,12 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ...macro_series import (
+from .providers.macro_series import (
     MacroSeriesProviderPort,
     MacroSeriesVintageV1,
     reproduce_macro_vintage,
 )
-from ...market_reference import (
+from .providers.market_reference import (
     MarketReferenceProviderPort,
     MarketReferenceVintageV1,
     ReferenceMetric,

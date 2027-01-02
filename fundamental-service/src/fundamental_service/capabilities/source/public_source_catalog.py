@@ -3,10 +3,10 @@
 from urllib.parse import urlsplit
 
 from ...contracts import SourceRole
-from ...damodaran_source import damodaran_reference_profile
-from ...bea_source import BEA_CURRENT_GDP_URI
+from .providers.damodaran_source import damodaran_reference_profile
+from .providers.bea_source import BEA_CURRENT_GDP_URI
 from ...snapshots import SnapshotError
-from ...sofr_source import (
+from .providers.sofr_source import (
     NEW_YORK_FED_SOFR_PROFILE,
     NewYorkFedSofrVintageProvider,
     sofr_request_date,
@@ -19,7 +19,7 @@ from .source_capture import (
     ReproducedMacroCaptureProfile,
     RetainedAvailabilityCaptureProfile,
 )
-from ...treasury_source import (
+from .providers.treasury_source import (
     ALFRED_TREASURY_PROFILE,
     TREASURY_PROFILE,
     TREASURY_SERIES,

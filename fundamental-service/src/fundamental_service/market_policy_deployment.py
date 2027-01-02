@@ -15,8 +15,10 @@ from .data_releases import (
     DataReleaseError,
     DataReleaseTrustRootsV1,
 )
-from .macro_series import MacroSeriesProviderPort
-from .market_reference import MarketReferenceProviderPort
+from .capabilities.source.api import (
+    MacroSeriesProviderPort,
+    MarketReferenceProviderPort,
+)
 from .operations import guard_execution_deadline
 from .policies import PolicyError, PolicyRecordV1, PolicyRegistry, PolicyRepository
 from .quote_providers import QuoteSourceProviderPort

@@ -117,8 +117,10 @@ from ..enterprise_research_api import (
     EnterpriseResearchServiceResultV1,
 )
 from ..quote_providers import QuoteSourceProviderPort
-from ..macro_series import MacroSeriesProviderPort
-from ..market_reference import MarketReferenceProviderPort
+from ..capabilities.source.api import (
+    MacroSeriesProviderPort,
+    MarketReferenceProviderPort,
+)
 from ..capabilities.source.api import (
     SourceAdmissionV1,
     SourceUsePolicyV1,
