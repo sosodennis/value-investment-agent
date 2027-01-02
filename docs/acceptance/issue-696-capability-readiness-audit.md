@@ -1,5 +1,31 @@
 # #696 capability boundary and #505 readiness audit
 
+## Current production start gate
+
+This section is the canonical machine-readable predicate for starting `#505`
+production market-priced implementation. A production start is permitted only
+when every row below is `GO` in a fresh receipt for the selected issuer/model/
+cutoff. `CONDITIONAL` and `NO-GO` are hard stops.
+
+```json
+{
+  "predicate": "fundamental-505-production-market-priced-v1",
+  "decision": "NO-GO",
+  "hard_gates": [
+    {"id": "quote_source_use", "status": "NO-GO", "owner": "#503", "missing": ["service_workspace_intended_use_terms", "quote_bytes", "as_of", "available_at", "captured_at", "cutoff_witness", "admission_receipt"], "next_action": "supply an already-authorized source-use artifact and retained quote evidence", "stop": "do not search general markets or start production implementation"},
+    {"id": "selected_model_capital_roles", "status": "CONDITIONAL", "owner": "#499 / selected model owner", "missing": ["model-specific consumed-role map", "admitted evidence for every consumed role"], "next_action": "freeze the selected model input contract and admit its actual roles", "stop": "do not use global claims coverage or assume unused roles are consumed"},
+    {"id": "whole_bridge_decimal_oracle", "status": "NO-GO", "owner": "calculation owner", "missing": ["real released EV-to-equity-to-per-share oracle"], "next_action": "bind an independent Decimal oracle to a real released artifact", "stop": "no verified per-share production claim"},
+    {"id": "release_qualification_and_workspace", "status": "CONDITIONAL", "owner": "release/Workspace owners", "missing": ["selected production artifact replay", "Workspace readback for selected result"], "next_action": "replay the selected release through Service/Core/Workspace", "stop": "no production release until same-tree evidence is verified"}
+  ],
+  "test_only_solver": {"status": "GO", "merge_sha": "f3cd2862f88cf8b8236fed6a63d9cd591e7dd269", "receipt": "#505 issue comment 8302557818"},
+  "production_start": false
+}
+```
+
+The predicate deliberately treats the test-only solver as independent from the
+production quote gate. Asset-registry completeness is evidence for lifecycle
+coverage and cannot satisfy any product hard gate.
+
 Audit baseline is main `1b8c622644fe961341daddaa893bbced6f35deac`. This artifact separates repository and test evidence from product evidence. The asset registry is complete, but that fact does not close the product capability boundaries or start #505.
 
 ## Reproducible baseline checks
@@ -14,7 +40,7 @@ All commands ran from `/tmp/issue696-capability-readiness-audit`.
 | `fundamental-service/.venv/bin/python -B -m pytest -p no:cacheprovider -q fundamental-service/tests/test_provisional_preparation_gate.py` | exit 0, 17 passed |
 | `gh api repos/sosodennis/value-investment-agent/branches/main/protection --jq ...` | exit 0, `enforce_admins=true`, `strict=true`, ten required contexts including service contract and architecture gates |
 
-The latest main Contract Gates run for merge `1b8c622644fe961341daddaa893bbced6f35deac` is [53264333134](https://github.com/sosodennis/value-investment-agent/actions/runs/53264333134). It passed and reused verified-tree evidence, with `fundamental-service-serial` skipped. This is delivery evidence for that tree, not a substitute for product-specific acceptance.
+The latest main Contract Gates run for merge `2319c824fc629056d53344481767fdbefd3db068` is [53272494333](https://github.com/sosodennis/value-investment-agent/actions/runs/53272494333). It passed and reused verified-tree evidence, with `fundamental-service-serial` skipped. This is delivery evidence for that tree, not a substitute for product-specific acceptance.
 
 ## Capability matrix
 
@@ -30,7 +56,7 @@ The latest main Contract Gates run for merge `1b8c622644fe961341daddaa893bbced6f
 | #500 partial/refusal acceptance | CONDITIONAL | `docs/acceptance/issue-500-acceptance.md`, CVR current-debt and partial scenario receipts, registry unknown `0` | A single current formal artifact proving numeric scenario, assumptions, sensitivity and Workspace readback is not attached to this audit | Preserve CVR partial/refusal as the next product artifact owner action | Do not close #500 or upgrade conditional evidence to verified |
 | #503 quote and market-use policy | NO-GO | #503 remains OPEN. Massive free individual terms do not cover Service/Workspace and no admitted Dec-24 payload is retained | Approved intended-use terms, cutoff-bound quote bytes and admission policy | #503 owner admits a lawful source/policy or records a durable refusal | No market-priced result or quote-sensitive dilution release |
 | #499 claims coverage | CONDITIONAL for selected models, NO-GO for any model that consumes missing claims | #499 remains OPEN and its owner notes claims are model-dependent; #500 CVR still lacks issuer-wide complete claims | Exact #505 model input contract must identify which capital claims it consumes and prove those roles | #499 owner maps the selected solver inputs to admitted capital evidence | Do not impose global #499 coverage when unused, and do not claim evidence that the selected model consumes |
-| #505 test-only fixed-target solver | CONDITIONAL, not started | #505 issue explicitly permits a fixed labeled target with one unknown parameter, residual and forward replay | No implementation/test artifact currently proves bounded solver behavior on the existing typed contract | Create a separate bounded Goal for fixed-target solver characterization using synthetic labeled inputs | Keep it test-only and separate from market-priced output |
+| #505 test-only fixed-target solver | GO | PR #761 merge `f3cd2862f88cf8b8236fed6a63d9cd591e7dd269`, typed input/artifact contracts, Decimal oracle and 93 focused merge-tree tests | No production release claim is attached to this test-only artifact | Keep solver test-only and preserve its refusal/assumption semantics | Do not infer production market readiness |
 | #505 production market-priced output | NO-GO | #503 quote policy is unavailable, and #505 requires eligible quote plus model-consumed capital evidence | Admitted quote source/policy and the selected model's required capital evidence | Re-audit after #503 and selected #499 roles are admitted | Do not start production market-priced implementation |
 
 ## Readiness decision
