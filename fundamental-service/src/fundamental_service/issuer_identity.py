@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Literal
 from .contracts import IdentityResolutionRequestV1, IdentityV1
 
 if TYPE_CHECKING:
-    from .arelle_parser import ParsedXbrlFactV1
+    from .parser_output_contracts import ParsedXbrlFactV1
 
 ORIGINAL_IDENTITY_CONCEPTS = frozenset(
     {

@@ -114,7 +114,7 @@ from .quote_capture import quote_preparation_source_adapter
 from .release_runner import DataReleaseCanaryRunner
 from .replay import ArtifactPublicationV1
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .source_acquisition import SecAcquisitionUseCase
 from .source_plan_contracts import (
     SOURCE_PREPARATION_PLAN,

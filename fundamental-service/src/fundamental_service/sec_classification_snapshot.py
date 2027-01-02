@@ -19,7 +19,8 @@ from .sec_classification_source import (
     SEC_CLASSIFICATION_SOURCE,
 )
 from .sec_source import SEC_TERMS
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 from .capabilities.source.api import RetainedSourceV1
 
 

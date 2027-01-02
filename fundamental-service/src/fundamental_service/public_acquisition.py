@@ -14,7 +14,8 @@ from .contracts import SourceRole, StrictModel
 from .metadata import PostgresMetadataStore
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import CapturedSource, ContentAddressedStore, SnapshotError
+from .snapshots import CapturedSource, ContentAddressedStore
+from .source_errors import SnapshotError
 from .capabilities.source.api import SourceCaptureRequest
 from .capabilities.source.api import RetainedSourceV1, SourceArtifactV1
 

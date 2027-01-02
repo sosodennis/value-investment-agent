@@ -20,7 +20,7 @@ from fundamental_service.quote_capture import (
     QuoteHttpResponsePort,
     quote_preparation_source_adapter,
 )
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_use_deployment import load_runtime_source_use_policy
 from fundamental_service.yahoo_quote_source import (
     YAHOO_CLOSE_PROFILE,

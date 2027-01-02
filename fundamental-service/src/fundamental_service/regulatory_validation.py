@@ -2,7 +2,7 @@
 
 from .arelle_parser import ArelleParseReportV1
 from .historical_dqc import historical_profile
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .dqc_applicability import DqcFilingContextV1
 from .dqc_rulesets import DQC_V18_CONSTANTS_MARKER, DQC_V18_PROFILE_ID
 from .dqc_resource_packages import V18_PACKAGE_MARKER, V18_PACKAGE_SHA256

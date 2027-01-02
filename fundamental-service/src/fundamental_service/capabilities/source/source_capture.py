@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 from ...contracts import SourceRole
 from .providers.macro_series import MacroSeriesProviderPort, reproduce_macro_vintage
-from ...snapshots import SnapshotError
+from ...source_errors import SnapshotError
 from .source_evidence import RetainedSourceV1
 
 

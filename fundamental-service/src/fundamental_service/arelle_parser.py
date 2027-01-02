@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Any, Literal
 from lxml import etree
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
 
-from .parser_output_contracts import ParsedXbrlFactV1 as ParsedXbrlFactV1
+from . import parser_output_contracts
 from .historical_dqc import (
     HistoricalDqcExecution,
     execution_for,
@@ -506,7 +506,7 @@ class ArelleParseReportV1(BaseModel):
     taxonomy_version: str = Field(min_length=1)
     validation_profile: ArelleValidationProfileV1
     validation_profile_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
-    facts: tuple[ParsedXbrlFactV1, ...] = ()
+    facts: tuple[parser_output_contracts.ParsedXbrlFactV1, ...] = ()
     findings: tuple[ArelleFindingV1, ...] = ()
     finding_codes: tuple[str, ...] = ()
     validation_engines: tuple[str, ...] = ()
@@ -708,7 +708,7 @@ class ArelleParseReportV1(BaseModel):
 
 
 def _sorted_report_items(
-    items: Iterable[ParsedXbrlFactV1 | ArelleFindingV1],
+    items: Iterable[parser_output_contracts.ParsedXbrlFactV1 | ArelleFindingV1],
 ) -> list[bytes]:
     return sorted(
         (canonical_bytes(item.model_dump(mode="json")) for item in items),
@@ -1548,7 +1548,7 @@ def _parse_in_process(
                     "Arelle could not load the filing DTS: "
                     + ", ".join(blocking_model_errors),
                 )
-        facts: list[ParsedXbrlFactV1] = []
+        facts: list[parser_output_contracts.ParsedXbrlFactV1] = []
         fact_digests: dict[int, str] = {}
         for fact in getattr(model, "facts", ()):
             concept = getattr(getattr(fact, "concept", None), "qname", None)
@@ -1604,7 +1604,7 @@ def _parse_in_process(
                 else None
             )
             facts.append(
-                ParsedXbrlFactV1(
+                parser_output_contracts.ParsedXbrlFactV1(
                     concept=str(concept),
                     value=str(getattr(fact, "value", "")),
                     namespace_uri=str(concept.namespaceURI),

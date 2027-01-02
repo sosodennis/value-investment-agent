@@ -19,7 +19,8 @@ from .mapping_input_storage import MappingInputReader
 from .parser_action_evidence import require_parser_action_evidence
 from .sec_source import SEC_TERMS
 from .serialization import sha256_digest
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 
 
 def original_jurisdiction_source(

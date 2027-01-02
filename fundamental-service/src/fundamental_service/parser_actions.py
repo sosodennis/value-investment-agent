@@ -44,7 +44,7 @@ from .regulatory_validation import (
     require_sec_validation_evidence,
 )
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 _LOG = logging.getLogger(__name__)
 

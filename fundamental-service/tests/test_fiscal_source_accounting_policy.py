@@ -56,7 +56,7 @@ from fundamental_service.fiscal_validation_contracts import (
     FiscalValidationCompleteRefusedV1,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from lxml import etree
 from pydantic import TypeAdapter, ValidationError
 

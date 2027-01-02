@@ -26,7 +26,7 @@ from fundamental_service.accounting_fields import (
     extract_accounting_fields,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 from audit_history_study_labels import decode_json
 from plan_history_study_precision import ROOT, DesignError, digest, publish_report

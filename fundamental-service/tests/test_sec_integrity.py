@@ -11,7 +11,8 @@ from fundamental_service.sec_integrity import (
     assess_filing_response,
     extract_referenced_graphics,
 )
-from fundamental_service.snapshots import CapturedSource, SnapshotError
+from fundamental_service.snapshots import CapturedSource
+from fundamental_service.source_errors import SnapshotError
 
 ACCESSION = "0000320193-24-000123"
 BASE_URI = (

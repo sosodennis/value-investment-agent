@@ -12,7 +12,7 @@ from fundamental_service.release.fiscal_release_runtime import (
     FiscalReleaseRuntime,
 )
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 
 def test_expired_release_refuses_before_configuration_or_database_access() -> None:

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from fundamental_service import sec_taxonomy_namespace
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_acquisition import SecAcquisitionUseCase
 from fundamental_service.annual_discovery import AnnualFilingV1
 from fundamental_service.replay import ArtifactStore

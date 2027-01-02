@@ -23,7 +23,8 @@ from fundamental_service.sec_source import (
     _SecResponse,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import CapturedSource, SnapshotError
+from fundamental_service.snapshots import CapturedSource
+from fundamental_service.source_errors import SnapshotError
 from test_original_issuer import ACCEPTED, CAPTURED, DECISION, original
 
 ROOT = Path(__file__).resolve().parents[2]

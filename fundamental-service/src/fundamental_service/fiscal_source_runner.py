@@ -37,7 +37,7 @@ from .process_output import write_stdout
 from .replay import ArtifactPublicationV1
 from .sec_source import SecSourceError, sec_deadline_exceeded
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 class _FiscalCommandOutput(StrictModel):

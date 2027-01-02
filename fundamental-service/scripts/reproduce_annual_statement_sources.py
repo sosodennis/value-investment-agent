@@ -40,11 +40,8 @@ from fundamental_service.sec_source import (
     _SecResponse,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import (
-    CapturedSource,
-    FilesystemContentStore,
-    SnapshotError,
-)
+from fundamental_service.snapshots import CapturedSource, FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 
 DEFAULT_COHORT = (
     Path(__file__).resolve().parents[1]

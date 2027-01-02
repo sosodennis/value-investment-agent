@@ -540,7 +540,7 @@ def test_automatic_runner_reuses_active_release_and_retains_pre_activation_sourc
     from fundamental_service.source_plan_contracts import (
         AutomaticSourcePreparationPlanV1,
     )
-    from fundamental_service.snapshots import SnapshotError
+    from fundamental_service.source_errors import SnapshotError
     from fundamental_service.automatic_mapping import automatic_mapping_policy_digest
     from test_preparation_runner import (
         _fixture,
@@ -742,7 +742,7 @@ def test_consumed_original_revocation_prevents_the_next_release_side_effect(
     from datetime import UTC, datetime
 
     from fundamental_service.operations import ServiceError
-    from fundamental_service.snapshots import SnapshotError
+    from fundamental_service.source_errors import SnapshotError
     from test_automatic_source_preparation import runner_case
     from test_original_preparation import case, execute
 

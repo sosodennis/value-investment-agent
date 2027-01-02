@@ -32,7 +32,7 @@ from .regulatory_validation import (
 )
 from .replay import ArtifactRecordV1
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 def require_current_parser_action_refs(

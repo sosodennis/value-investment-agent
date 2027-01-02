@@ -72,7 +72,7 @@ from fundamental_service.sec_source import (
     sec_deadline_exceeded,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_acquisition import SecAcquisitionUseCase
 from fundamental_service.testsupport import (
     TEST_SERVICE_TOKEN,

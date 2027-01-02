@@ -48,6 +48,53 @@ def test_guard_retains_legacy_marker_and_docker_composition_checks(tmp_path):
     assert any("internal-contract package" in failure for failure in failures)
 
 
+@pytest.mark.parametrize(
+    ("relative_path", "statement", "canonical_statement", "symbol"),
+    [
+        (
+            "src/fundamental_service/consumer.py",
+            "from .snapshots import SnapshotError",
+            "from .source_errors import SnapshotError",
+            "SnapshotError",
+        ),
+        (
+            "tests/test_consumer.py",
+            "from fundamental_service.snapshots import SnapshotError",
+            "from fundamental_service.source_errors import SnapshotError",
+            "SnapshotError",
+        ),
+        (
+            "src/fundamental_service/consumer.py",
+            "from .arelle_parser import ParsedXbrlFactV1",
+            "from .parser_output_contracts import ParsedXbrlFactV1",
+            "ParsedXbrlFactV1",
+        ),
+        (
+            "tests/test_consumer.py",
+            "from fundamental_service.arelle_parser import ParsedXbrlFactV1",
+            "from fundamental_service.parser_output_contracts import ParsedXbrlFactV1",
+            "ParsedXbrlFactV1",
+        ),
+    ],
+)
+def test_guard_rejects_removed_internal_symbol_imports(
+    tmp_path, relative_path, statement, canonical_statement, symbol
+):
+    source = tmp_path / relative_path
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_text(statement + "\n")
+
+    failures = check(tmp_path)
+
+    assert any(
+        "prohibited compatibility symbol import" in failure and symbol in failure
+        for failure in failures
+    )
+
+    source.write_text(canonical_statement + "\n")
+    assert not check(tmp_path)
+
+
 def test_release_codec_cannot_depend_on_compatibility_facade(tmp_path):
     import runpy
 

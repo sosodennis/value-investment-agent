@@ -13,7 +13,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-from .snapshots import CapturedSource, LegalSource, SnapshotError, SourceRegister
+from .snapshots import CapturedSource, LegalSource, SourceRegister
+from .source_errors import SnapshotError
 from .capabilities.source.api import (
     PublicSourceRegistration,
     SourceCaptureRequest,

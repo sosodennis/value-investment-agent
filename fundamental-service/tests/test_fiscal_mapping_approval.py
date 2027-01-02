@@ -30,7 +30,7 @@ from fundamental_service.metadata import (
     metadata_operation_budget,
 )
 from fundamental_service.replay import ArtifactStore
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 from test_fiscal_projection_builder import _ref
 from test_fiscal_statement_projection import _synthetic_input

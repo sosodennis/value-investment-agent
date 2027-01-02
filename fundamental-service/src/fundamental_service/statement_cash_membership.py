@@ -11,7 +11,7 @@ from decimal import Decimal, InvalidOperation
 from itertools import pairwise
 from typing import Literal
 
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .original_issuer import OriginalIssuerEvidenceV1
 from .serialization import sha256_digest
 from .xbrl_statement_structure import (

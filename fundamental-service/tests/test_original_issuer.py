@@ -10,8 +10,8 @@ from fundamental_service.arelle_parser import (
     ArelleFindingV1,
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.contracts import IdentityV1, QualityStatus, SourceSnapshotV1
 from fundamental_service.original_issuer import (
     IssuerOperatingSourceV1,

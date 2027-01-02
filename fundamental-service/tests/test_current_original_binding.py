@@ -12,7 +12,7 @@ from fundamental_service.current_preparation import (
 from fundamental_service.public_acquisition import PublicSourceAcquisition
 from fundamental_service.operations import ServiceError
 from fundamental_service.original_preparation import OriginalPreparation
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_plan_contracts import SOURCE_PREPARATION_PLAN
 from test_automatic_mapping import EVALUATOR
 from test_automatic_source_acquisition import acquire

@@ -39,7 +39,7 @@ from fundamental_service.fiscal_statement_contracts import (
 from fundamental_service.operations import OperationsConfig
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.statement_contracts import AnnualStatementsV1
 from fundamental_service.statement_profiles import annual_statement_profile
 from fundamental_service.statement_published import read_published_statement_result

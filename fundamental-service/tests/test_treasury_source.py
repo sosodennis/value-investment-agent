@@ -20,7 +20,7 @@ from fundamental_service.capabilities.source.providers.treasury_source import (
     TreasuryParYieldVintageProvider,
 )
 from fundamental_service.capabilities.source.source_evidence import RetainedSourceV1
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from treasury_source_fixtures import ALFRED_CSV, ALFRED_URI, TREASURY_URI, TREASURY_XML
 
 

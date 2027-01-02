@@ -15,9 +15,9 @@ import fundamental_service.quarterly_mapping as quarterly_mapping
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     fact_semantic_digest,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.app import create_app
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.parser_action_contracts import ParserBuildIdentityV1
@@ -63,7 +63,7 @@ from fundamental_service.sec_capture import (
     sec_response_artifact_id,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_acquisition import SecAcquisitionUseCase
 from fundamental_service.testsupport import auth_headers, make_internal_envelope
 

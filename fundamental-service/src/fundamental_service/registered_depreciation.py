@@ -19,7 +19,8 @@ from .accounting_roles import (
     DiscontinuedDepreciationPassageV1,
     IssuerAccountingRoleRuleSetV1,
 )
-from .arelle_parser import fact_semantic_digest, ParsedXbrlFactV1
+from .arelle_parser import fact_semantic_digest
+from .parser_output_contracts import ParsedXbrlFactV1
 from .original_issuer import (
     OriginalIssuerEvidenceV1,
     parser_input_matches_registered_original,

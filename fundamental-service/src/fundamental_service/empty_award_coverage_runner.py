@@ -19,7 +19,7 @@ from .equity_coverage import (
 )
 from .equity_dilution import DilutionError
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 def main(argv: list[str] | None = None) -> int:

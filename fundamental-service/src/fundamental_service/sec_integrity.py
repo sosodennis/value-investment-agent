@@ -22,7 +22,7 @@ from .sec_html_representation_registry import (
     registered_html_block_representation,
 )
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 class FilingIntegritySource(Protocol):

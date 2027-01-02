@@ -18,7 +18,7 @@ from .original_issuer import (
 )
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 if TYPE_CHECKING:
     from .command_artifacts import EvidenceArtifactStore

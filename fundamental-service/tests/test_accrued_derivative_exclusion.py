@@ -23,7 +23,7 @@ from fundamental_service.original_issuer import (
     evaluate_original_issuer,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_issuer_accounting_roles import candidates, issuer_rule
 from test_original_issuer import DECISION
 

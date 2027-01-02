@@ -81,7 +81,7 @@ from .replay import (
     ArtifactRecordV1,
 )
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 _ROLE = "fiscal-statement-candidate-v3"
 _INTENT = "fiscal-candidate-intent-v2"

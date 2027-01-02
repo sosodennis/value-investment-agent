@@ -10,8 +10,8 @@ import pytest
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.contracts import (
     DimensionV1,
     QualityStatus,

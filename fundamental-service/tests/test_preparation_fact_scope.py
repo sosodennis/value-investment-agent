@@ -20,7 +20,7 @@ from fundamental_service.preparation_runner import (
     SourcePreparationRunner,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_automatic_source_acquisition import acquisition_case, acquire
 from test_automatic_source_preparation import automatic_plan
 

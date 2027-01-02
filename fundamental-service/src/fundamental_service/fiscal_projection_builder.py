@@ -110,7 +110,8 @@ from .fiscal_validation_contracts import (
     ResolvedFiscalValidationRequestV1,
 )
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 
 from .statement_contracts import StatementScopeV1
 

@@ -72,7 +72,7 @@ from .fiscal_admission_history import FiscalHistoryHeadV1
 from .metadata import SCHEMA_VERSION
 from .parser_action_contracts import read_action_result
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 _OPERATION_DEADLINE: ContextVar[datetime | None] = ContextVar(

@@ -24,7 +24,7 @@ from fundamental_service.facts import (
     select_fact,
 )
 from fundamental_service.serialization import sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 
 def source() -> SourceProvenanceV1:

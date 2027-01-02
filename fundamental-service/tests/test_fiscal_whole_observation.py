@@ -7,7 +7,7 @@ import pytest
 from sqlalchemy import text
 
 from fundamental_service.fiscal_admission_history import PostgresFiscalAdmissionHistory
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 import test_fiscal_admission_authority as authority_cases
 
 metadata = authority_cases.metadata

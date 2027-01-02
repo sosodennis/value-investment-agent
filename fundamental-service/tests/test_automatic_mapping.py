@@ -45,7 +45,7 @@ from fundamental_service.original_issuer import (
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.sec_rebuild import parsed_facts_to_candidates
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_issuer_operating_release import fixture, inventory, resign, VERIFIER
 
 MACHINE_KEY = Ed25519PrivateKey.from_private_bytes(
@@ -951,7 +951,7 @@ def test_parser_xbrli_share_units_are_approved_without_relabelling_periods(
 
 def test_scoped_rebuild_hashes_only_the_mapped_concept(tmp_path, monkeypatch):
     import fundamental_service.sec_rebuild as rebuild
-    from fundamental_service.arelle_parser import ParsedXbrlFactV1
+    from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 
     request, store, _, _ = case(tmp_path)
     mapping = evaluate(request, store).mapping

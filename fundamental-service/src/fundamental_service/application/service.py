@@ -218,11 +218,8 @@ from ..segment_publications import (
     replay_segment_analysis,
 )
 from ..serialization import canonical_bytes, is_digest, sha256_digest
-from ..snapshots import (
-    ContentAddressedStore,
-    SnapshotError,
-    SnapshotRepository,
-)
+from ..snapshots import ContentAddressedStore, SnapshotRepository
+from ..source_errors import SnapshotError
 from ..statement_contracts import (
     AnnualStatementsReadRequestV1,
     AnnualStatementsReadResponseV1,

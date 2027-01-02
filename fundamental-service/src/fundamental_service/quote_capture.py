@@ -20,7 +20,7 @@ from .capabilities.source.api import (
     default_public_source_registrations,
 )
 from .quote_admission import QUOTE_METRIC, QUOTE_POPULATION
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .capabilities.source.api import SourceUsePolicyV1
 from .twelve_quote_source import (
     TWELVE_CLOSE_PROFILE,

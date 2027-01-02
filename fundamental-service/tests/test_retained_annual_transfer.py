@@ -23,7 +23,7 @@ from fundamental_service.metadata import (
     metadata_operation_budget,
 )
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_release_runner import _candidate
 
 spec = importlib.util.spec_from_file_location(

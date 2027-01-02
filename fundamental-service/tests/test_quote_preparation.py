@@ -29,7 +29,8 @@ from fundamental_service.quote_capture import (
 )
 from fundamental_service.quote_sources import default_quote_providers
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import CapturedSource, SnapshotError
+from fundamental_service.snapshots import CapturedSource
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.twelve_quote_source import (
     TWELVE_CLOSE_PROFILE,
     TWELVE_CLOSE_SOURCE,

@@ -34,7 +34,7 @@ from fundamental_service.persistence_recovery import (
     export_backup,
     restore_backup,
 )
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_admission_authority import control_head, deadline, reference
 from test_fiscal_admission_history import _temporary_database
 from test_fiscal_history_recovery import target_pin

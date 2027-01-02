@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .data_releases import DataReleaseError, ReleaseModel
 from .registered_statement_row_registry import PRIMARY_STATEMENTS
 from .original_issuer import OriginalIssuerEvidenceV1

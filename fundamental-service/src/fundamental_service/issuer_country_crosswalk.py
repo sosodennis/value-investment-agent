@@ -8,7 +8,7 @@ from pydantic import TypeAdapter, BaseModel, ConfigDict, Field, model_validator
 
 from .issuer_classification import IssuerClassificationEvidence
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 class CountryCrosswalkModel(BaseModel):

@@ -15,7 +15,8 @@ from .accounting_roles import (
     IssuerAccountingRoleRuleSetV1,
     visible_accounting_text,
 )
-from .arelle_parser import ArelleParseReportV1, fact_semantic_digest, ParsedXbrlFactV1
+from .arelle_parser import ArelleParseReportV1, fact_semantic_digest
+from .parser_output_contracts import ParsedXbrlFactV1
 from .original_issuer import (
     OriginalIssuerEvidenceV1,
     parser_input_matches_registered_original,

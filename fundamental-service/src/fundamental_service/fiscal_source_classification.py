@@ -70,7 +70,7 @@ from .replay import (
     ArtifactRecordV1,
 )
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .fiscal_source_preparation import (
     FiscalSourceProducerEvidenceVerifier,
     read_source_preparation,

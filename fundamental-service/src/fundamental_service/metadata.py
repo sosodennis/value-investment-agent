@@ -86,7 +86,8 @@ from .replay import (
     check_publication_budget,
 )
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import FilesystemContentStore, SnapshotError, SnapshotRepository
+from .snapshots import FilesystemContentStore, SnapshotRepository
+from .source_errors import SnapshotError
 
 SCHEMA = "fundamental"
 SCHEMA_VERSION = "fundamental-metadata-v3"

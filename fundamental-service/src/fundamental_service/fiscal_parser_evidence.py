@@ -41,7 +41,8 @@ from .fiscal_validation_contracts import (
     FiscalValidationIncompleteV1,
     FiscalRetainedInputOriginV1,
 )
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 
 
 def _invalid(message: str) -> SnapshotError:

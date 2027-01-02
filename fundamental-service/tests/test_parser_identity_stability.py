@@ -14,7 +14,7 @@ from fundamental_service.parser_action_contracts import (
     ParserActionInputV3,
     ParserBuildIdentityV1,
 )
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_parser_actions import case, issuer
 
 

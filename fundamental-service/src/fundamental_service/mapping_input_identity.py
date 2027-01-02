@@ -11,7 +11,8 @@ from types import MappingProxyType
 
 from pydantic import BaseModel
 
-from .arelle_parser import ArelleParseReportV1, ParsedXbrlFactV1, fact_semantic_digest
+from .arelle_parser import ArelleParseReportV1, fact_semantic_digest
+from .parser_output_contracts import ParsedXbrlFactV1
 from .original_issuer import OriginalIssuerEvidenceV1
 from .serialization import (
     canonical_array_parts,

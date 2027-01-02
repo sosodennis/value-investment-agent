@@ -21,7 +21,7 @@ from fundamental_service.capabilities.source.providers.market_reference import (
     select_reference_vintage,
 )
 from fundamental_service.capabilities.source.source_evidence import RetainedSourceV1
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from reference_source_fixtures import beta_xls, capital_xls, country_xlsx
 
 CAPTURE = datetime(2026, 11, 12, tzinfo=UTC)

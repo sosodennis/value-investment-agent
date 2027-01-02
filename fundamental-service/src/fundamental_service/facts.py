@@ -40,7 +40,7 @@ from .original_issuer import (
     fact_matches_operating_identity,
     fact_matches_original_source,
 )
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .xbrl_precision import numeric_duplicate_issue
 
 

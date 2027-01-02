@@ -12,7 +12,7 @@ from fundamental_service.accounting_roles import (
     AccountingRoleEvidenceV1,
     AccountingRoleRuleSetV1,
 )
-from fundamental_service.arelle_parser import ParsedXbrlFactV1
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.calculator import CalculationRefusal, calculate
 from fundamental_service.contracts import (
     CanonicalFactV1,

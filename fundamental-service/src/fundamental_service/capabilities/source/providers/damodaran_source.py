@@ -26,7 +26,7 @@ from ....reference_workbook import (
     read_reference_xls,
     read_reference_xlsx,
 )
-from ....snapshots import SnapshotError
+from ....source_errors import SnapshotError
 from ..source_evidence import RetainedSourceV1, SourceArtifactV1
 
 DAMODARAN_SOURCE = "damodaran-reference"

@@ -19,7 +19,8 @@ from pydantic import (
 )
 
 from .serialization import sha256_digest
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 
 OWNERSHIP_PROFILE: Literal["sec-ownership-observations-v1"] = (
     "sec-ownership-observations-v1"

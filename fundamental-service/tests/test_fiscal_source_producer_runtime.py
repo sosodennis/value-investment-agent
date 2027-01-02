@@ -58,7 +58,7 @@ from fundamental_service.metadata import (
     PostgresMetadataStore,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_discovery import DiscoveryHarness
 from test_fiscal_source_closure import SyntheticCompleteSource, _closure, _selection
 import test_fiscal_source_classification as classification_cases

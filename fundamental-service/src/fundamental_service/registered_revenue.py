@@ -3,7 +3,8 @@
 from dataclasses import dataclass
 from datetime import date
 
-from .arelle_parser import ArelleParseReportV1, ParsedXbrlFactV1
+from .arelle_parser import ArelleParseReportV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .original_issuer import (
     OriginalIssuerEvidenceV1,
     parser_input_matches_registered_original,

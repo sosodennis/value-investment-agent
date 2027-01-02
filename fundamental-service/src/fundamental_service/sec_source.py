@@ -19,7 +19,8 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .contracts import SourceRole
-from .snapshots import CapturedSource, LegalSource, SnapshotError, SourceRegister
+from .snapshots import CapturedSource, LegalSource, SourceRegister
+from .source_errors import SnapshotError
 
 SEC_TERMS = "https://www.sec.gov/submit-filings/about-edgar-filer-access"
 _RETAINED_RESPONSE_HEADERS = frozenset(

@@ -62,7 +62,7 @@ from ..metadata import (
     _metadata_budget,
 )
 from ..serialization import canonical_bytes, sha256_digest
-from ..snapshots import SnapshotError
+from ..source_errors import SnapshotError
 from ..source_acquisition import SecAcquisitionUseCase, SecAcquisitionSettings
 from ..sec_source import (
     SecEdgarSourceAdapter,

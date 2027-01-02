@@ -60,7 +60,7 @@ from fundamental_service.release_runner import DataReleaseContentReportV1
 from fundamental_service.replay import ArtifactRecordV1
 from fundamental_service.retained_annual_mapping import retained_annual_mapping_policy
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.statement_contracts import StatementProfileV1
 from fundamental_service.taxonomy_evidence import (
     require_original_taxonomy,

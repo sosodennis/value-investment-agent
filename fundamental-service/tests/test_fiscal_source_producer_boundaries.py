@@ -10,7 +10,7 @@ from fundamental_service.fiscal_classification_contracts import (
 )
 from fundamental_service.fiscal_source_producer_runtime import producer_reference
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 import test_fiscal_source_producer_runtime as producer_cases
 from test_fiscal_admission_authority import change_status
 
@@ -285,7 +285,7 @@ from fundamental_service.fiscal_discovery import FiscalDiscoveryEvidenceV1
 from fundamental_service.fiscal_validation_contracts import FiscalOriginalValidationEvidenceV1
 from fundamental_service.metadata import PostgresMetadataStore, PostgresArtifactStore, PostgresContentStore
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_source_producer_runtime import RetainedDiscoveryAdapter, RetainedSECAdapter
 installed = FiscalSourceProducerInstallationV1.model_validate_json(Path(sys.argv[1]).read_bytes())
 metadata = PostgresMetadataStore(sys.argv[2], auto_migrate=False)

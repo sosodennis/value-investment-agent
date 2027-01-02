@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from .capabilities.source.api import RetainedSourceV1, SourceArtifactV1
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 class ClassificationModel(BaseModel):

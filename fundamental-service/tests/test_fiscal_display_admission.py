@@ -41,7 +41,7 @@ from fundamental_service.fiscal_registry_runtime import (
     fiscal_registry_executable_digest,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_admission_authority import public_key, reference
 from test_fiscal_candidate_preparation import key_file
 from test_fiscal_projection_builder import _case, assert_frozen_candidate_projection

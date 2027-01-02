@@ -20,11 +20,8 @@ from fundamental_service.public_acquisition import (
 from fundamental_service.public_source import PublicSourceAdapter
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import (
-    CapturedSource,
-    FilesystemContentStore,
-    SnapshotError,
-)
+from fundamental_service.snapshots import CapturedSource, FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 from treasury_source_fixtures import TREASURY_XML
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))

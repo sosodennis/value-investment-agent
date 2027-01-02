@@ -44,7 +44,7 @@ from fundamental_service.metadata import (
 )
 from fundamental_service.replay import ArtifactRecordV1
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_admission_history import _temporary_database
 
 

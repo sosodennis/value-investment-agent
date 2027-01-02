@@ -96,7 +96,7 @@ from .sec_capture import (
 )
 from .sec_source import SEC_TERMS
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 ROLE = "current_interest_bearing_debt"

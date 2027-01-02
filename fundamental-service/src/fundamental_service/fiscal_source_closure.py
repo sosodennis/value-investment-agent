@@ -39,7 +39,8 @@ from .replay import (
 from .sec_capture import SecResponseReceiptV1, sec_response_artifact_id
 from .sec_source import SecSourceError
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 
 
 @dataclass(frozen=True)

@@ -66,7 +66,8 @@ from .release_runner import (
 )
 from .replay import ArtifactPublicationV1
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 from .source_plan_contracts import AutomaticSourcePreparationPlanV1
 from .statement_contracts import StatementProfileV1
 from .statement_profiles import annual_statement_profile, statement_executable_digest

@@ -46,7 +46,7 @@ from .fiscal_authority_contracts import (
 from .metadata import metadata_operation_budget
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 _RECORD_ROLE = "fiscal-authority-record-v1"
 _MAX_GRANT_AGE = timedelta(days=30)

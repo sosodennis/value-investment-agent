@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Literal
 
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .contracts import CanonicalFactV1
 from .original_issuer import OriginalIssuerEvidenceV1
 from .serialization import sha256_digest

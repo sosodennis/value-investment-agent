@@ -46,7 +46,7 @@ from .parser_action_identity import ParserBuildChecks
 from .statement_profiles import annual_statement_profile, statement_executable_digest
 from .replay import ArtifactPublicationV1
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 class AutomaticMappingReceiptV1(ReleaseModel):

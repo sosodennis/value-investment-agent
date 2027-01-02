@@ -55,7 +55,8 @@ from fundamental_service.sec_capture import (
     sec_response_artifact_id,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import FilesystemSnapshotRepository, SnapshotError
+from fundamental_service.snapshots import FilesystemSnapshotRepository
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_acquisition import (
     SecAcquisitionSettings,
     SecAcquisitionUseCase,

@@ -32,7 +32,7 @@ from fundamental_service.original_issuer import (
 )
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_automatic_source_mapping import statement_source_case
 from test_statement_releases import release_case
 

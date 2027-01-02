@@ -44,7 +44,8 @@ from fundamental_service.fiscal_validation_contracts import (
 )
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import FilesystemContentStore, SnapshotError
+from fundamental_service.snapshots import FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 
 FIXTURES = Path(__file__).parent / "fixtures/quarterly-statements"
 RETAINED_REVISION = "293c068cc8cca6a4329b13a21f88ce93c1b47326"

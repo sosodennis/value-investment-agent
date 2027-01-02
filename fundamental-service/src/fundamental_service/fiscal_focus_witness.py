@@ -73,7 +73,8 @@ from .sec_capture import SecResponseReceiptV1
 from .sec_integrity import extract_referenced_graphics
 from .sec_source import SecSourceError
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 
 _FOCUS_ROLE: Final = "fiscal-diagnostic-focus-validator-v1"
 _FOCUS_CODE = "DQC.US.0015.5970"

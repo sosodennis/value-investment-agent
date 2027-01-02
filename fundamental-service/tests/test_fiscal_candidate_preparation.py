@@ -16,7 +16,7 @@ from fundamental_service.fiscal_preparation_runtime import (
     build_fiscal_candidate_runtime,
 )
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from pydantic import ValidationError
 from test_fiscal_admission_authority import change_status
 from test_fiscal_projection_builder import _case, assert_frozen_candidate_projection
@@ -1117,7 +1117,7 @@ from datetime import UTC, datetime, timedelta
 from fundamental_service.fiscal_preparation_runtime import FiscalPreparationDeploymentV1, FiscalPreparationInputs, build_fiscal_candidate_runtime
 from fundamental_service.fiscal_candidate_contracts import FiscalPrepareCandidateCommandV2
 from fundamental_service.metadata import PostgresMetadataStore, PostgresArtifactStore, PostgresContentStore
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_projection_builder import _case, assert_frozen_candidate_projection
 metadata=PostgresMetadataStore(sys.argv[1],auto_migrate=False)
 metadata.start()

@@ -16,6 +16,33 @@ LEGACY_AUTH_MARKERS = (
     "OperationsConfig." + "signing_key",
     "require" + "_auth",
 )
+PROHIBITED_SYMBOL_IMPORTS = {
+    "fundamental_service.snapshots": frozenset({"SnapshotError"}),
+    "fundamental_service.arelle_parser": frozenset({"ParsedXbrlFactV1"}),
+}
+
+
+def _source_module(path: Path, package_root: Path) -> str | None:
+    source_root = package_root / "src" / "fundamental_service"
+    try:
+        relative = path.relative_to(source_root).with_suffix("")
+    except ValueError:
+        return None
+    parts = relative.parts
+    return ".".join(("fundamental_service", *parts))
+
+
+def _imported_module(node: ast.ImportFrom, source_module: str | None) -> str:
+    if not node.level:
+        return node.module or ""
+    if source_module is None:
+        return ""
+    parts = source_module.split(".")
+    package = parts[:-1]
+    base = package[: len(package) - node.level + 1]
+    if node.module:
+        base.extend(node.module.split("."))
+    return ".".join(base)
 
 
 def check(root: Path | None = None) -> list[str]:
@@ -29,6 +56,7 @@ def check(root: Path | None = None) -> list[str]:
     for path in paths:
         source = path.read_text(encoding="utf-8")
         tree = ast.parse(source, filename=str(path))
+        source_module = _source_module(path, package_root)
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 names = tuple(alias.name for alias in node.names)
@@ -39,6 +67,14 @@ def check(root: Path | None = None) -> list[str]:
                     node.module,
                     *(f"{node.module}.{alias.name}" for alias in node.names),
                 )
+                imported_module = _imported_module(node, source_module)
+                prohibited_symbols = PROHIBITED_SYMBOL_IMPORTS.get(imported_module, ())
+                for alias in node.names:
+                    if alias.name in prohibited_symbols:
+                        failures.append(
+                            f"{path}: prohibited compatibility symbol import "
+                            f"{imported_module}.{alias.name}"
+                        )
             elif isinstance(node, ast.ImportFrom):
                 names = tuple(alias.name for alias in node.names)
                 composition_names = names

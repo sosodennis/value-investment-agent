@@ -6,7 +6,7 @@ import re
 from datetime import date, datetime
 from decimal import Decimal
 
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .original_issuer import OriginalIssuerEvidenceV1
 from .primary_statement_scope import (
     primary_monetary_fact_issue,

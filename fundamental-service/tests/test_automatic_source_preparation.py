@@ -14,7 +14,7 @@ from fundamental_service.data_releases import DataReleaseError
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.automatic_source_mapping import AutomaticSecIngestionRequestV1
 from fundamental_service.operations import ServiceError
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.preparation_runner import (
     SourcePreparationEvidenceV1,
     SourcePreparationRunner,

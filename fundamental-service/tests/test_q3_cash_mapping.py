@@ -6,9 +6,9 @@ import pytest
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     fact_semantic_digest,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 import fundamental_service.q3_cash_mapping as cash_mapping
 from fundamental_service.q3_cash_mapping import (
     Q3_CASH_CONCEPT,

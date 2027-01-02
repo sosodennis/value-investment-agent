@@ -11,7 +11,7 @@ from ...data_releases import DataReleaseError, DataReleaseManifestV1
 from .providers.macro_series import MacroSeriesProviderPort
 from .providers.market_reference import MarketReferenceProviderPort, ReferenceMetric
 from ...serialization import canonical_bytes
-from ...snapshots import SnapshotError
+from ...source_errors import SnapshotError
 from .source_admission import (
     SourceAdmissionV1,
     SourceUsePolicyV1,

@@ -13,11 +13,8 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from lxml import etree
 
-from fundamental_service.arelle_parser import (
-    ArelleFindingV1,
-    ParsedXbrlFactV1,
-    fact_semantic_digest,
-)
+from fundamental_service.arelle_parser import ArelleFindingV1, fact_semantic_digest
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.artifact_evidence import read_retained_artifact
 from fundamental_service.contracts import QualityStatus
 from fundamental_service.fiscal_admission_authority import FiscalAuthorityOwner
@@ -80,7 +77,7 @@ from fundamental_service.parser_action_contracts import (
     ParserActionInputV3,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_admission_authority import (
     SyntheticRegistrySigner,
     public_key,

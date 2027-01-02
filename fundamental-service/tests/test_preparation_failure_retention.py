@@ -12,7 +12,7 @@ from fundamental_service.preparation_runner import (
 )
 from fundamental_service.source_plan_contracts import SourcePreparationPlanV2
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_preparation_runner import (
     _acquisition,
     _fixture,

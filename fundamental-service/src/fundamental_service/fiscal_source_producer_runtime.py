@@ -92,7 +92,7 @@ from .metadata import (
 )
 from .replay import ArtifactRecordV1
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .source_acquisition import SecAcquisitionUseCase
 
 _ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}\Z")

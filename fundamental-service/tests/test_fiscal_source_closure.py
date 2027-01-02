@@ -41,7 +41,8 @@ from fundamental_service.sec_capture import (
 )
 from fundamental_service.sec_source import SecSourceError
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import FilesystemContentStore, SnapshotError
+from fundamental_service.snapshots import FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 
 from test_fiscal_discovery import (
     DiscoveryHarness,

@@ -469,7 +469,7 @@ async def failure_audit(path: Path) -> bytes:
     from fundamental_service.operations import ServiceError
     from fundamental_service.sec_jurisdiction_source import original_jurisdiction_source
     from fundamental_service.serialization import canonical_bytes
-    from fundamental_service.snapshots import SnapshotError
+    from fundamental_service.source_errors import SnapshotError
 
     inputs = json.loads(path.read_bytes())
     exported = []

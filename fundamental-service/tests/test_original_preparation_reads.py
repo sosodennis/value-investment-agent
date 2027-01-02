@@ -6,7 +6,7 @@ import pytest
 
 from fundamental_service.original_preparation import OriginalPreparationReads
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_original_preparation import case, execute
 
 

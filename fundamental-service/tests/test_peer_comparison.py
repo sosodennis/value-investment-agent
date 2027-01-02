@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from fundamental_service.arelle_parser import ParsedXbrlFactV1
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.contracts import QualityStatus
 from fundamental_service.data_releases import ArtifactRefV1
 from fundamental_service.health_contracts import (
@@ -31,7 +31,7 @@ from fundamental_service.peer_publications import (
 )
 from fundamental_service.peer_contracts import PeerReadRequestV1
 from fundamental_service.replay import ArtifactStore
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.app import create_app
 from fundamental_service.operations import OperationsConfig
 from fundamental_service.testsupport import (

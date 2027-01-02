@@ -42,7 +42,8 @@ from .parser_action_identity import ParserBuildChecks
 from .serialization import sha256_digest
 from .registered_statement_rows import require_registered_primary_statement_scope
 from .primary_statement_scope import select_primary_statement_scope
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 from .statement_issuer_scope import (
     reproduce_statement_issuer_classification,
     require_statement_issuer_scope,

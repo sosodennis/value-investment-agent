@@ -39,7 +39,7 @@ from .original_issuer import (
 )
 from .serialization import canonical_bytes, sha256_digest
 from .sec_rebuild import parsed_facts_to_candidates
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .valuation_preparation import (
     PreparationError,
     _transition_filing_evidence,

@@ -25,7 +25,7 @@ from .data_releases import ArtifactRefV1, DataReleaseError
 from .facts import canonical_fact_digest
 from .preparation_release import select_preparation_release_facts
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .valuation_requirements import (
     conditional_reinvestment_requirements_profile,
     select_released_facts,

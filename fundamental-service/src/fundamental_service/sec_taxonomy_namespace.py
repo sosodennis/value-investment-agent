@@ -8,7 +8,7 @@ from io import BytesIO
 
 from lxml import etree
 
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 _US_GAAP = re.compile(r"http://(?:fasb\.org|xbrl\.us)/us-gaap/20[0-9]{2}(?:-01-31)?")
 

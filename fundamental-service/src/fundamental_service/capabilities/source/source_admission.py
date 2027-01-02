@@ -21,7 +21,7 @@ from .providers.market_reference import (
     reproduce_reference_vintage,
 )
 from ...serialization import sha256_digest
-from ...snapshots import SnapshotError
+from ...source_errors import SnapshotError
 from .source_evidence import RetainedSourceV1, SourceArtifactV1
 from ...terms_content import (
     HtmlTermsScopeV1,

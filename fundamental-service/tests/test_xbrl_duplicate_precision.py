@@ -7,7 +7,7 @@ from decimal import localcontext
 import pytest
 
 from fundamental_service.facts import select_fact
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_facts import candidate, canonical, resolve
 
 

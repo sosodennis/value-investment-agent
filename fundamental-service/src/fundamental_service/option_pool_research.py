@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
 
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .contracts import StrictModel
 from .numerical_policy import using_valuation_context
 from .original_issuer import OriginalIssuerEvidenceV1

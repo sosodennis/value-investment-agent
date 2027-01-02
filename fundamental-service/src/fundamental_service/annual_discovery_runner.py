@@ -34,7 +34,7 @@ from .original_source_plan import (
 from .public_acquisition import PostgresPublicCaptureLock
 from .process_output import write_stdout
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .valuation_requirements import valuation_requirements_profile
 
 

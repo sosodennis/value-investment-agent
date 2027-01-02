@@ -8,7 +8,7 @@ from typing import Protocol
 from .fiscal_published import PublishedFiscalStatementReader
 from .fiscal_read_contracts import FiscalReadRequestV2, FiscalReadResultV2
 from .metadata import PostgresMetadataStore
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 class FiscalStatementsReaderPort(Protocol):

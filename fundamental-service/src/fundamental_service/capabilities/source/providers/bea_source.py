@@ -20,7 +20,7 @@ from .macro_series import (
     MacroObservationV1,
     MacroSeriesVintageV1,
 )
-from ....snapshots import SnapshotError
+from ....source_errors import SnapshotError
 from ..source_evidence import RetainedSourceV1, SourceArtifactV1
 
 BEA_GDP_PROFILE = "bea-nipa-gdp-vintage-v1"

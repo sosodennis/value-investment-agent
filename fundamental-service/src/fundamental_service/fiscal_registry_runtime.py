@@ -51,7 +51,7 @@ from .metadata import (
     metadata_operation_budget,
 )
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 _INSTALLATION = Path("/etc/fundamental/fiscal-registry/installation.json")
 _ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}\Z")

@@ -25,7 +25,7 @@ from fundamental_service.historical_dqc_config import (
 from fundamental_service.regulatory_validation import require_sec_validation_evidence
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 
 @pytest.fixture

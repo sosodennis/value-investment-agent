@@ -21,7 +21,7 @@ from .public_acquisition import (
 )
 from .replay import ArtifactPublicationV1, ArtifactRecordV1
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 class CurrentSourcePreparationRequestV1(StrictModel):

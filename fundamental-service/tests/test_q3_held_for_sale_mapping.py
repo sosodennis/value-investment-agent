@@ -6,9 +6,9 @@ import pytest
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     fact_semantic_digest,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.serialization import sha256_digest
 from fundamental_service.xbrl_statement_structure import (
     XbrlFactOccurrenceV1,

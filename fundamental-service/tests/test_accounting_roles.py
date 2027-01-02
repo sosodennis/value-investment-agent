@@ -20,9 +20,9 @@ from fundamental_service.accounting_roles import (
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     fact_semantic_digest,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.contracts import CanonicalFactV1, QualityStatus
 from fundamental_service.facts import (
     CanonicalMappingV1,
@@ -31,7 +31,7 @@ from fundamental_service.facts import (
 )
 from fundamental_service.sec_rebuild import parsed_facts_to_candidates
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_history_composition import _changed, _original
 from test_valuation_preparation import _facts
 from test_postgres_metadata import DATABASE_URL
@@ -701,7 +701,7 @@ for patch, message in (
 assert "fundamental_service.arelle_parser" not in sys.modules, (
     sys.modules["fundamental_service.arelle_parser"].__file__
 )
-from fundamental_service.arelle_parser import ParsedXbrlFactV1
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 assert type(fact.accounting_evidence.source_facts[0]) is ParsedXbrlFactV1
 """,
             str(src),

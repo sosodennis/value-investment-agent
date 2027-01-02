@@ -12,7 +12,8 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from .arelle_parser import ParsedXbrlFactV1, fact_semantic_digest
+from .arelle_parser import fact_semantic_digest
+from .parser_output_contracts import ParsedXbrlFactV1
 from .artifact_evidence import retained_artifact_operation
 from .automatic_mapping_disclosures import (
     select_option_compensation_disclosure,
@@ -86,7 +87,7 @@ from .mapping_input_storage import MappingInputReader, resolve_mapping_input
 from .mapping_input_identity import MappingInputDigests
 from .serialization import sha256_digest
 from .sec_rebuild import parsed_facts_to_candidates
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .standard_accounting_representations import standard_accounting_representation
 from .statement_profiles import (
     statement_row_definitions,

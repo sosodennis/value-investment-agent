@@ -18,7 +18,8 @@ from fundamental_service.current_preparation import (
 from fundamental_service.issuer_preparation_runner import _execute, _run_child, main
 from fundamental_service.original_source_plan import OriginalSourcePlanEvidenceV1
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import CapturedSource, SnapshotError
+from fundamental_service.snapshots import CapturedSource
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.valuation_requirements import valuation_requirements_profile
 from test_original_preparation import case, execute
 from test_original_source_plan import (

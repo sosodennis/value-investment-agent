@@ -13,7 +13,7 @@ from fundamental_service.fiscal_admission_history import FiscalControlBindingV1
 from fundamental_service.metadata import PostgresArtifactStore
 from fundamental_service.replay import ArtifactRecordV1
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 
 @pytest.fixture

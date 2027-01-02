@@ -12,7 +12,7 @@ from fundamental_service.fiscal_classification_contracts import (
     FiscalClassifierReviewExecutionV1,
 )
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_fiscal_admission_authority import change_status, reference
 from test_fiscal_source_classification import (
     deadline,

@@ -50,7 +50,7 @@ from .quote_admission import QUOTE_METRIC
 from .quote_source_plan import AutomaticDailyQuoteRequestTemplateV1
 from .replay import ArtifactPublicationV1
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .source_plan_contracts import AutomaticSourcePreparationPlanV1
 from .terminal_growth import TerminalGrowthPlanV1
 from .valuation_requirements import (

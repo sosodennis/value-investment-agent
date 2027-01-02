@@ -18,7 +18,7 @@ from fundamental_service.fiscal_focus_witness import (
     load_validator_private_key,
 )
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 
 def authority(key: ed25519.Ed25519PrivateKey) -> FiscalFocusValidatorAuthorityV1:

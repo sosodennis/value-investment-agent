@@ -177,12 +177,8 @@ from .sec_source import (
 from .sec_submissions import SecRecentFilingsV1, SecSubmissionsV1
 from .sec_taxonomy_namespace import package_us_gaap_namespace
 from .serialization import sha256_digest
-from .snapshots import (
-    CapturedSource,
-    ContentAddressedStore,
-    SnapshotError,
-    SnapshotRepository,
-)
+from .snapshots import CapturedSource, ContentAddressedStore, SnapshotRepository
+from .source_errors import SnapshotError
 
 IDENTITY_MAPPING_VERSION: Literal["sec-issuer-identity-v1"] = "sec-issuer-identity-v1"
 _SUPPORTED_SEC_FILING_FORMS = frozenset({"10-K", "10-K/A", "10-Q", "10-Q/A"})

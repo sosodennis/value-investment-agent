@@ -13,9 +13,9 @@ from fundamental_service.arelle_parser import (
     ArelleFindingV1,
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     _directory_hash,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.contracts import (
     IdentityV1,
     SecIntegrityEvidenceV1,
@@ -39,8 +39,8 @@ from fundamental_service.snapshots import (
     CapturedSource,
     FilesystemContentStore,
     FilesystemSnapshotRepository,
-    SnapshotError,
 )
+from fundamental_service.source_errors import SnapshotError
 
 
 class Response:

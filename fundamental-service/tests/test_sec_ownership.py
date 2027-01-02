@@ -15,7 +15,8 @@ from fundamental_service.sec_ownership import (
     parse_sec_ownership_source,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import FilesystemContentStore, SnapshotError
+from fundamental_service.snapshots import FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 
 CIK = "0000724910"
 ACCESSION = "0001167691-24-000001"

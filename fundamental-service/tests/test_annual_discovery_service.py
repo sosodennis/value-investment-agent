@@ -18,7 +18,8 @@ from fundamental_service.sec_source import (
     _SecResponse,
 )
 from fundamental_service.serialization import canonical_bytes
-from fundamental_service.snapshots import FilesystemContentStore, SnapshotError
+from fundamental_service.snapshots import FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.public_acquisition import PostgresPublicCaptureLock
 from test_public_acquisition import BusyCaptureMetadata
 

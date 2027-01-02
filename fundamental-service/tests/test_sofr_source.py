@@ -10,7 +10,7 @@ from fundamental_service.capabilities.source.providers.sofr_source import (
     NEW_YORK_FED_TERMS,
     parse_new_york_fed_sofr,
 )
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 
 def _uri(day: str = "2025-03-28") -> str:

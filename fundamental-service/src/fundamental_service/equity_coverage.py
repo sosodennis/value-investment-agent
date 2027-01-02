@@ -53,7 +53,8 @@ from .sec_legacy_document import (
     project_legacy_submission_documents,
 )
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 
 EMPTY_AWARD_COVERAGE_ROLE: Literal["reviewed-empty-equity-award-coverage-v1"] = (
     "reviewed-empty-equity-award-coverage-v1"

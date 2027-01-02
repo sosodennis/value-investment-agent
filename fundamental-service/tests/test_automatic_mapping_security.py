@@ -19,7 +19,7 @@ from fundamental_service.data_releases import (
 )
 from fundamental_service.sec_rebuild import parsed_facts_to_candidates
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.valuation_requirements import valuation_requirements_profile
 from test_automatic_mapping import approve, case, evaluate, MACHINE_KEY
 from test_automatic_mapping_disclosures import expense_case

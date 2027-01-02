@@ -10,9 +10,9 @@ from fundamental_service.arelle_parser import (
     ArelleFindingV1,
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     parse_filing_offline,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.contracts import IdentityV1, SourceRecordV1, SourceRole
 from fundamental_service.facts import CanonicalMappingV1, select_fact_groups
 from fundamental_service.sec_rebuild import (
@@ -25,8 +25,8 @@ from fundamental_service.snapshots import (
     FilesystemContentStore,
     FilesystemSnapshotRepository,
     SnapshotBuilder,
-    SnapshotError,
 )
+from fundamental_service.source_errors import SnapshotError
 
 FIXTURE_ROOT = Path(__file__).parent / "fixtures" / "sec-edgar"
 UTC = timezone.utc

@@ -18,7 +18,7 @@ from .operating_scenarios import (
     resolve_scenario_observations,
 )
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .valuation_preparation import PreparationError, derive_historical_metrics
 
 

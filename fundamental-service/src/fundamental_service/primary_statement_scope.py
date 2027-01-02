@@ -13,7 +13,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .data_releases import ReleaseModel
 from .original_issuer import OriginalIssuerEvidenceV1
 from .serialization import sha256_digest

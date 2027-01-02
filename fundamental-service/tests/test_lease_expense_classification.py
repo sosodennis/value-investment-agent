@@ -20,7 +20,7 @@ from fundamental_service.facts import (
 from fundamental_service.original_issuer import OriginalOperatingSourceV1
 from fundamental_service.sec_rebuild import parsed_facts_to_candidates
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_accounting_roles import _candidates, _fixture
 from test_history_composition import _changed
 

@@ -34,7 +34,7 @@ from fundamental_service.release_runner import DataReleaseCanaryRunner
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.operations import ServiceError
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 from test_conditional_capital_release import _conditional_fixture
 from test_issuer_operating_release import fixture, inventory
 from test_preparation_runner import _reviewed_candidate

@@ -20,7 +20,7 @@ from fundamental_service.application.service import FundamentalApplication
 from fundamental_service.operations import OperationalMetrics, OperationsConfig
 from fundamental_service.calculator import calculate
 from fundamental_service.testsupport import make_valuation
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 
 def test_offline_replay_matches_and_reports_first_difference(tmp_path: Path):

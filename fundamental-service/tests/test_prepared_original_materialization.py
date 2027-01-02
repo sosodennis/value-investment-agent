@@ -465,7 +465,7 @@ def test_cached_prepared_acquisition_rechecks_admitted_evidence_before_return(
     tmp_path, monkeypatch, target, reader
 ):
     from fundamental_service.operations import ServiceError
-    from fundamental_service.snapshots import SnapshotError
+    from fundamental_service.source_errors import SnapshotError
     from test_issuer_operating_release import inventory
 
     value, prepared, request, validation = _prepared_case(tmp_path, monkeypatch)

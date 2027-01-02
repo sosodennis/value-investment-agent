@@ -37,7 +37,8 @@ from .fiscal_validation_contracts import FiscalValidationPinV1
 from .metadata import PostgresMetadataStore, PostgresArtifactStore, PostgresContentStore
 from .source_acquisition import SecAcquisitionUseCase
 from .serialization import sha256_digest
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 from .fiscal_source_preparation import (
     FiscalSourceProducerEvidenceVerifier,
     AccountingAccreditationProvider,

@@ -11,7 +11,7 @@ from .contracts import StrictModel
 from .fiscal_discovery import FiscalDiscoveryEvidenceV1
 from .fiscal_statement_contracts import FiscalDurationPeriodV1, FiscalStatement
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .statement_contracts import StatementRowId
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]

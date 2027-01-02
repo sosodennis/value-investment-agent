@@ -6,9 +6,9 @@ from pydantic import ValidationError
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     fact_semantic_digest,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.q3_preferred_stock_mapping import (
     map_q3_preferred_stock,
 )

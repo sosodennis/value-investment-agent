@@ -20,11 +20,11 @@ from zipfile import ZipFile
 from fundamental_service.arelle_parser import (
     ArelleParseReportV1,
     ArelleValidationProfileV1,
-    ParsedXbrlFactV1,
     _directory_hash,
     fact_semantic_digest,
     parse_filing_offline,
 )
+from fundamental_service.parser_output_contracts import ParsedXbrlFactV1
 from fundamental_service.capabilities.source.source_admission import admit_macro_source
 from fundamental_service.free_source_policy import (
     default_macro_providers,
@@ -44,7 +44,8 @@ from fundamental_service.public_source import PublicSourceAdapter
 from fundamental_service.regulatory_validation import require_sec_validation_evidence
 from fundamental_service.replay import ArtifactStore
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import FilesystemContentStore, SnapshotError
+from fundamental_service.snapshots import FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 from fundamental_service.source_use_deployment import load_runtime_source_use_policy
 from lxml import etree
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, TypeAdapter

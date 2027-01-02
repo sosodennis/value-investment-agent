@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field, model_validator
 
-from .arelle_parser import ParsedXbrlFactV1
+from .parser_output_contracts import ParsedXbrlFactV1
 from .data_releases import ArtifactRefV1, ReleaseModel
 from .serialization import sha256_digest
 from .statement_contracts import StatementScopeV1

@@ -44,7 +44,7 @@ from .quarterly_accounting_contracts import (
 )
 from .sec_rebuild import parsed_facts_to_candidates
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 from .valuation_requirements import valuation_requirements_profile
 
 

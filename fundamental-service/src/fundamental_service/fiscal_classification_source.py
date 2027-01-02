@@ -39,7 +39,8 @@ from .fiscal_validation_contracts import (
     FiscalRetainedInputBindingV1,
     FiscalValidationCompleteRefusedV1,
 )
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 from .serialization import canonical_bytes, sha256_digest
 
 

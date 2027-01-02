@@ -529,7 +529,7 @@ def test_validated_source_or_taxonomy_mismatch_refuses_before_publication(tmp_pa
 def test_retry_after_mapping_publication_interruption_reuses_immutable_evidence(
     tmp_path,
 ):
-    from fundamental_service.snapshots import SnapshotError
+    from fundamental_service.source_errors import SnapshotError
 
     request, authority, validated, artifacts, mappings = source_case(tmp_path)
     interrupted = replace(

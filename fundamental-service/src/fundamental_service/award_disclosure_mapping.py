@@ -13,12 +13,13 @@ from .accounting_roles import (
     IssuerAccountingRoleRuleSetV1,
     evaluate_period_rule,
 )
-from .arelle_parser import ParsedXbrlFactV1, fact_semantic_digest
+from .arelle_parser import fact_semantic_digest
+from .parser_output_contracts import ParsedXbrlFactV1
 from .facts import select_fact
 from .original_issuer import OriginalIssuerEvidenceV1
 from .sec_rebuild import parsed_facts_to_candidates
 from .serialization import sha256_digest
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 from .award_disclosures import (
     AWARD_DISCLOSURE_DIMENSIONS,

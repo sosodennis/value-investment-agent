@@ -27,7 +27,8 @@ from .calculator import (
 from .contracts import CalculationArtifactV1, ReleaseManifestV1, ValuationInputV1
 from .data_releases import DataReleaseError
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import SnapshotError, SnapshotRepository
+from .snapshots import SnapshotRepository
+from .source_errors import SnapshotError
 
 SERVICE_VERSION = "0.1.0"
 

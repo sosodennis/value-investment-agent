@@ -32,7 +32,8 @@ from fundamental_service.sec_submissions import (
     SecFilingsV1,
 )
 from fundamental_service.serialization import canonical_bytes, sha256_digest
-from fundamental_service.snapshots import FilesystemContentStore, SnapshotError
+from fundamental_service.snapshots import FilesystemContentStore
+from fundamental_service.source_errors import SnapshotError
 
 CIK = "0000789019"
 CUTOFF = datetime(2024, 2, 20, tzinfo=UTC)

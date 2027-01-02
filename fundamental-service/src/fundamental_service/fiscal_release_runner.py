@@ -21,7 +21,7 @@ from .release.fiscal_release_runtime import (
 from .metadata import PostgresArtifactStore, PostgresContentStore
 from .process_output import write_stdout
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 _INSTALLATION = Path("/etc/fundamental/fiscal-release/installation.json")
 

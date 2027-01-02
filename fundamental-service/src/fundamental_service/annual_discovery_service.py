@@ -29,7 +29,8 @@ from .sec_capture import (
 from .sec_source import SecRequestTransportPort, SecSourceError
 from .sec_submissions import SecRecentFilingsV1
 from .serialization import canonical_bytes, sha256_digest
-from .snapshots import ContentAddressedStore, SnapshotError
+from .snapshots import ContentAddressedStore
+from .source_errors import SnapshotError
 
 
 class AnnualDiscoveryArtifacts(SecCaptureStore, Protocol):

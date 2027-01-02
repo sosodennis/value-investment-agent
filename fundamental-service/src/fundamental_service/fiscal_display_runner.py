@@ -22,7 +22,7 @@ from .fiscal_preparation_runtime import configured_fiscal_candidate_runtime
 from .metadata import PostgresArtifactStore, PostgresContentStore
 from .process_output import write_stdout
 from .serialization import canonical_bytes
-from .snapshots import SnapshotError
+from .source_errors import SnapshotError
 
 
 async def _run(order_id: str, deadline_at: datetime) -> bytes:

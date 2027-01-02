@@ -20,8 +20,8 @@ from fundamental_service.sec_html_representation_registry import (
 from fundamental_service.snapshots import (
     FilesystemContentStore,
     FilesystemSnapshotRepository,
-    SnapshotError,
 )
+from fundamental_service.source_errors import SnapshotError
 from test_issuer_operating_release import fixture
 from test_sec_html_representation import _assess, _retained_sources
 

@@ -289,7 +289,7 @@ def test_calculation_checks_shared_report_referenced_by_mapping_input(
     elif mutation == "invalidated":
         fixture.artifacts.invalidate(report.artifact.artifact_id)
     elif mutation == "missing":
-        from fundamental_service.snapshots import SnapshotError
+        from fundamental_service.source_errors import SnapshotError
 
         get = fixture.artifacts.get
 

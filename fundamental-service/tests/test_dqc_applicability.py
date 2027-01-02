@@ -15,7 +15,7 @@ from fundamental_service.dqc_applicability import (
     evaluate_dqc_applicability,
 )
 from fundamental_service.regulatory_validation import bind_dqc_filing_context
-from fundamental_service.snapshots import SnapshotError
+from fundamental_service.source_errors import SnapshotError
 
 
 def _context(filing_date=date(2026, 2, 12), **changes):
