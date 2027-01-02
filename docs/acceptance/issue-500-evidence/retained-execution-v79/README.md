@@ -80,6 +80,24 @@ tests.
 PYTHONPATH=fundamental-service/src:finance-agent-core uv run --project fundamental-service --extra dev --python 3.12.12 --locked python -B -m pytest -p no:cacheprovider -q fundamental-service/tests/test_retained_annual_mapping.py::test_v79_resource_uses_a_supported_qualification_id fundamental-service/tests/test_retained_annual_mapping.py::test_v77_execution_identity_refuses_symbol_cutover_sources fundamental-service/tests/test_retained_annual_mapping.py::test_v78_execution_identity_refuses_alias_cutover_sources
 ```
 
+The public contract checks preserve the canonical OpenAPI output at 47 paths
+with SHA-256
+`7567f54a266c367816539d11487814b7ddb292519deff998bd6b0426c0183f4a`. Both
+affected CLI `--help` outputs matched V78 byte-for-byte. Each current command
+exited 0, and each `cmp` exited 0.
+
+```sh
+uv run --project fundamental-service --python 3.12.12 --locked fundamental-approve-mapping --help
+uv run --project fundamental-service --python 3.12.12 --locked fundamental-data-release-canary --help
+```
+
+The `fundamental-approve-mapping --help` output has SHA-256
+`9728f95c4c9ffc31ef7b8d3ecfefd307b3b0f51caeffde450d0a65146850b7fe` and 15
+lines. The `fundamental-data-release-canary --help` output has SHA-256
+`ca6ce54d481e6e5177edf5df198b09e657de8a522229caa195fc0867259d53d4` and 22
+lines. V78 baseline outputs were captured at
+`/private/tmp/issue696-v78-installed`.
+
 ## Failed probes and correction
 
 The first V79 resource owner test was run before the resource was installed. It
