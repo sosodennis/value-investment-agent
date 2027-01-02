@@ -29,9 +29,6 @@ from .contracts import (
 from .numerical_policy import using_valuation_context
 from .serialization import sha256_digest
 
-ScenarioV1 = ScenarioInputV1
-SensitivityRequestV1 = SensitivityInputV1
-
 
 class MonteCarloRequestV1(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -252,14 +249,14 @@ def is_service_owned_monte_carlo(request: ValuationInputV1) -> bool:
 def validate_uncertainty_controls(
     request: ValuationInputV1,
     *,
-    scenarios: tuple[ScenarioV1, ...] = (),
-    sensitivity: tuple[SensitivityRequestV1, ...] = (),
+    scenarios: tuple[ScenarioInputV1, ...] = (),
+    sensitivity: tuple[SensitivityInputV1, ...] = (),
 ) -> None:
     declared_scenarios = scenarios or tuple(
-        ScenarioV1.model_validate(item) for item in request.uncertainty.scenarios
+        ScenarioInputV1.model_validate(item) for item in request.uncertainty.scenarios
     )
     declared_sensitivity = sensitivity or tuple(
-        SensitivityRequestV1.model_validate(item)
+        SensitivityInputV1.model_validate(item)
         for item in request.uncertainty.sensitivity
     )
     if request.uncertainty.mode == "scenarios" and not (
@@ -289,8 +286,8 @@ def run_uncertainty(
     request: ValuationInputV1,
     *,
     monte_carlo: MonteCarloRequestV1 | None = None,
-    scenarios: tuple[ScenarioV1, ...] = (),
-    sensitivity: tuple[SensitivityRequestV1, ...] = (),
+    scenarios: tuple[ScenarioInputV1, ...] = (),
+    sensitivity: tuple[SensitivityInputV1, ...] = (),
     base_result: CalculationArtifactV1 | None = None,
     input_digest: str | None = None,
     allow_provisional: bool = False,
@@ -301,10 +298,10 @@ def run_uncertainty(
         sensitivity=sensitivity,
     )
     scenarios = scenarios or tuple(
-        ScenarioV1.model_validate(item) for item in request.uncertainty.scenarios
+        ScenarioInputV1.model_validate(item) for item in request.uncertainty.scenarios
     )
     sensitivity = sensitivity or tuple(
-        SensitivityRequestV1.model_validate(item)
+        SensitivityInputV1.model_validate(item)
         for item in request.uncertainty.sensitivity
     )
     if monte_carlo is None and request.uncertainty.mode == "monte_carlo":

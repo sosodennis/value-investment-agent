@@ -77,6 +77,18 @@ def test_guard_retains_legacy_marker_and_docker_composition_checks(tmp_path):
         ),
         (
             "src/fundamental_service/consumer.py",
+            "from .uncertainty import ScenarioV1",
+            "from .contracts import ScenarioInputV1",
+            "ScenarioV1",
+        ),
+        (
+            "tests/test_consumer.py",
+            "from fundamental_service.uncertainty import SensitivityRequestV1",
+            "from fundamental_service.contracts import SensitivityInputV1",
+            "SensitivityRequestV1",
+        ),
+        (
+            "src/fundamental_service/consumer.py",
             "from .arelle_parser import ParsedXbrlFactV1",
             "from .parser_output_contracts import ParsedXbrlFactV1",
             "ParsedXbrlFactV1",

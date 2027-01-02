@@ -22,6 +22,9 @@ PROHIBITED_SYMBOL_IMPORTS = {
     "fundamental_service.quarterly_mapping": frozenset(
         {"Q3_VALIDATION_PROFILE_DIGEST"}
     ),
+    "fundamental_service.uncertainty": frozenset(
+        {"ScenarioV1", "SensitivityRequestV1"}
+    ),
 }
 
 

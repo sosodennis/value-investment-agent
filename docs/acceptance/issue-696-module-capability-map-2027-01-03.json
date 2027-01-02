@@ -15,7 +15,7 @@
         "fundamental_service.persistence_recovery",
         "fundamental_service.release_runner"
       ],
-      "qualification": "V76's pinned app.py remains a compatibility caller. The moved implementation module is outside its 92-source closure."
+      "qualification": "At PR #765, V76-pinned app.py used a temporary root facade. PR #771/V77 superseded that path by moving pinned callers and removing the facade."
     },
     {
       "merge_sha": "b862939bd0111cd0194362d5ae62270e0c995f16",
@@ -31,7 +31,7 @@
         "fundamental_service.persistence_recovery",
         "fundamental_service.release_runner"
       ],
-      "qualification": "V76's pinned app.py remains a compatibility caller. The moved implementation modules are outside its 92-source closure."
+      "qualification": "At PR #766, V76-pinned app.py used temporary root facades. PR #771/V77 superseded those paths by moving pinned callers and removing the facades."
     },
     {
       "merge_sha": "401ce291d66772c752266f83db82f38ebb932a77",
@@ -80,7 +80,7 @@
         "fundamental_service.terminal_growth",
         "fundamental_service.terminal_growth_evidence"
       ],
-      "qualification": "None of the three moved implementations is a V76 executing source. All eight V76-pinned callers retain their exact manifest SHA through root compatibility facades."
+      "qualification": "At PR #768, none of the three moved implementations was a V76 executing source, and eight pinned callers were temporarily preserved by root facades. PR #771/V77 superseded that state by migrating callers and removing the root facades."
     },
     {
       "merge_sha": "b6bcb3b9283e5618131638594462a783fba79596",
@@ -107,21 +107,23 @@
         "fundamental_service.release_runner",
         "fundamental_service.terminal_growth"
       ],
-      "qualification": "All six moved implementations are outside V75's 91-source and V76's 92-source executing manifests. V76-pinned app.py and automatic_data_release.py retained their exact source hashes through compatibility facades."
+      "qualification": "At PR #770, all six moved implementations were outside V75/V76, while app.py and automatic_data_release.py were temporarily preserved by root facades. PR #771/V77 superseded that state by migrating pinned callers and removing the root facades."
     }
   ],
   "metrics": {
     "all_scc_edges": 0,
-    "edges": 2206,
+    "edges": 2262,
     "modules": 313,
-    "runtime_edges": 2201,
+    "runtime_edges": 2257,
     "runtime_scc_edges": 0,
     "type_only_edges": 5
   },
   "modules": [
     {
       "callers": [
-        "fundamental_service.historical_dqc_plugin"
+        "fundamental_service.arelle_parser",
+        "fundamental_service.historical_dqc_plugin",
+        "fundamental_service.snapshots"
       ],
       "module": "fundamental_service",
       "owner": "shared-or-unclassified",
@@ -267,7 +269,6 @@
         "fundamental_service.dqc_diagnostic_plugin",
         "fundamental_service.dqc_ruleset_plugin",
         "fundamental_service.facts",
-        "fundamental_service.fiscal_classification_contracts",
         "fundamental_service.fiscal_diagnostic_focus",
         "fundamental_service.fiscal_focus_witness",
         "fundamental_service.fiscal_parser_evidence",
@@ -275,24 +276,18 @@
         "fundamental_service.fiscal_source_contracts",
         "fundamental_service.fiscal_source_runner",
         "fundamental_service.fiscal_source_validation",
-        "fundamental_service.fiscal_statement_mapping",
         "fundamental_service.fiscal_validation_contracts",
-        "fundamental_service.health_contracts",
         "fundamental_service.historical_dqc_config",
         "fundamental_service.ingestion",
-        "fundamental_service.issuer_identity",
         "fundamental_service.issuer_release_evidence",
         "fundamental_service.lease_liability_mapping",
         "fundamental_service.mapping_input_identity",
-        "fundamental_service.operating_disclosures",
-        "fundamental_service.option_pool_research",
         "fundamental_service.original_issuer",
         "fundamental_service.original_preparation",
         "fundamental_service.parser_action_evidence",
         "fundamental_service.parser_action_identity",
         "fundamental_service.parser_actions",
         "fundamental_service.parser_computation",
-        "fundamental_service.primary_statement_scope",
         "fundamental_service.q3_asset_perimeter_mapping",
         "fundamental_service.q3_cash_mapping",
         "fundamental_service.q3_common_stock_mapping",
@@ -309,17 +304,10 @@
         "fundamental_service.registered_liability_residuals",
         "fundamental_service.registered_noncontrolling_equity",
         "fundamental_service.registered_revenue",
-        "fundamental_service.registered_statement_rows",
         "fundamental_service.regulatory_validation",
         "fundamental_service.release.fiscal_release_runtime",
         "fundamental_service.sec_rebuild",
-        "fundamental_service.segment_contracts",
-        "fundamental_service.segment_inputs",
-        "fundamental_service.source_acquisition",
-        "fundamental_service.standard_accounting_representations",
-        "fundamental_service.statement_cash",
-        "fundamental_service.statement_cash_membership",
-        "fundamental_service.statement_equity"
+        "fundamental_service.source_acquisition"
       ],
       "module": "fundamental_service.arelle_parser",
       "owner": "source",
@@ -2888,7 +2876,46 @@
       "callers": [
         "fundamental_service.accounting_roles",
         "fundamental_service.arelle_parser",
-        "fundamental_service.award_disclosures"
+        "fundamental_service.automatic_mapping",
+        "fundamental_service.automatic_mapping_disclosures",
+        "fundamental_service.award_disclosure_mapping",
+        "fundamental_service.award_disclosures",
+        "fundamental_service.common_stock_mapping",
+        "fundamental_service.composite_debt_mapping",
+        "fundamental_service.current_debt_mapping",
+        "fundamental_service.fiscal_classification_contracts",
+        "fundamental_service.fiscal_diagnostic_focus",
+        "fundamental_service.fiscal_source_accounting_policy",
+        "fundamental_service.fiscal_statement_mapping",
+        "fundamental_service.health_contracts",
+        "fundamental_service.issuer_identity",
+        "fundamental_service.lease_liability_mapping",
+        "fundamental_service.mapping_input_identity",
+        "fundamental_service.operating_disclosures",
+        "fundamental_service.option_pool_research",
+        "fundamental_service.original_preparation",
+        "fundamental_service.primary_statement_scope",
+        "fundamental_service.q3_asset_perimeter_mapping",
+        "fundamental_service.q3_cash_mapping",
+        "fundamental_service.q3_common_stock_mapping",
+        "fundamental_service.q3_held_for_sale_mapping",
+        "fundamental_service.q3_lease_mapping",
+        "fundamental_service.q3_preferred_stock_mapping",
+        "fundamental_service.registered_accrued_operating_liabilities",
+        "fundamental_service.registered_capital_expenditure",
+        "fundamental_service.registered_depreciation",
+        "fundamental_service.registered_investment_assets",
+        "fundamental_service.registered_liability_residuals",
+        "fundamental_service.registered_noncontrolling_equity",
+        "fundamental_service.registered_revenue",
+        "fundamental_service.registered_statement_rows",
+        "fundamental_service.sec_rebuild",
+        "fundamental_service.segment_contracts",
+        "fundamental_service.segment_inputs",
+        "fundamental_service.standard_accounting_representations",
+        "fundamental_service.statement_cash",
+        "fundamental_service.statement_cash_membership",
+        "fundamental_service.statement_equity"
       ],
       "module": "fundamental_service.parser_output_contracts",
       "owner": "shared-or-unclassified",
@@ -3888,10 +3915,63 @@
     },
     {
       "callers": [
+        "fundamental_service.annual_discovery_service",
+        "fundamental_service.app",
+        "fundamental_service.application.service",
+        "fundamental_service.automatic_data_release",
+        "fundamental_service.automatic_source_mapping",
+        "fundamental_service.equity_coverage",
+        "fundamental_service.fiscal_classification_source",
+        "fundamental_service.fiscal_discovery",
+        "fundamental_service.fiscal_focus_witness",
+        "fundamental_service.fiscal_parser_evidence",
+        "fundamental_service.fiscal_preparation_runtime",
+        "fundamental_service.fiscal_projection_builder",
+        "fundamental_service.fiscal_source_closure",
+        "fundamental_service.fiscal_source_validation",
+        "fundamental_service.history_cohort",
+        "fundamental_service.history_composition",
+        "fundamental_service.ingestion",
+        "fundamental_service.metadata",
+        "fundamental_service.original_preparation",
+        "fundamental_service.public_acquisition",
+        "fundamental_service.public_source",
+        "fundamental_service.release_runner",
+        "fundamental_service.replay",
+        "fundamental_service.sec_capture",
+        "fundamental_service.sec_classification_snapshot",
+        "fundamental_service.sec_jurisdiction_source",
+        "fundamental_service.sec_ownership",
+        "fundamental_service.sec_source",
+        "fundamental_service.segment_inputs",
+        "fundamental_service.source_acquisition",
+        "fundamental_service.statement_issuer_scope",
+        "fundamental_service.statement_releases"
+      ],
+      "module": "fundamental_service.snapshots",
+      "owner": "shared-or-unclassified",
+      "path": "fundamental-service/src/fundamental_service/snapshots.py"
+    },
+    {
+      "callers": [
+        "fundamental_service.app",
+        "fundamental_service.equity_coverage",
+        "fundamental_service.fiscal_preparation_runtime",
+        "fundamental_service.fiscal_runtime",
+        "fundamental_service.fiscal_source_producer_runtime",
+        "fundamental_service.preparation_runner",
+        "fundamental_service.release.fiscal_release_runtime",
+        "fundamental_service.statement_preparation"
+      ],
+      "module": "fundamental_service.source_acquisition",
+      "owner": "source",
+      "path": "fundamental-service/src/fundamental_service/source_acquisition.py"
+    },
+    {
+      "callers": [
         "fundamental_service.accounting_fields",
         "fundamental_service.annual_discovery_runner",
         "fundamental_service.annual_discovery_service",
-        "fundamental_service.app",
         "fundamental_service.application.service",
         "fundamental_service.automatic_data_release",
         "fundamental_service.automatic_mapping",
@@ -3913,6 +3993,7 @@
         "fundamental_service.common_stock_mapping",
         "fundamental_service.conditional_reinvestment_preparation",
         "fundamental_service.conditional_revision",
+        "fundamental_service.content_publication",
         "fundamental_service.current_debt_mapping",
         "fundamental_service.current_preparation",
         "fundamental_service.empty_award_coverage_runner",
@@ -3936,6 +4017,7 @@
         "fundamental_service.fiscal_projection_storage",
         "fundamental_service.fiscal_published",
         "fundamental_service.fiscal_published_runner",
+        "fundamental_service.fiscal_read_projection",
         "fundamental_service.fiscal_registry_runner",
         "fundamental_service.fiscal_registry_runtime",
         "fundamental_service.fiscal_release_runner",
@@ -3953,7 +4035,6 @@
         "fundamental_service.fiscal_statement_registry",
         "fundamental_service.health_publications",
         "fundamental_service.historical_dqc_config",
-        "fundamental_service.history_cohort",
         "fundamental_service.history_composition",
         "fundamental_service.ingestion",
         "fundamental_service.issuer_classification",
@@ -3964,6 +4045,7 @@
         "fundamental_service.mapping_input_storage",
         "fundamental_service.mapping_review_signer",
         "fundamental_service.metadata",
+        "fundamental_service.metadata_budget",
         "fundamental_service.operating_disclosures",
         "fundamental_service.operating_labels",
         "fundamental_service.operating_scenarios",
@@ -3998,36 +4080,10 @@
         "fundamental_service.sec_taxonomy_namespace",
         "fundamental_service.segment_inputs",
         "fundamental_service.segment_publications",
+        "fundamental_service.snapshots",
         "fundamental_service.source_acquisition",
         "fundamental_service.statement_issuer_scope",
-        "fundamental_service.statement_preparation_runner",
-        "fundamental_service.statement_releases"
-      ],
-      "module": "fundamental_service.snapshots",
-      "owner": "shared-or-unclassified",
-      "path": "fundamental-service/src/fundamental_service/snapshots.py"
-    },
-    {
-      "callers": [
-        "fundamental_service.app",
-        "fundamental_service.equity_coverage",
-        "fundamental_service.fiscal_preparation_runtime",
-        "fundamental_service.fiscal_runtime",
-        "fundamental_service.fiscal_source_producer_runtime",
-        "fundamental_service.preparation_runner",
-        "fundamental_service.release.fiscal_release_runtime",
-        "fundamental_service.statement_preparation"
-      ],
-      "module": "fundamental_service.source_acquisition",
-      "owner": "source",
-      "path": "fundamental-service/src/fundamental_service/source_acquisition.py"
-    },
-    {
-      "callers": [
-        "fundamental_service.content_publication",
-        "fundamental_service.fiscal_read_projection",
-        "fundamental_service.metadata_budget",
-        "fundamental_service.snapshots"
+        "fundamental_service.statement_preparation_runner"
       ],
       "module": "fundamental_service.source_errors",
       "owner": "source",
@@ -4556,11 +4612,14 @@
         "sec_jurisdiction_source.py",
         "statement_issuer_scope.py"
       ],
+      "exact_head_required_contexts": 10,
       "executing_closure_digest": "d4203540f9555591077b8f8084ecfd6f065e5a11b6cd4d124f48fbb0a5b5f10d",
-      "first_unproved_judgment": "Final PR exact-head required checks and post-merge main verification.",
+      "first_unproved_judgment": "The current symbol clean-cutover candidate needs V78 replay through the authorized retained-input locator.",
       "historical_classifications": 20,
       "historical_publications": 4,
       "installation_revision": "6b91bdbf5d9bcf3ce75bd88487bf4ba87c744979",
+      "main_push_run": "53327331382",
+      "main_push_status": "success",
       "mapping_decisions": 500,
       "mapping_statuses": {
         "abstain": 10,
@@ -4570,6 +4629,7 @@
       "predecessor_manifest": "docs/acceptance/issue-500-evidence/retained-execution-v76/official/qualification-executing-sources.json",
       "predecessor_manifest_entries": 92,
       "resource_sha256": "25e89c3b0fc6785f67b83a1d8b317f4ef93ca3167e1c14cc8e219592a175e99f",
+      "service_shards": 16,
       "status": "PASS_CANDIDATE_AND_INSTALLED_LOADER",
       "successor": "V77",
       "successor_required": true
@@ -4597,7 +4657,7 @@
       "fundamental_service.enterprise_research_runner",
       "fundamental_service.enterprise_sensitivity"
     ],
-    "status": "V77-candidate-and-installed-loader-replay-passed",
+    "status": "V77-merged-and-main-verified",
     "to": [
       "fundamental_service.release.*",
       "fundamental_service.capabilities.source.*",

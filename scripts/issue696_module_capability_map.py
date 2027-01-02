@@ -131,7 +131,7 @@ def build(repo: Path) -> dict[str, object]:
                     "fundamental_service.persistence_recovery",
                     "fundamental_service.release_runner",
                 ],
-                "qualification": "V76's pinned app.py remains a compatibility caller. The moved implementation module is outside its 92-source closure.",
+                "qualification": "At PR #765, V76-pinned app.py used a temporary root facade. PR #771/V77 superseded that path by moving pinned callers and removing the facade.",
             },
             {
                 "pr": 766,
@@ -147,7 +147,7 @@ def build(repo: Path) -> dict[str, object]:
                     "fundamental_service.persistence_recovery",
                     "fundamental_service.release_runner",
                 ],
-                "qualification": "V76's pinned app.py remains a compatibility caller. The moved implementation modules are outside its 92-source closure.",
+                "qualification": "At PR #766, V76-pinned app.py used temporary root facades. PR #771/V77 superseded those paths by moving pinned callers and removing the facades.",
             },
             {
                 "pr": 767,
@@ -196,7 +196,7 @@ def build(repo: Path) -> dict[str, object]:
                     "fundamental_service.terminal_growth",
                     "fundamental_service.terminal_growth_evidence",
                 ],
-                "qualification": "None of the three moved implementations is a V76 executing source. All eight V76-pinned callers retain their exact manifest SHA through root compatibility facades.",
+                "qualification": "At PR #768, none of the three moved implementations was a V76 executing source, and eight pinned callers were temporarily preserved by root facades. PR #771/V77 superseded that state by migrating callers and removing the root facades.",
             },
             {
                 "pr": 770,
@@ -223,7 +223,7 @@ def build(repo: Path) -> dict[str, object]:
                     "fundamental_service.release_runner",
                     "fundamental_service.terminal_growth",
                 ],
-                "qualification": "All six moved implementations are outside V75's 91-source and V76's 92-source executing manifests. V76-pinned app.py and automatic_data_release.py retained their exact source hashes through compatibility facades.",
+                "qualification": "At PR #770, all six moved implementations were outside V75/V76, while app.py and automatic_data_release.py were temporarily preserved by root facades. PR #771/V77 superseded that state by migrating pinned callers and removing the root facades.",
             },
         ],
         "selected_boundary": {
@@ -256,7 +256,7 @@ def build(repo: Path) -> dict[str, object]:
                 "fundamental_service.capabilities.valuation.projection_api",
             ],
             "owners": ["release", "source", "valuation"],
-            "status": "V77-candidate-and-installed-loader-replay-passed",
+            "status": "V77-merged-and-main-verified",
             "public_apis": [
                 "fundamental_service.release.fiscal_release_recovery",
                 "fundamental_service.release.fiscal_release_runtime",
@@ -325,7 +325,11 @@ def build(repo: Path) -> dict[str, object]:
                 "historical_publications": 4,
                 "historical_classifications": 20,
                 "status": "PASS_CANDIDATE_AND_INSTALLED_LOADER",
-                "first_unproved_judgment": "Final PR exact-head required checks and post-merge main verification.",
+                "exact_head_required_contexts": 10,
+                "service_shards": 16,
+                "main_push_run": "53327331382",
+                "main_push_status": "success",
+                "first_unproved_judgment": "The current symbol clean-cutover candidate needs V78 replay through the authorized retained-input locator.",
             },
             "preserved_behavior": [
                 "HTTP routes, OpenAPI schema, request and response serialization",

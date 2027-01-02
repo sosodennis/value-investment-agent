@@ -77,6 +77,8 @@ from ..contracts import (
     ProvenanceInputV1,
     QualityStatus,
     ResolvedFiscalPeriodV1,
+    ScenarioInputV1,
+    SensitivityInputV1,
     SnapshotResolutionRequestV1,
     SnapshotResolutionV1,
     SourceSnapshotV1,
@@ -229,8 +231,6 @@ from ..terminal_growth import TerminalGrowthSelectionV1
 from ..terminal_growth_evidence import load_release_terminal_growth_selection
 from ..uncertainty import (
     MonteCarloRequestV1,
-    ScenarioV1,
-    SensitivityRequestV1,
     UncertaintyEvidenceV1,
     UncertaintyReportV1,
     is_service_owned_monte_carlo,
@@ -264,8 +264,8 @@ from ..valuation_requirements import (
 class UncertaintyRequestV1(ValuationInputV1):
     """Valuation input with caller-owned uncertainty controls."""
 
-    scenarios: tuple[ScenarioV1, ...] = ()
-    sensitivity: tuple[SensitivityRequestV1, ...] = ()
+    scenarios: tuple[ScenarioInputV1, ...] = ()
+    sensitivity: tuple[SensitivityInputV1, ...] = ()
     monte_carlo: MonteCarloRequestV1 | None = None
 
     @model_validator(mode="after")
