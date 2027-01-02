@@ -142,6 +142,110 @@ def test_release_owner_cannot_fall_back_to_fiscal_compatibility_facades(
 
 
 @pytest.mark.parametrize(
+    ("source", "target", "statement"),
+    [
+        (
+            "capabilities.source.source_capture",
+            "source_capture",
+            "from ... import source_capture",
+        ),
+        (
+            "capabilities.source.source_capture",
+            "source_capture",
+            "import fundamental_service.source_capture",
+        ),
+        (
+            "capabilities.source.public_source_catalog",
+            "public_source_catalog",
+            "from ...public_source_catalog import PUBLIC_SOURCE_SPECS",
+        ),
+        (
+            "public_acquisition",
+            "source_capture",
+            "from .source_capture import SourceCaptureRequest",
+        ),
+        (
+            "public_source",
+            "source_capture",
+            "from . import source_capture",
+        ),
+        (
+            "public_source",
+            "public_source_catalog",
+            "from .public_source_catalog import default_public_source_registrations",
+        ),
+        (
+            "quote_capture",
+            "source_capture",
+            "from .source_capture import SourceCaptureRequest",
+        ),
+        (
+            "quote_capture",
+            "public_source_catalog",
+            "from . import public_source_catalog",
+        ),
+        (
+            "governance",
+            "public_source_catalog",
+            "from .public_source_catalog import PUBLIC_SOURCE_SPECS",
+        ),
+        (
+            "application.service",
+            "capabilities.source.source_capture",
+            "from fundamental_service.capabilities.source.source_capture import SourceCaptureRequest",
+        ),
+        (
+            "application.service",
+            "capabilities.source.public_source_catalog",
+            "from fundamental_service.capabilities.source.public_source_catalog import PUBLIC_SOURCE_SPECS",
+        ),
+        (
+            "source_acquisition",
+            "capabilities.source.source_capture",
+            "from .capabilities.source.source_capture import SourceCaptureRequest",
+        ),
+        (
+            "source_acquisition",
+            "capabilities.source.public_source_catalog",
+            "from .capabilities.source.public_source_catalog import PUBLIC_SOURCE_SPECS",
+        ),
+        (
+            "preparation_runner",
+            "capabilities.source.public_source_catalog",
+            "from .capabilities.source.public_source_catalog import PUBLIC_SOURCE_SPECS",
+        ),
+        (
+            "preparation_runner",
+            "capabilities.source.source_capture",
+            "from .capabilities.source.source_capture import SourceCaptureRequest",
+        ),
+    ],
+)
+def test_source_capture_uses_source_capability_facade_boundaries(
+    tmp_path, source, target, statement
+):
+    import runpy
+
+    package = tmp_path / "fundamental_service"
+    source_path = package.joinpath(*source.split(".")).with_suffix(".py")
+    target_path = package.joinpath(*target.split("."))
+    source_path.parent.mkdir(parents=True, exist_ok=True)
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    target_path.with_suffix(".py").write_text("value = 1\n")
+    source_path.write_text(statement + "\n")
+    repo = Path(__file__).resolve().parents[1]
+    graph_guard = runpy.run_path(str(repo / "scripts/architecture_guard.py"))
+    failures, _ = graph_guard["check"](
+        package, repo / "architecture-import-contract.json"
+    )
+    assert any(
+        "forbidden import edge: "
+        f"fundamental_service.{source} -> fundamental_service.{target}" == failure
+        for failure in failures
+    )
+
+
+@pytest.mark.parametrize(
     "module",
     ["source_plan_contracts", "current_preparation", "original_source_plan"],
 )

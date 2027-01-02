@@ -10,18 +10,18 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 from .contracts import SourceRole
 from .public_source import PublicResponsePort, PublicSourceAdapter
-from .public_source_catalog import default_public_source_registrations
-from .quote_admission import QUOTE_METRIC, QUOTE_POPULATION
-from .snapshots import SnapshotError
-from .source_admission import SourceUsePolicyV1
-from .source_capture import (
+from .capabilities.source.api import (
     PublicSourceRegistration,
     PublicSourceSpec,
     RetainedAvailabilityCaptureProfile,
     SourceCaptureRequest,
     SourceCaptureResponse,
     SourceCaptureTimes,
+    default_public_source_registrations,
 )
+from .quote_admission import QUOTE_METRIC, QUOTE_POPULATION
+from .snapshots import SnapshotError
+from .source_admission import SourceUsePolicyV1
 from .twelve_quote_source import (
     TWELVE_CLOSE_PROFILE,
     TWELVE_CLOSE_SOURCE,

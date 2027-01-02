@@ -22,7 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from .calibration import CalibrationArtifactV1
 from .policies import ModelSpecV1
-from .public_source_catalog import PUBLIC_SOURCE_SPECS
+from .capabilities.source.api import PUBLIC_SOURCE_SPECS
 from .sec_source import SEC_TERMS
 from .serialization import canonical_bytes, sha256_digest
 
