@@ -4,6 +4,7 @@ from pathlib import Path
 from shutil import copyfile
 
 import pytest
+import scripts.fundamental_asset_registry as asset_registry
 
 from scripts.fundamental_asset_registry import (
     EVIDENCE,
@@ -119,6 +120,52 @@ def test_package_data_without_loader_or_test_is_retained_as_unknown():
         )[0]
         == "unknown"
     )
+
+
+def test_issue602_delta_and_independent_oracle_have_distinct_evidence_dispositions():
+    root = Path(__file__).resolve().parents[2]
+    blobs = asset_registry.git_blobs(root, "HEAD")
+    references = asset_registry.automatic_admission_references(root, blobs)
+
+    delta = references[asset_registry.CYD_DELTA]
+    assert delta["status"] == "replay/qualification"
+    assert delta["owner"] == "Fundamental Service SEC taxonomy evidence (#507)"
+    assert delta["loader_evidence"]["path"] == asset_registry.ISSUE507_CORE
+    assert delta["loader_evidence"]["function"] == "_load_resource_pins"
+    assert delta["loader_evidence"]["resource_count"] == 3231
+    assert delta["loader_evidence"]["delta_resource_count"] == 2
+    assert delta["loader_evidence"]["cache_sha256"] == (
+        "ad77a4354c9583657e18f6349c48d76e13da435c439edce7abf224bf332d8b82"
+    )
+    assert {row["path"] for row in delta["manifest_evidence"]} == {
+        asset_registry.ANNUAL_TAXONOMY_BASE[0],
+        asset_registry.ANNUAL_TAXONOMY_BASE[1],
+        asset_registry.CYD_DELTA,
+    }
+
+    oracle = references[asset_registry.ISSUE602_ORACLE]
+    assert oracle["status"] == "evidence"
+    assert oracle["production_or_test_consumer"] is False
+    assert oracle["consumer_paths"] == [
+        asset_registry.ISSUE602_ACCEPTANCE,
+        asset_registry.ISSUE602_SOURCE_USE,
+    ]
+    assert oracle["recovery_locator"] == {
+        "revision": asset_registry.ISSUE602_FREEZE_REVISION,
+        "path": asset_registry.ISSUE602_ORACLE,
+        "blob": blobs[asset_registry.ISSUE602_ORACLE],
+    }
+    assert "No current comparator is tracked" in oracle["required_replay"]
+
+    incomplete = dict(blobs)
+    incomplete.pop(asset_registry.ISSUE602_ORACLE)
+    with pytest.raises(ValueError, match="fixture pair is incomplete"):
+        asset_registry.automatic_admission_references(root, incomplete)
+
+    incorrect_base = dict(blobs)
+    incorrect_base[asset_registry.ANNUAL_TAXONOMY_BASE[0]] = "0" * 40
+    with pytest.raises(ValueError, match="base manifest pin differs"):
+        asset_registry.automatic_admission_references(root, incorrect_base)
 
 
 def test_replay_test_loads_bundle_and_direct_resource(tmp_path):
